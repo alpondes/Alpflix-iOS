@@ -55,30 +55,30 @@ struct HomeDashboard: View {
             if sizeClass == .regular {
                 VStack(spacing: Theme.tileGap) {
                     HStack(spacing: Theme.tileGap) {
-                        tonightTile(tonight)
-                        dropsTile
-                        weekTile(days, perDay).frame(maxWidth: .infinity).layoutPriority(1)
+                        tonightTile(tonight).frame(maxWidth: .infinity)
+                        dropsTile.frame(maxWidth: .infinity)
+                        weekTile(days, perDay).frame(maxWidth: .infinity)
                     }
                     .fixedSize(horizontal: false, vertical: true)
                     HStack(spacing: Theme.tileGap) {
-                        if let top = model.top { topTile(top).layoutPriority(1) }
-                        countTile(L.watchlist, "\(planned)", accent: true)
-                        countTile(L.dashMonth, L.dashHours(minutes / 60), accent: false)
+                        if let top = model.top { topTile(top).frame(maxWidth: .infinity) }
+                        countTile(L.watchlist, "\(planned)", accent: true).frame(maxWidth: .infinity)
+                        countTile(L.dashMonth, L.dashHours(minutes / 60), accent: false).frame(maxWidth: .infinity)
                     }
                     .fixedSize(horizontal: false, vertical: true)
                 }
             } else {
                 VStack(spacing: Theme.tileGap) {
                     HStack(spacing: Theme.tileGap) {
-                        tonightTile(tonight)
-                        dropsTile
+                        tonightTile(tonight).frame(maxWidth: .infinity)
+                        dropsTile.frame(maxWidth: .infinity)
                     }
                     .fixedSize(horizontal: false, vertical: true)
-                    weekTile(days, perDay)
+                    weekTile(days, perDay).frame(maxWidth: .infinity)
                     HStack(spacing: Theme.tileGap) {
-                        if let top = model.top { topTile(top) }
-                        countTile(L.watchlist, "\(planned)", accent: true)
-                        countTile(L.dashMonth, L.dashHours(minutes / 60), accent: false)
+                        if let top = model.top { topTile(top).frame(maxWidth: .infinity) }
+                        countTile(L.watchlist, "\(planned)", accent: true).frame(maxWidth: .infinity)
+                        countTile(L.dashMonth, L.dashHours(minutes / 60), accent: false).frame(maxWidth: .infinity)
                     }
                     .fixedSize(horizontal: false, vertical: true)
                 }
