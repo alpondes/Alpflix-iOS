@@ -31,6 +31,10 @@ Liquid Glass, öncesinde ince malzeme); iOS 26'da sistemin yüzen cam sekme çub
 iOS 26'da gezinme çubuğuna özel görünüm verilmez (başlıklar hiç çizilmiyordu). Simülatör denetimi TMDB anahtarıyla
 derlenir (ekran görüntülerinde gerçek içerik).
 2.1.1 (Android 7.0.1 ile aynı): atlama zamanlarında TheIntroDB'de eksik tür introdb.app'ten (IMDb) tamamlanır.
+2.2: Apple Silicon Mac'te (TestFlight, "Designed for iPad") çalışır: `Core/Platform.swift` (`Platform.isMac`); Mac'te
+ekran döndürme ve parlaklık yok (kaydırma hep ses), indirme kablolu ağda da sürer (pahalı olmayan her bağlantı),
+oynatıcıda klavye: boşluk, ←/→ 10 sn, ↑/↓ ses, S atla, Esc kapat. Simülatör denetimi iPad ana sayfa görüntüsü de alır.
+Mac'te açmak için App Store Connect → TestFlight → test grubu → "Test iPhone and iPad Apps on Apple Silicon Macs" açık olmalı.
 Hesap ve sunucu yok; veri cihazda tek JSON (`LibraryStore`).
 
 ## Kurallar (Android ile aynı)

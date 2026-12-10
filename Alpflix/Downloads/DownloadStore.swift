@@ -76,13 +76,15 @@ final class DownloadStore: ObservableObject {
         return URLSession(configuration: config, delegate: delegate, delegateQueue: nil)
     }()
     private var tasks: [String: URLSessionDownloadTask] = [:]
-    private let monitor = NWPathMonitor(requiredInterfaceType: .wifi)
+    /// Telefonda yalnız Wi-Fi; Mac'te kablolu ağ da sayılır (pahalı/kotalı olmayan her bağlantı).
+    private let monitor = Platform.isMac ? NWPathMonitor() : NWPathMonitor(requiredInterfaceType: .wifi)
     private var lastPublish: [String: Date] = [:]
 
     private init() {
         read()
         monitor.pathUpdateHandler = { path in
-            Task { @MainActor in DownloadStore.shared.wifi = path.status == .satisfied }
+            let ok = path.status == .satisfied && !path.isExpensive
+            Task { @MainActor in DownloadStore.shared.wifi = ok }
         }
         monitor.start(queue: DispatchQueue(label: "alpflix.wifi"))
         session.getAllTasks { all in

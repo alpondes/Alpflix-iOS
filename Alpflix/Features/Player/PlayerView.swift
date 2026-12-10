@@ -159,18 +159,19 @@ struct PlayerView: View {
                 .background(Theme.surface.opacity(0.94), in: RoundedRectangle(cornerRadius: 16))
             }
         }
+        .background { keyboardShortcuts }
         .statusBarHidden(!controls)
         .persistentSystemOverlays(.hidden)
         .onAppear {
             UIApplication.shared.isIdleTimerDisabled = true
-            AppDelegate.setOrientation(.landscape)
+            if !Platform.isMac { AppDelegate.setOrientation(.landscape) }
             model.start(store: store)
             scheduleHide()
         }
         .onDisappear {
             model.stop()
             UIApplication.shared.isIdleTimerDisabled = false
-            AppDelegate.setOrientation(.all)
+            if !Platform.isMac { AppDelegate.setOrientation(.all) }
         }
         .onChange(of: model.ended) { _, ended in
             if ended { controls = true }
@@ -188,6 +189,37 @@ struct PlayerView: View {
                 .presentationDragIndicator(.visible)
                 .presentationBackground(Theme.surface)
         }
+    }
+
+    /// Klavye (Mac ve iPad klavyesi): boşluk oynat/duraklat, ←/→ 10 sn, ↑/↓ ses, S atla, Esc kapat.
+    private var keyboardShortcuts: some View {
+        ZStack {
+            Button("") { model.togglePlay(); showControlsBriefly() }.keyboardShortcut(.space, modifiers: [])
+            Button("") { model.jump(seconds: -10); showControlsBriefly() }.keyboardShortcut(.leftArrow, modifiers: [])
+            Button("") { model.jump(seconds: 10); showControlsBriefly() }.keyboardShortcut(.rightArrow, modifiers: [])
+            Button("") { changeVolume(10) }.keyboardShortcut(.upArrow, modifiers: [])
+            Button("") { changeVolume(-10) }.keyboardShortcut(.downArrow, modifiers: [])
+            Button("") { if model.skip != nil { model.skipSegment() } }.keyboardShortcut("s", modifiers: [])
+            Button("") { dismiss() }.keyboardShortcut(.escape, modifiers: [])
+        }
+        .opacity(0)
+        .frame(width: 0, height: 0)
+        .accessibilityHidden(true)
+    }
+
+    private func changeVolume(_ delta: Int32) {
+        let next = max(0, min(200, model.volume + delta))
+        model.volume = next
+        swipeIndicator = (next == 0 ? "speaker.slash.fill" : "speaker.wave.2.fill", Int(next))
+        Task {
+            try? await Task.sleep(nanoseconds: 1_000_000_000)
+            if swipeIndicator?.percent == Int(next) { withAnimation(.easeOut(duration: 0.2)) { swipeIndicator = nil } }
+        }
+    }
+
+    private func showControlsBriefly() {
+        controls = true
+        scheduleHide()
     }
 
     private var overlay: some View {
@@ -339,7 +371,8 @@ struct PlayerView: View {
     /// Dikey kaydırma: sol yarı parlaklık (ekran), sağ yarı ses (VLC, %200'e kadar).
     private func swipe(_ value: DragGesture.Value, size: CGSize) {
         guard abs(value.translation.height) > abs(value.translation.width) else { return }
-        let isVolume = value.startLocation.x > size.width / 2
+        // Mac'te ekran parlaklığı uygulamadan değişmez: her yerde ses.
+        let isVolume = Platform.isMac || value.startLocation.x > size.width / 2
         if swipeStart == nil {
             swipeStart = (isVolume ? Double(model.volume) / 200 : Double(UIScreen.main.brightness), isVolume)
         }

@@ -88,6 +88,16 @@ jobs:
             fi
             echo "Sekme $TAB açık (pid $PID)."
           done
+          # Mac'te uygulama iPad düzeninde açılır: geniş düzeni görmek için iPad'de ana sayfa (2.2).
+          IPAD=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next((x['udid'] for k,v in d.items() if 'iOS' in k for x in v if x['name'].startswith('iPad')), ''))")
+          if [ -n "$IPAD" ]; then
+            xcrun simctl boot "$IPAD" || true
+            xcrun simctl bootstatus "$IPAD" -b
+            xcrun simctl install "$IPAD" "$APP"
+            xcrun simctl launch "$IPAD" com.alpflix.ios -alpflixTab 0
+            sleep 12
+            xcrun simctl io "$IPAD" screenshot "shots/ipad-0.png"
+          fi
 
       # Görüntüler küçültülüp günlüğe yazılır (yük dosyaları her yerden indirilemiyor).
       - name: Ekran görüntülerini günlüğe yaz
