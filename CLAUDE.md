@@ -35,6 +35,8 @@ derlenir (ekran görüntülerinde gerçek içerik).
 ekran döndürme ve parlaklık yok (kaydırma hep ses), indirme kablolu ağda da sürer (pahalı olmayan her bağlantı),
 oynatıcıda klavye: boşluk, ←/→ 10 sn, ↑/↓ ses, S atla, Esc kapat. Simülatör denetimi iPad ana sayfa görüntüsü de alır.
 Mac'te açmak için App Store Connect → TestFlight → test grubu → "Test iPhone and iPad Apps on Apple Silicon Macs" açık olmalı.
+2.2.1 (Android 7.1.0 ile aynı): Wi-Fi eşitleme eklentileri de taşır (`SyncDoc.addons`, `SyncAddons.plan`; `syncAddonAt`,
+`syncAddonRemovals`); eklenecekler manifest ağdan alınarak `LanSyncEngine.handle` sonrası eklenir.
 Hesap ve sunucu yok; veri cihazda tek JSON (`LibraryStore`).
 
 ## Kurallar (Android ile aynı)

@@ -406,7 +406,7 @@ enum L {
 
     // Wi-Fi eşitleme
     static let syncTitle = "Wi-Fi eşitleme"
-    static let syncIntro = "Aynı Wi-Fi ağındaki cihazlarda Alpflix açıkken kaldığın yerler, izleme geçmişi, durumlar ve İzlemeye devam et kendiliğinden eşitlenir. Android telefon ve tabletle de çalışır. Bulut ya da hesap yok; veri yalnız cihazlar arasında, şifreli gider."
+    static let syncIntro = "Aynı Wi-Fi ağındaki cihazlarda Alpflix açıkken kaldığın yerler, izleme geçmişi, durumlar, İzlemeye devam et ve eklentiler (debrid anahtarlarıyla) kendiliğinden eşitlenir. Android telefon ve tabletle de çalışır. Bulut ya da hesap yok; veri yalnız cihazlar arasında, şifreli gider."
     static let syncCreateCode = "Kod oluştur"
     static let syncEnterCode = "Kodu gir"
     static let syncPairHint = "Bir cihazda kod oluştur, öbür cihazda (iPhone ya da Android) Ayarlar > Wi-Fi eşitleme > Kodu gir ile aynı kodu yaz. Bir kez yapılır. İlk seferde iPhone yerel ağ izni ister; izin ver."

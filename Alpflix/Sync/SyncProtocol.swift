@@ -14,9 +14,11 @@ struct SyncDoc: Codable {
     var eventDeletions: [SyncDeletion] = []
     var statuses: [SyncStatus] = []
     var dismissed: [SyncDismissal] = []
+    /// Eklentiler (2.2.1, Android 7.1 ile aynı): kurulu olanlar ve kaldırılanlar. Eski sürümler yok sayar.
+    var addons: [SyncAddon] = []
 
     private enum CodingKeys: String, CodingKey {
-        case v, device, deviceName, profile, progress, events, eventDeletions, statuses, dismissed
+        case v, device, deviceName, profile, progress, events, eventDeletions, statuses, dismissed, addons
     }
 
     init(device: String, deviceName: String, profile: String) {
@@ -36,6 +38,7 @@ struct SyncDoc: Codable {
         eventDeletions = (try? c.decodeIfPresent([SyncDeletion].self, forKey: .eventDeletions)) ?? []
         statuses = (try? c.decodeIfPresent([SyncStatus].self, forKey: .statuses)) ?? []
         dismissed = (try? c.decodeIfPresent([SyncDismissal].self, forKey: .dismissed)) ?? []
+        addons = (try? c.decodeIfPresent([SyncAddon].self, forKey: .addons)) ?? []
     }
 }
 
@@ -102,6 +105,72 @@ struct SyncStatus: Codable, Hashable {
 struct SyncDismissal: Codable, Hashable {
     var key: String
     var at: Int64
+}
+
+/// Eklenti kaydı: manifest adresi (debrid anahtarı içerebilir; yalnız şifreli kanaldan gider, log'a yazılmaz),
+/// eklenme ya da kaldırılma zamanı (bilinmiyorsa 0), kaldırıldı mı.
+struct SyncAddon: Codable, Hashable {
+    var url: String
+    var at: Int64 = 0
+    var removed: Bool = false
+
+    var key: String { SyncAddons.key(url) }
+
+    init(url: String, at: Int64 = 0, removed: Bool = false) {
+        self.url = url
+        self.at = at
+        self.removed = removed
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        url = try c.decode(String.self, forKey: .url)
+        at = (try? c.decodeIfPresent(Int64.self, forKey: .at)) ?? 0
+        removed = (try? c.decodeIfPresent(Bool.self, forKey: .removed)) ?? false
+    }
+
+    private enum CodingKeys: String, CodingKey { case url, at, removed }
+}
+
+/// Eklenti birleştirme (Android SyncAddons ile aynı): adres başına en yeni kayıt kazanır; en yenisi kurulumsa ve
+/// yerelde yoksa eklenir, kaldırmaysa ve yereldeki kurulumdan yeniyse kaldırılır. Sıra ve açık/kapalı eşitlenmez.
+enum SyncAddons {
+    struct Plan {
+        var toAdd: [SyncAddon] = []
+        var toRemove: [SyncAddon] = []
+        var removals: [SyncAddon] = []
+    }
+
+    /// Karşılaştırma anahtarı: stremio:// → https://, sondaki "/manifest.json" ve "/" atılır.
+    static func key(_ url: String) -> String {
+        var text = url.trimmingCharacters(in: .whitespacesAndNewlines)
+        if text.lowercased().hasPrefix("stremio://") { text = "https://" + text.dropFirst("stremio://".count) }
+        if text.lowercased().hasSuffix("/manifest.json") { text = String(text.dropLast("/manifest.json".count)) }
+        while text.hasSuffix("/") { text.removeLast() }
+        return text
+    }
+
+    static func plan(local: [SyncAddon], incoming: [SyncAddon], now: Int64) -> Plan {
+        var latest: [String: SyncAddon] = [:]
+        for a in local + incoming where !a.key.isEmpty && (!a.removed || now - a.at <= SyncMerge.keepMs) {
+            if let known = latest[a.key] {
+                if a.at < known.at || (a.at == known.at && (known.removed || !a.removed)) { continue }
+            }
+            latest[a.key] = a
+        }
+        var installed: [String: SyncAddon] = [:]
+        for a in local where !a.removed { installed[a.key] = a }
+        var plan = Plan()
+        for a in latest.values {
+            if a.removed {
+                plan.removals.append(a)
+                if let inst = installed[a.key], inst.at <= a.at { plan.toRemove.append(a) }
+            } else if installed[a.key] == nil {
+                plan.toAdd.append(a)
+            }
+        }
+        return plan
+    }
 }
 
 extension Date {

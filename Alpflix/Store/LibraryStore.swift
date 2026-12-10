@@ -233,6 +233,8 @@ final class LibraryStore: ObservableObject {
             doc.statuses.append(SyncStatus(tmdbId: id, type: String(parts[0]), status: nil, at: at))
         }
         doc.dismissed = data.dismissedContinue.map { SyncDismissal(key: $0.key, at: $0.value.ms) }
+        doc.addons = data.addons.map { SyncAddon(url: $0.manifestUrl, at: data.syncAddonAt[SyncAddons.key($0.manifestUrl)] ?? 0) }
+            + data.syncAddonRemovals.filter { now - $0.at <= SyncMerge.keepMs }
         return doc
     }
 
@@ -289,7 +291,7 @@ final class LibraryStore: ObservableObject {
         let events = data.events.map(\.watchedAt).max()?.timeIntervalSince1970 ?? 0
         let statuses = data.syncStatusAt.values.max() ?? 0
         let dismissed = data.dismissedContinue.values.max()?.timeIntervalSince1970 ?? 0
-        return "\(data.progress.count)|\(progress)|\(data.events.count)|\(events)|\(statuses)|\(data.syncDeletions.count)|\(data.dismissedContinue.count)|\(dismissed)"
+        return "\(data.progress.count)|\(progress)|\(data.events.count)|\(events)|\(statuses)|\(data.syncDeletions.count)|\(data.dismissedContinue.count)|\(dismissed)|\(data.addons.count)|\(data.syncAddonRemovals.count)"
     }
 
     /// Dizinin bütün yayınlanmış bölümleri izlendiyse "Bitti".
@@ -530,10 +532,34 @@ final class LibraryStore: ObservableObject {
         mutate { d in
             d.addons.removeAll { $0.manifestUrl == addon.manifestUrl }
             d.addons.append(addon)
+            d.syncAddonAt[SyncAddons.key(addon.manifestUrl)] = Date().ms
         }
     }
 
-    func removeAddon(_ addon: InstalledAddon) { mutate { $0.addons.removeAll { $0.manifestUrl == addon.manifestUrl } } }
+    /// Kaldırma Wi-Fi eşitlemesiyle öbür cihazda da kaldırır.
+    func removeAddon(_ addon: InstalledAddon) {
+        mutate { d in
+            d.addons.removeAll { $0.manifestUrl == addon.manifestUrl }
+            let removal = SyncAddon(url: addon.manifestUrl, at: Date().ms, removed: true)
+            d.syncAddonRemovals.removeAll { $0.key == removal.key }
+            d.syncAddonRemovals.append(removal)
+            d.syncAddonAt[removal.key] = nil
+        }
+    }
+
+    /// Eşitlemede gelen eklentiler: yeni kaldırılanları siler; eklenecekleri döndürür (manifest ağdan alınır).
+    func applyAddonSync(_ incoming: SyncDoc, local: SyncDoc) -> [SyncAddon] {
+        let plan = SyncAddons.plan(local: local.addons, incoming: incoming.addons, now: Date().ms)
+        let removeKeys = Set(plan.toRemove.map(\.key))
+        if !removeKeys.isEmpty || Set(plan.removals) != Set(data.syncAddonRemovals) {
+            mutate { d in
+                d.addons.removeAll { removeKeys.contains(SyncAddons.key($0.manifestUrl)) }
+                for key in removeKeys { d.syncAddonAt[key] = nil }
+                d.syncAddonRemovals = plan.removals
+            }
+        }
+        return plan.toAdd
+    }
 
     func setAddonEnabled(_ addon: InstalledAddon, _ enabled: Bool) {
         mutate { d in

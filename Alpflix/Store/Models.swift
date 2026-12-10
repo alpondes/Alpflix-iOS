@@ -76,12 +76,15 @@ struct AppData: Codable {
     /// Wi-Fi eşitlemesi: durumların değişme zamanı (ms) ve kaldırılan izlemeler (180 gün).
     var syncStatusAt: [String: Int64] = [:]
     var syncDeletions: [SyncDeletion] = []
+    /// Eklentilerin eklenme zamanı (anahtar `SyncAddons.key`) ve kaldırılan eklentiler (2.2.1).
+    var syncAddonAt: [String: Int64] = [:]
+    var syncAddonRemovals: [SyncAddon] = []
 
     init() {}
 
     private enum CodingKeys: String, CodingKey {
         case titles, events, progress, addons, dismissedContinue, reminders, lists, hidden, following, homeOrder, homeHidden, facts
-        case syncStatusAt, syncDeletions
+        case syncStatusAt, syncDeletions, syncAddonAt, syncAddonRemovals
     }
 
     init(from decoder: Decoder) throws {
@@ -100,6 +103,8 @@ struct AppData: Codable {
         facts = (try? c.decodeIfPresent([String: TitleFacts].self, forKey: .facts)) ?? [:]
         syncStatusAt = (try? c.decodeIfPresent([String: Int64].self, forKey: .syncStatusAt)) ?? [:]
         syncDeletions = (try? c.decodeIfPresent([SyncDeletion].self, forKey: .syncDeletions)) ?? []
+        syncAddonAt = (try? c.decodeIfPresent([String: Int64].self, forKey: .syncAddonAt)) ?? [:]
+        syncAddonRemovals = (try? c.decodeIfPresent([SyncAddon].self, forKey: .syncAddonRemovals)) ?? []
     }
 }
 

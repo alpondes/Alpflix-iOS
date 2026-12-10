@@ -351,6 +351,16 @@ final class LanSyncEngine: ObservableObject {
         }
         let local = store.syncDoc(device: deviceId, deviceName: deviceName, profile: profiles.active.name)
         lastChanges = store.applySync(incoming, local: local)
+        // Eksik eklentiler: manifest ağdan alınıp eklenir (bağlantıyı bekletmez).
+        let addonsToAdd = store.applyAddonSync(incoming, local: local)
+        if !addonsToAdd.isEmpty {
+            Task { @MainActor in
+                for addon in addonsToAdd {
+                    guard let manifest = try? await AddonClient.fetchManifest(addon.url) else { continue }
+                    store.addAddon(InstalledAddon(manifestUrl: AddonClient.normalizedManifestUrl(addon.url), manifest: manifest, enabled: true))
+                }
+            }
+        }
         lastFingerprint = store.syncFingerprint
         let now = Date()
         lastSync = now
