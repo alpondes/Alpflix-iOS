@@ -108,6 +108,10 @@ ya da belgesel/tarih türü → Wikidata öznesi → Vikipedi özeti). Müzik ö
 3.8 (Aşama 7.13, Android müzik önizlemeleri ile aynı): yapım sayfasında Müzikler — `Features/Music/Soundtracks.swift` (iTunes Arama
 API'si, önce TR sonra US mağazası; `Soundtracks.match` testli: ad kelime olarak geçmeli, soundtrack sözcüğü ve yıl yakınlığı), 30 sn
 önizleme (`PreviewPlayer`, sayfadan çıkınca susar), albüm Apple Music'te açılır.
+3.9 (Aşama 7.14, Android ile aynı): `Features/Galaxy/` — yapım özetleri (`TitleProfiles`: tür, ülke, oy sayısı, kişiler, 20 öneri;
+`Application Support/facts/titles.json`), sinema galaksisi (`Galaxy`: türler kümeler, izlenenler yıldız, önerilenler sis, yönetmen/oyuncu
+takımyıldızları; Canvas, sürükle/yakınlaştır, seferler `Expeditions`), sinema kartları (`Cards`: nadirlik oy sayısından, albümler,
+haftanın paketi Kotlin tohumuyla aynı), haftalık gazete (`Gazette`). Hesaplar testli. Giriş: Keşfet araçları, Kütüphane.
 Hesap ve sunucu yok; veri cihazda tek JSON (`LibraryStore`).
 
 ## Kurallar (Android ile aynı)

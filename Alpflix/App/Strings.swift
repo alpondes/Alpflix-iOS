@@ -966,4 +966,81 @@ enum L {
     static let soundtrackPreview = "Önizlemeyi çal"
     static let soundtrackStop = "Önizlemeyi durdur"
     static let soundtrackCredit = "Albüm ve 30 saniyelik önizlemeler iTunes'tan."
+
+    // 3.9: sinema galaksisi, sinema kartları, haftalık gazete (Aşama 7.14; metinler Android ile aynı)
+    static let galaxyTitle = "Sinema galaksin"
+    static let galaxyEmpty = "Galaksin henüz boş"
+    static let galaxyEmptyBody = "İzlediğin her film ve dizi galakside bir yıldız olur."
+    static let galaxyWatchedStar = "İzlendi"
+    static let cardsTitle = "Sinema kartları"
+    static let cardsTabCollection = "Koleksiyon"
+    static let cardsTabAlbums = "Albümler"
+    static let cardsTabPack = "Haftanın paketi"
+    static let cardsEmpty = "Henüz kartın yok"
+    static let cardsEmptyBody = "İzlediğin her film ve dizi koleksiyonuna bir kart olarak girer."
+    static let cardsShiny = "Parlak"
+    static let cardsAlbumDone = "Tamam"
+    static let cardsPackWaiting = "Paket hazırlanıyor; izlediklerinin bilgileri toplanınca kartlar gelecek."
+    static let cardsPackOpened = "Açıldı"
+    static let cardsPackHintTitle = "Ters kart"
+    static let rarityCommon = "Yaygın"
+    static let rarityUncommon = "Sıra dışı"
+    static let rarityRare = "Nadir"
+    static let rarityEpic = "Destansı"
+    static let rarityLegendary = "Efsanevi"
+    static let gazetteTitle = "Haftalık gazete"
+    static let gazetteMasthead = "Alpflix Gazetesi"
+    static let gazettePrevious = "Önceki sayı"
+    static let gazetteNext = "Sonraki sayı"
+    static let gazetteQuietTitle = "Sessiz bir hafta"
+    static let gazetteQuietBody = "Bu hafta hiçbir şey izlenmedi; aşağıdaki seçkiler belki fikir verir."
+    static let gazetteHeadlineSeries = "Haftanın dizisi"
+    static let gazetteHeadlineMovie = "Haftanın filmi"
+    static let gazetteNumbers = "Rakamlarla hafta"
+    static let gazetteHours = "İzleme süresi"
+    static let gazetteMovies = "Film"
+    static let gazetteEpisodes = "Bölüm"
+    static let gazetteActiveDays = "İzlenen gün"
+    static let gazetteBusiest = "En dolu gün"
+    static let gazetteQuests = "Haftalık görevler"
+    static let gazetteStreak = "Haftalık seri"
+    static let gazetteClassic = "Haftanın klasiği"
+    static let gazetteClassicBody = "İzlediklerinin önerdiği eski bir başyapıt."
+    static let gazetteCorner = "Rozet köşesi"
+    static let gazetteUpcoming = "Önümüzdeki 7 gün"
+    static let gazetteRecommendations = "Son izlediklerine göre"
+    static let expeditionsTitle = "Seferler"
+    static let expeditionsIntro = "Galaksinin sisli bölgelerine sefer düzenle. Hedefleri izledikçe ilerlersin; biten her sefer sana bir sefer kartı kazandırır."
+    static let expeditionsNoneActive = "Etkin seferin yok. Aşağıdan birini başlat."
+    static let expeditionsAvailable = "Yeni seferler"
+    static let expeditionsStart = "Başlat"
+    static let expeditionsAbandon = "Bırak"
+    static let expeditionStarGoal = "İzlediklerinin en çok önerdiği bu yapımı izle"
+    static let expeditionConstellationGoal = "Yönetmenin izlemediğin bir filmini izle"
+    static let expeditionCannotStart = "Bu sefer için izlenecek yapım bulunamadı"
+    static let expeditionCompleted = "Sefer tamamlandı! Sefer kartın koleksiyonuna eklendi."
+    static func galaxySubtitle(_ percent: Int, _ stars: Int, _ constellations: Int) -> String { "%\(percent) keşfedildi · \(stars) yıldız · \(constellations) takımyıldız" }
+    static func galaxyProgress(_ done: Int, _ total: Int) -> String { "Takımyıldızlar çiziliyor: \(done) / \(total)" }
+    static func galaxyConstellations(_ names: String) -> String { "Takımyıldızlar: \(names)" }
+    static func galaxyFogStar(_ n: Int) -> String { "Keşfedilmemiş · izlediğin \(n) yapım öneriyor" }
+    static func cardsProgress(_ done: Int, _ total: Int) -> String { "Kartların nadirliği hesaplanıyor: \(done) / \(total)" }
+    static func cardsCount(_ n: Int) -> String { "\(n) kart" }
+    static func cardsAlbumProgress(_ filled: Int, _ target: Int) -> String { "\(filled) / \(target) yuva dolu" }
+    static func cardsPackNote(_ opened: Int, _ total: Int) -> String { "Bu haftanın paketinde \(opened) / \(total) kart açıldı. Kartı açmak için o yapımı izle; paket her pazartesi yenilenir." }
+    static func cardsPackHintBody(_ title: String) -> String { "Bu kartı açmak için \(title) yapımını izle." }
+    static func gazetteIssue(_ n: Int, _ from: String, _ to: String) -> String { "Sayı \(n) · \(from) – \(to)" }
+    static func gazetteHeadlineMinutes(_ h: Int, _ m: Int) -> String { "\(h) saat \(m) dakika" }
+    static func gazetteHeadlineEpisodes(_ episodes: Int, _ hours: Int) -> String { "\(episodes) bölüm · \(hours) saat" }
+    static func gazetteAlso(_ names: String) -> String { "Ayrıca: \(names)" }
+    static func gazetteNewCountries(_ n: Int) -> String { "Bu hafta \(n) yeni ülke keşfettin" }
+    static func gazetteQuestDone(_ text: String) -> String { "✓ \(text)" }
+    static func gazetteQuestOpen(_ text: String) -> String { "· \(text)" }
+    static func gazetteBadge(_ name: String) -> String { "Yeni rozet: \(name)" }
+    static func gazetteBecause(_ title: String) -> String { "\(title) için" }
+    static func expeditionsActive(_ n: Int, _ max: Int) -> String { "Etkin seferler (\(n)/\(max))" }
+    static func expeditionNebula(_ genre: String) -> String { "\(genre) bulutsusu" }
+    static func expeditionStar(_ title: String) -> String { "Parlak yıldız: \(title)" }
+    static func expeditionConstellation(_ name: String) -> String { "\(name) takımyıldızı" }
+    static func expeditionNebulaGoal(_ n: Int) -> String { "Bu bulutsunun sisli yıldızlarından \(n) tanesini izle" }
+    static let galaxyOpen = "Sinema galaksisi"
 }

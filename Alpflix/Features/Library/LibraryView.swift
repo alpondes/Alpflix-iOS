@@ -46,6 +46,8 @@ struct LibraryView: View {
             (L.stats, "chart.bar", LibraryRoute.stats),
             (L.achievementsTitle, "rosette", LibraryRoute.achievements),
             (L.tournamentTitle, "trophy", LibraryRoute.tournament),
+            (L.cardsTitle, "rectangle.stack.badge.person.crop", LibraryRoute.cards),
+            (L.gazetteTitle, "newspaper", LibraryRoute.gazette),
             (L.followingTitle, "person.2", LibraryRoute.following),
             (L.downloads, "arrow.down.circle", LibraryRoute.downloads),
             (L.hiddenTitle, "eye.slash", LibraryRoute.hidden),
