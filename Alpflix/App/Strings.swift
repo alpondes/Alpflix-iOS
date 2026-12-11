@@ -625,4 +625,8 @@ enum L {
     static let calendarDayEmpty = "Bu gün için kayıt yok."
     static let calendarEmptyWeek = "Bu hafta izlediğin dizilerde yeni bölüm yok. Takvimde en az bir bölümünü izlediğin diziler görünür; ay görünümüne de bakabilirsin."
     static func calendarCell(_ day: String, _ count: Int) -> String { count > 0 ? "\(day), \(count) yayın" : day }
+
+    // 3.4: duraklatınca oyuncular (Aşama 7.9)
+    static let castGuest = "Konuk"
+    static let castOpenPerson = "Kişi sayfasını açar"
 }

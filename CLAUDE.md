@@ -91,6 +91,8 @@ oynatıcı kapandıktan sonra bir kez; gösterilenler `finished_series_shown`), 
 3.3 (Aşama 7.8, Android takvimi ile aynı): hafta ve ay görünümü (`CalendarMode`, `CalendarMath` testli; önceki/sonraki, Bugün,
 ayda güne dokununca o günün bölümleri). Takvimdeki diziler Android'deki kural: en az bir bölümü izlenmiş, "Bıraktım" olmayan.
 İzleyeceklerim'deki filmlerin çıkışı Android'de kullanıcı kararıyla takvimden çıkarıldığı için eklenmedi.
+3.4 (Aşama 7.9, Android ile aynı): duraklatınca oyuncular — bölümde önce konuklar ("Konuk" etiketi, `episodeCast` → `guests`),
+oyuncuya dokununca kişi sayfası oynatıcının üstünde sayfa olarak açılır (video duraklı kalır).
 Hesap ve sunucu yok; veri cihazda tek JSON (`LibraryStore`).
 
 ## Kurallar (Android ile aynı)

@@ -367,11 +367,14 @@ actor TMDBClient {
     }
 
     /// Bölümün oyuncuları: önce konuklar, sonra dizinin oyuncuları.
-    func episodeCast(_ tvId: Int, season: Int, episode: Int) async throws -> [TMDBCastMember] {
+    /// Bölümün oyuncuları: önce konuklar (Android ile aynı), sonra kadro; `guests` konuk kimlikleri.
+    func episodeCast(_ tvId: Int, season: Int, episode: Int) async throws -> (cast: [TMDBCastMember], guests: Set<Int>) {
         struct Episode: Decodable { let guestStars: [TMDBCastMember]?; let credits: TMDBCredits? }
         let e: Episode = try await get("tv/\(tvId)/season/\(season)/episode/\(episode)", ["append_to_response": "credits"])
         var seen = Set<Int>()
-        return ((e.guestStars ?? []) + (e.credits?.cast ?? [])).filter { seen.insert($0.id).inserted }
+        let guests = e.guestStars ?? []
+        let cast = (guests + (e.credits?.cast ?? [])).filter { seen.insert($0.id).inserted }
+        return (cast, Set(guests.map(\.id)))
     }
 
     /// IMDb kimliğinden TMDB yapımı (içe aktarma).
