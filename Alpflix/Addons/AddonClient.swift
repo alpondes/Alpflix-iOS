@@ -30,10 +30,33 @@ enum AddonClient {
     }
 
     static func streams(_ addon: InstalledAddon, type: String, id: String) async -> [StreamCandidate] {
-        guard let url = URL(string: "\(addon.baseUrl)/stream/\(type)/\(id).json") else { return [] }
-        guard let data = try? await HTTP.data(url, timeout: 25),
-              let response = try? HTTP.plainDecoder.decode(StreamsResponse.self, from: data) else { return [] }
-        return (response.streams ?? []).map { StreamCandidate(addonName: addon.manifest.name, stream: $0, info: StreamInfo.parse($0)) }
+        await streamsChecked(addon, type: type, id: id).items
+    }
+
+    /// Kaynaklar ve isteğin ölçümü (eklenti uyarıları, 8.10). Sorun metni adres içermez.
+    static func streamsChecked(_ addon: InstalledAddon, type: String, id: String) async -> (items: [StreamCandidate], check: AddonCheck) {
+        let started = Date()
+        func check(_ problem: String?) -> AddonCheck {
+            AddonCheck(at: started, ms: Int(Date().timeIntervalSince(started) * 1000), problem: problem)
+        }
+        guard let url = URL(string: "\(addon.baseUrl)/stream/\(type)/\(id).json") else { return ([], check(L.subtitleUnreadable)) }
+        let data: Data
+        do {
+            data = try await HTTP.data(url, timeout: 25)
+        } catch HTTPError.status(let code) {
+            return ([], check(L.subtitleHTTP(code)))
+        } catch let error as URLError where error.code == .timedOut {
+            return ([], check(L.subtitleTimeout))
+        } catch is CancellationError {
+            return ([], check(nil))
+        } catch let error as URLError where error.code == .cancelled {
+            return ([], check(nil))
+        } catch {
+            return ([], check(L.subtitleNetwork))
+        }
+        guard let response = try? HTTP.plainDecoder.decode(StreamsResponse.self, from: data) else { return ([], check(L.subtitleUnreadable)) }
+        let items = (response.streams ?? []).map { StreamCandidate(addonName: addon.manifest.name, stream: $0, info: StreamInfo.parse($0)) }
+        return (items, check(nil))
     }
 
     /// Bir eklentinin altyazıları ve sonucu (menüde gösterilir: kaç altyazı ya da neden boş).
@@ -97,14 +120,31 @@ enum AddonClient {
 
     /// Bütün etkin ve uygun eklentilerden kaynaklar (paralel), sıralı.
     static func allStreams(_ addons: [InstalledAddon], type: String, id: String) async -> [StreamCandidate] {
+        await allStreamsReport(addons, type: type, id: id).items
+    }
+
+    /// Kaynaklar ve her eklentinin bu yüklemedeki sonucu; sonuçlar eklenti uyarıları için kaydedilir (8.10).
+    static func allStreamsReport(_ addons: [InstalledAddon], type: String, id: String) async -> (items: [StreamCandidate], reports: [AddonReport]) {
         let usable = addons.filter { $0.enabled && $0.manifest.supports("stream", type: type, id: id) }
-        let results = await withTaskGroup(of: [StreamCandidate].self) { group in
-            for addon in usable { group.addTask { await streams(addon, type: type, id: id) } }
-            var all: [StreamCandidate] = []
-            for await items in group { all += items }
+        let results = await withTaskGroup(of: (InstalledAddon, [StreamCandidate], AddonCheck).self) { group in
+            for addon in usable {
+                group.addTask {
+                    let result = await streamsChecked(addon, type: type, id: id)
+                    return (addon, result.items, result.check)
+                }
+            }
+            var all: [(InstalledAddon, [StreamCandidate], AddonCheck)] = []
+            for await item in group { all.append(item) }
             return all
         }
-        return StreamInfo.sort(results)
+        var items: [StreamCandidate] = []
+        var reports: [AddonReport] = []
+        for (addon, found, check) in results {
+            items += found
+            reports.append(AddonReport(name: addon.manifest.name, ms: check.ms, problem: check.problem))
+            await AddonHealth.shared.record(addon, check)
+        }
+        return (StreamInfo.sort(items), reports.sorted { $0.name < $1.name })
     }
 
     /// Altyazı sunan bütün etkin eklentilerden (paralel); her eklentinin sonucu ayrı.
