@@ -107,7 +107,7 @@ struct DownloadsRoute: Hashable {}
 /// Kişi sayfası.
 /// Keşif araçları (3.6): zaman makinesi, dönem makinesi, dünya haritası.
 enum DiscoverTool: Hashable {
-    case timeMachine, eraMachine, worldMap, galaxy
+    case timeMachine, eraMachine, worldMap, galaxy, shorts
 }
 
 struct PersonRoute: Hashable, Identifiable {
@@ -221,6 +221,7 @@ struct RootView: View {
                     case .eraMachine: EraMachineView()
                     case .worldMap: WorldMapView()
                     case .galaxy: GalaxyView()
+                    case .shorts: ShortsView()
                     }
                 }
                 .navigationDestination(for: LibraryRoute.self) { route in

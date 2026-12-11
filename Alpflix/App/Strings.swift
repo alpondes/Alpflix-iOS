@@ -1043,4 +1043,22 @@ enum L {
     static func expeditionConstellation(_ name: String) -> String { "\(name) takımyıldızı" }
     static func expeditionNebulaGoal(_ n: Int) -> String { "Bu bulutsunun sisli yıldızlarından \(n) tanesini izle" }
     static let galaxyOpen = "Sinema galaksisi"
+
+    // 3.10: kısa videolar (Aşama 7.15; yalnız resmî YouTube gömme)
+    static let shortsFailed = "Kısa videolar yüklenemedi."
+    static let shortsEmpty = "Şu an gösterilecek yeni video yok."
+    static let shortsHidden = "Bu yapım bir daha önerilmeyecek"
+    static let shortsAdded = "İzleyeceklerime eklendi"
+    static let shortsWatchlist = "Listeye ekle"
+    static let shortsNotInterested = "İlgilenmiyorum"
+    static let shortsDetail = "Detay"
+    static let shortsMute = "Sessiz"
+    static let shortsUnmute = "Sesi aç"
+    static let shortsTypeClip = "Klip"
+    static let shortsTypeTeaser = "Teaser"
+    static let shortsTypeBehind = "Kamera arkası"
+    static let shortsTypeBloopers = "Kamera arkası hataları"
+    static let shortsTypeOpening = "Açılış"
+    static let shortsTypeTrailer = "Fragmandan"
+    static let shortsTitle = "Kısa videolar"
 }

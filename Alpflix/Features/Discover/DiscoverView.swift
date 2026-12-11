@@ -63,6 +63,7 @@ struct DiscoverView: View {
                 // Keşif araçları (3.6; Android'deki "Keşif araçları" menüsü).
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 8) {
+                        tool(L.shortsTitle, "play.rectangle.on.rectangle", .shorts)
                         tool(L.timeMachineTitle, "clock.arrow.circlepath", .timeMachine)
                         tool(L.storyEraTitle, "hourglass", .eraMachine)
                         tool(L.worldMapTitle, "globe.europe.africa", .worldMap)
