@@ -1,4 +1,4 @@
-# TestFlight: main'e her push'ta (ya da elle) Xcode 26 ile derlenir ve App Store Connect'e yüklenir.
+# TestFlight: main'e her push'ta (ya da elle) Xcode 27 (iOS 27 SDK) ile derlenir ve App Store Connect'e yüklenir.
 # İmza: dağıtım sertifikası ve App Store profili App Store Connect API anahtarıyla kendiliğinden oluşturulur /
 # alınır (codemagic-cli-tools, açık kaynak; Codemagic hesabı gerekmez). Sertifikanın özel anahtarı her seferinde
 # yeni sertifika açılmasın diye depoda şifreli durur (Config/signing/dist-key.enc; şifre API anahtarından türetilir,
@@ -9,6 +9,9 @@ name: TestFlight
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
   workflow_dispatch:
 
 concurrency:
@@ -18,7 +21,7 @@ concurrency:
 jobs:
   testflight:
     if: ${{ !github.event.repository.private }}
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 90
     permissions:
       contents: write
@@ -126,7 +129,7 @@ jobs:
           git commit -m "İmza: dağıtım sertifikası anahtarı (şifreli)"
           git push
 
-      - name: Derle (Xcode 26, imzalı IPA)
+      - name: Derle (Xcode 27, imzalı IPA)
         if: steps.keys.outputs.ok == 'true'
         run: |
           agvtool new-version -all $((GITHUB_RUN_NUMBER + 100))
