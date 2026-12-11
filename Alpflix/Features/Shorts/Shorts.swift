@@ -68,6 +68,9 @@ struct YouTubeEmbed: UIViewRepresentable {
     let pick: ShortPick
     let muted: Bool
     let playing: Bool
+    /// Oynatıcı denetimleri ve sonunda başa sarma (kısa videolarda denetim yok, döngü var; Ekstralar'da tersi; 8.7).
+    var controls = false
+    var loop = true
     var onError: () -> Void = {}
 
     func makeCoordinator() -> Coordinator { Coordinator(onError: onError) }
@@ -108,10 +111,10 @@ struct YouTubeEmbed: UIViewRepresentable {
         var player;
         function onYouTubeIframeAPIReady(){
           player = new YT.Player('p', {videoId: '\(pick.key)', host: 'https://www.youtube-nocookie.com',
-            playerVars: {playsinline: 1, autoplay: \(playing ? 1 : 0), mute: \(muted ? 1 : 0), controls: 0, rel: 0, modestbranding: 1, start: \(pick.start)\(end)},
+            playerVars: {playsinline: 1, autoplay: \(playing ? 1 : 0), mute: \(muted ? 1 : 0), controls: \(controls ? 1 : 0), rel: 0, modestbranding: 1, start: \(pick.start)\(end)},
             events: {
               onError: function(){ window.webkit.messageHandlers.yt.postMessage('error'); },
-              onStateChange: function(e){ if (e.data === 0) { player.seekTo(\(pick.start)); player.playVideo(); } }
+              onStateChange: function(e){ if (\(loop ? "true" : "false") && e.data === 0) { player.seekTo(\(pick.start)); player.playVideo(); } }
             }});
         }
         function alpPlay(){ if (player && player.playVideo) player.playVideo(); }

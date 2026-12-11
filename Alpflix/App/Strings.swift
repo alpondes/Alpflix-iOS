@@ -235,6 +235,12 @@ enum L {
     static let notInterested = "İlgilenmiyorum"
     /// Keşfet önizlemesi (8.6).
     static let trailerNone = "Bu yapımın fragmanı yok."
+    // Ekstralar (8.7)
+    static let extrasTitle = "Ekstralar"
+    static let extrasDeleted = "Silinmiş sahne"
+    static let extrasFeaturette = "Yapım"
+    static let extrasOpenYouTube = "YouTube'da aç"
+    static let extrasEmbedOff = "Bu video yalnız YouTube'da oynatılabiliyor."
     static let unhide = "Yeniden göster"
     static let hiddenNotice = "İlgilenmiyorum dedin: satırlarda ve listelerde görünmüyor."
     static let hiddenTitle = "Gizlenenler"

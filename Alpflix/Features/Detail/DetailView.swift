@@ -180,6 +180,7 @@ struct DetailView: View {
                 TitleAwardsSection(ref: full)
                 TrueStorySection(detail: d, type: ref.type)
                 SoundtrackSection(detail: d, type: ref.type, title: d.displayTitle)
+                ExtrasSection(detail: d)
             }
             .frame(maxWidth: sizeClass == .regular ? 860 : .infinity, alignment: .leading)
             .padding(.horizontal, Theme.gutter)
