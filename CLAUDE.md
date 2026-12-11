@@ -42,6 +42,9 @@ Mac'te açmak için App Store Connect → TestFlight → test grubu → "Test iP
 2.4 (Aşama 2): kilit ekranı, Denetim Merkezi, kulaklık ve Mac medya tuşları — `Features/Player/NowPlaying.swift`
 (`NowPlayingCenter`: MPNowPlayingInfoCenter + MPRemoteCommandCenter; oynat/duraklat, ±10 sn, sarma, sonraki bölüm;
 oynatıcı kapanınca temizlenir).
+2.5 (Aşama 3): MP4/MOV/M4V ve HLS kaynaklarda AVPlayer yolu (`Features/Player/AVPlayback.swift`: `AVCompat`,
+`PlaybackScreen`, `AVPlaybackView`) — PiP (uygulamadan çıkınca kendiliğinden), AirPlay, kaldığın yer, izlendi, atlama;
+"VLC ile aç" ile aynı konumdan VLC'ye geçilir. Diğer kaynaklar VLC'de. Atlama yüklemesi ortak: `SkipSegments.load`.
 Hesap ve sunucu yok; veri cihazda tek JSON (`LibraryStore`).
 
 ## Kurallar (Android ile aynı)

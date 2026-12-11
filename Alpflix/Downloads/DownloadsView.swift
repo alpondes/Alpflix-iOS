@@ -48,7 +48,7 @@ struct DownloadsView: View {
         .background(Theme.background.ignoresSafeArea())
         .navigationTitle(L.downloads)
         .fullScreenCover(item: $playing) { request in
-            PlayerView(request: request).environmentObject(store)
+            PlaybackScreen(request: request).environmentObject(store)
         }
     }
 

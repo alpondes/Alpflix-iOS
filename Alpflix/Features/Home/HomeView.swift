@@ -188,7 +188,7 @@ struct HomeView: View {
         }
         .task { await model.load() }
         .navigationDestination(item: $detailsRef) { DetailView(ref: $0) }
-        .fullScreenCover(item: $playingLocal) { request in PlayerView(request: request).environmentObject(store) }
+        .fullScreenCover(item: $playingLocal) { request in PlaybackScreen(request: request).environmentObject(store) }
         .onChange(of: network.online) { _, online in
             // Bağlantı gelince boş kalan satırlar yeniden yüklenir.
             if online { Task { await model.load(force: true) } }

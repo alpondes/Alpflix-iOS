@@ -475,4 +475,7 @@ enum L {
     static let dashMonth = "Bu ay"
     static func dashHours(_ h: Int) -> String { "\(h) sa" }
     static let dashBusiest = "En yoğun gün"
+
+    // 2.5: resim içinde resim (AVPlayer yolu)
+    static let openInVLC = "VLC ile aç"
 }

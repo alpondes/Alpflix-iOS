@@ -112,7 +112,7 @@ struct SourcesView: View {
         .navigationBarTitleDisplayMode(.inline)
         .task { await model.load(route, addons: store.addons) }
         .fullScreenCover(item: $playing) { request in
-            PlayerView(request: request)
+            PlaybackScreen(request: request)
                 .environmentObject(store)
         }
     }
