@@ -98,4 +98,24 @@ enum ReminderScheduler {
     static func cancel(_ reminder: Reminder) {
         UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [reminder.id])
     }
+
+    /// Arka plan yenilemesi (9.3): gelecekteki her hatırlatıcının bildirimi kurulu olsun, silinenlerinki kalksın.
+    /// Hatırlatıcı kimlikleri "movie:" / "tv:" ile başlar (bölüm bildirimleri "ep:").
+    static func plan(_ reminders: [Reminder], pending: [String], now: Date, calendar: Calendar = .current) -> (add: [Reminder], remove: [String]) {
+        let today = calendar.startOfDay(for: now)
+        let future = reminders.filter { calendar.startOfDay(for: $0.date) >= today }
+        let wanted = Set(future.map(\.id))
+        let pendingSet = Set(pending)
+        let add = future.filter { !pendingSet.contains($0.id) }
+        let remove = pending.filter { ($0.hasPrefix("movie:") || $0.hasPrefix("tv:")) && !wanted.contains($0) }
+        return (add, remove)
+    }
+
+    static func resync(_ reminders: [Reminder]) async {
+        let center = UNUserNotificationCenter.current()
+        let pending = await center.pendingNotificationRequests().map(\.identifier)
+        let plan = Self.plan(reminders, pending: pending, now: Date())
+        if !plan.remove.isEmpty { center.removePendingNotificationRequests(withIdentifiers: plan.remove) }
+        plan.add.forEach { Self.schedule($0) }
+    }
 }

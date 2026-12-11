@@ -66,6 +66,10 @@ struct AlpflixApp: App {
                 .tint(Theme.accent)
         }
         .commands { AlpflixCommands() }
+        // Arka plan yenilemesi (9.3): bildirimler ve widget uygulama açılmadan tazelenir.
+        .backgroundTask(.appRefresh(BackgroundRefresh.identifier)) {
+            await BackgroundRefresh.run()
+        }
     }
 }
 
@@ -172,6 +176,7 @@ struct RootView: View {
         .task(id: store.titles.count) { await SpotlightIndex.update(store) }
         .onChange(of: scenePhase, initial: true) { _, phase in
             LanSyncEngine.shared.setActive(phase == .active)
+            if phase == .background { BackgroundRefresh.schedule() }
         }
         // Dizi bitiş kartı (7.7): son bölüm izlenince, oynatıcı kapandıktan sonra bir kez.
         .onChange(of: store.events.count) { _, _ in finishWatcher.check(store) }
