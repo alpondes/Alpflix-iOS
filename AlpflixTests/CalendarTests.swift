@@ -61,3 +61,28 @@ struct AgendaTests {
         #expect(CalendarMath.agenda([Date](), date: { $0 }, from: day(11), calendar: calendar).isEmpty)
     }
 }
+
+/// Yeni bölüm bildirimi saati (Aşama 8.11).
+struct AlertTimeTests {
+    private var calendar: Calendar {
+        var c = Calendar(identifier: .gregorian)
+        c.timeZone = TimeZone(identifier: "Europe/Istanbul")!
+        return c
+    }
+
+    @Test func componentsUseChosenTime() {
+        let air = calendar.date(from: DateComponents(year: 2026, month: 12, day: 18, hour: 3))!
+        let c = EpisodeAlerts.components(for: air, minutes: 21 * 60 + 30, calendar: calendar)
+        #expect(c.year == 2026 && c.month == 12 && c.day == 18)
+        #expect(c.hour == 21 && c.minute == 30)
+        let d = EpisodeAlerts.components(for: air, minutes: EpisodeAlerts.defaultMinutes, calendar: calendar)
+        #expect(d.hour == 10 && d.minute == 0)
+    }
+
+    @Test func clampsAndRoundTrips() {
+        #expect(EpisodeAlerts.clamp(-5) == 0)
+        #expect(EpisodeAlerts.clamp(5_000) == 23 * 60 + 59)
+        let date = EpisodeAlerts.date(minutes: 8 * 60 + 15, calendar: calendar)
+        #expect(EpisodeAlerts.minuteOfDay(date, calendar: calendar) == 8 * 60 + 15)
+    }
+}

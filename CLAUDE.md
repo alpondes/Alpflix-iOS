@@ -150,6 +150,8 @@ bölümler (`SearchGroups`, ilk sonucun türü önce).
 (`AddonClient.streamsChecked/allStreamsReport`), son 10 deneme adres özetiyle (SHA-256, adres ikinci kez saklanmaz) `addon_health`'te;
 son iki deneme başarısızsa "yanıt vermedi", başarılı yanıtların ortancası 8 sn'den uzunsa "yavaş" (Ayarlar'daki eklenti satırında);
 kaynaklar ekranında bu yüklemede yanıt vermeyen ya da 10 sn'yi aşan eklenti adıyla uyarı. Metinlerde adres yok.
+3.21 (Aşama 8.11): yeni bölüm bildiriminin saati seçilir (takvimde bildirim açıkken saat seçici; `episode_alert_minutes`, varsayılan 10.00;
+`EpisodeAlerts.components` testli); saat değişince bildirimler yeniden kurulur. Yakında hatırlatıcıları (Platformlar) 10.00'da kalır.
 Hesap ve sunucu yok; veri cihazda tek JSON (`LibraryStore`).
 
 ## Kurallar (Android ile aynı)

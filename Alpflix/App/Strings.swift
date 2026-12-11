@@ -302,7 +302,8 @@ enum L {
     static let calendarEmpty = "Önümüzdeki 60 günde izlediğin dizilerde yeni bölüm yok."
     static let calendarLoading = "Bölümler yükleniyor…"
     static let episodeAlertsToggle = "Yeni bölüm bildirimi"
-    static let episodeAlertsHint = "İzlediğin, izleyeceğin ve bitirdiğin dizilerde bölüm çıktığı gün saat 10'da bildirim."
+    static let episodeAlertsHint = "Takvimdeki dizilerde bölüm çıktığı gün, seçtiğin saatte bildirim."
+    static let episodeAlertsTime = "Bildirim saati"
     static func episodeAlert(_ code: String, _ name: String?) -> String {
         ["\(code) bugün yayında", name].compactMap { $0 }.joined(separator: " · ")
     }
