@@ -51,6 +51,10 @@ izlenir (`titles`, `events`, … ; `reminderItems`, `followingPeople`), disk bi�
 atanır. Eşitleme değişiklikleri `LibraryStore.onChange` ile (Combine yok). `Core/Log.swift`: `os.Logger` kategorileri ve
 `AppAlert` (veri okunamaz/yazılamaz, yedek oluşmaz → kısa Türkçe uyarı). Ayar anahtarları `Core/SettingsKeys.swift`.
 `concurrentMap` Sendable uyumlu.
+2.7 (Aşama 5): `AlpflixTests` (Swift Testing; `project.yml` test hedefi, Podfile'da `inherit! :search_paths`): atlama
+zamanları, eşitleme (kod/anahtar/grup test vektörü, birleştirme, eklentiler, eski belge), Android yedeği, ZIP, Trakt,
+indirme seçimi, sıradaki bölüm, AppData/LibraryStore kodlama. Denetimde ve TestFlight'tan önce `xcodebuild test`;
+testler geçmezse TestFlight'a yüklenmez.
 Hesap ve sunucu yok; veri cihazda tek JSON (`LibraryStore`).
 
 ## Kurallar (Android ile aynı)
@@ -60,6 +64,7 @@ Hesap ve sunucu yok; veri cihazda tek JSON (`LibraryStore`).
   `Alpflix/Core/BuildSecrets.swift`'e yazılır (depoda boş) ya da uygulamada Ayarlar'dan girilir.
   Eklenti adresleri arayüzde maskelenir (`maskedUrl`), hata metnine ve log'a yazılmaz.
 - Türkçe arayüz; metinler `App/Strings.swift` (`L`) içinde, görünümlerde sabit metin yok.
+- Ayrıştırıcı, kural, istatistik ve eşitleme değişiklikleri `AlpflixTests`'te testle gelir (Aşama 5'ten itibaren).
 - Tasarım: `App/Theme.swift` (zemin #121014, metin #EDE8E3, vurgu #F2784B; Archivo / Atkinson Hyperlegible
   Next / IBM Plex Mono, fontlar `Resources/Fonts`). Saf siyah/beyaz, mor-mavi gradyan yok. Cam yalnız görselin üstündeki düğmelerde ve sekme çubuğunda (kullanıcı kararı, 2.0).
 
