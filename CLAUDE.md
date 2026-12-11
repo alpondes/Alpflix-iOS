@@ -159,6 +159,11 @@ kaynaklar ekranında bu yüklemede yanıt vermeyen ya da 10 sn'yi aşan eklenti 
 (`DownloadSummary` testli; `DownloadActivityController`: indirme başlayınca açılır, en sık 5 sn'de bir ve durum değişince güncellenir, hepsi
 bitince kapanır; Mac'te ve Canlı Etkinlikler kapalıysa yok), görünüm `AlpflixWidgets/DownloadLiveActivity.swift` (kilit ekranı, Dynamic Island).
 Arka planda iOS uygulamayı yalnız indirme olaylarında uyandırdığı için ilerleme o anlarda ve uygulama açıkken güncellenir.
+3.24 (Aşama 9.2): Kestirmeler ve Spotlight — `Features/Intents/AppIntents.swift`: `PlayNextEpisodeIntent` ("Sıradaki bölümü oynat";
+dizi verilmezse en son izlenen, yarım kalan kaldığı yerden; `NextUp.route`, kaynaklar kurallarla açılır), `OpenTitleIntent` (OpenIntent),
+`TitleEntity`/`TitleQuery` (kütüphanede Türkçe harf/aksan duyarsız arama `IntentSearch` testli), `AlpflixShortcuts`. Spotlight: iOS 18'de
+`IndexedEntity` + `indexAppEntities`, iOS 17'de Core Spotlight öğeleri (`onContinueUserActivity`); kütüphane değişince yenilenir.
+`LibraryStore.current` etkin kütüphane. App Intents başlıkları ve kestirme cümleleri derlemede okunduğu için bu dosyada sabit Türkçe metin.
 Hesap ve sunucu yok; veri cihazda tek JSON (`LibraryStore`).
 
 ## Kurallar (Android ile aynı)

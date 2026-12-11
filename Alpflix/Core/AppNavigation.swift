@@ -22,6 +22,15 @@ final class AppNavigation {
         homePath = NavigationPath([ref])
     }
 
+    /// Kestirmeden sıradaki bölüm (9.2): yapım sayfası ve üstünde kaynaklar (kurallara uyan kendiliğinden oynar).
+    func open(_ route: SourcesRoute) {
+        selection = 0
+        var path = NavigationPath()
+        path.append(route.ref)
+        path.append(route)
+        homePath = path
+    }
+
     /// ⌘F: arama sekmesine geçilir ve arama alanı odaklanır (her istekte artar).
     var searchRequest = 0
 
