@@ -128,10 +128,11 @@ final class PlatformsModel {
         guard force || !loaded else { return }
         loaded = true
         let providers = (try? await TMDBClient.shared.regionProviders()) ?? []
-        var picked: [TMDBProvider] = []
+        var found: [TMDBProvider] = []
         for name in wanted {
-            if let p = providers.first(where: { $0.providerName.lowercased().contains(name) }), !picked.contains(p) { picked.append(p) }
+            if let p = providers.first(where: { $0.providerName.lowercased().contains(name) }), !found.contains(p) { found.append(p) }
         }
+        let picked = found
         platforms = picked
         selected = selected.filter { id in picked.contains { $0.providerId == id } }
         Task { drops = await TMDBClient.shared.digitalDrops() }
