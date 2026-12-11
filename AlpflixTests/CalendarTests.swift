@@ -35,3 +35,29 @@ struct CalendarTests {
         #expect(feb.first == day(2027, 2, 1))
     }
 }
+
+/// Takvim ajandası (Aşama 8.5).
+struct AgendaTests {
+    private var calendar: Calendar {
+        var c = Calendar(identifier: .gregorian)
+        c.timeZone = TimeZone(identifier: "Europe/Istanbul")!
+        return c
+    }
+
+    private func day(_ d: Int, _ h: Int = 12) -> Date {
+        calendar.date(from: DateComponents(year: 2026, month: 12, day: d, hour: h))!
+    }
+
+    @Test func groupsOnlyDaysWithItemsInWindow() {
+        let dates = [day(10), day(11, 9), day(11, 22), day(13), day(24), day(25), day(30)]
+        let groups = CalendarMath.agenda(dates, date: { $0 }, from: day(11, 15), calendar: calendar)
+        // 11 Aralık'tan 14 gün: 11–24 dahil, 25 hariç; geçmiş gün yok.
+        #expect(groups.map { calendar.component(.day, from: $0.day) } == [11, 13, 24])
+        #expect(groups.first?.items.count == 2)
+    }
+
+    @Test func emptyWindow() {
+        #expect(CalendarMath.agenda([day(1)], date: { $0 }, from: day(11), calendar: calendar).isEmpty)
+        #expect(CalendarMath.agenda([Date](), date: { $0 }, from: day(11), calendar: calendar).isEmpty)
+    }
+}

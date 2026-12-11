@@ -90,6 +90,25 @@ enum CalendarMath {
         cells += Array(repeating: nil, count: (7 - cells.count % 7) % 7)
         return cells
     }
+
+    /// Ajanda penceresi (8.5): başlangıç gününden itibaren gün sayısı.
+    static let agendaDays = 14
+
+    /// Ajanda: penceredeki bölümler, yalnız bölümü olan günler, güne göre sıralı.
+    static func agenda<T>(_ items: [T], date: (T) -> Date, from: Date, days: Int = agendaDays, calendar: Calendar) -> [AgendaDay<T>] {
+        let start = calendar.startOfDay(for: from)
+        guard let end = calendar.date(byAdding: .day, value: days, to: start) else { return [] }
+        let inRange = items.filter { date($0) >= start && date($0) < end }
+        let grouped = Dictionary(grouping: inRange) { calendar.startOfDay(for: date($0)) }
+        return grouped.keys.sorted().map { AgendaDay(day: $0, items: grouped[$0] ?? []) }
+    }
+}
+
+/// Ajandada bir gün ve bölümleri.
+struct AgendaDay<T>: Identifiable {
+    let day: Date
+    let items: [T]
+    var id: Date { day }
 }
 
 /// Yeni bölüm bildirimleri: çıkış günü saat 10'da (en çok 40 bildirim; iOS sınırı 64).
@@ -129,16 +148,23 @@ enum EpisodeAlerts {
 }
 
 enum CalendarMode: String, CaseIterable, Identifiable {
-    case week, month
+    case agenda, week, month
     var id: String { rawValue }
-    var label: String { self == .week ? L.calendarWeek : L.calendarMonth }
+    var label: String {
+        switch self {
+        case .agenda: return L.calendarAgenda
+        case .week: return L.calendarWeek
+        case .month: return L.calendarMonth
+        }
+    }
 }
 
 /// Takvim (Android ile aynı): hafta ve ay görünümü, önceki/sonraki, Bugün; ayda bir güne dokununca o günün bölümleri.
 struct CalendarView: View {
     @Environment(LibraryStore.self) private var store
     @State private var entries: [CalendarEntry]?
-    @State private var mode: CalendarMode = .week
+    /// Son seçilen görünüm kalıcı (8.5).
+    @AppStorage(SettingsKeys.calendarMode) private var mode: CalendarMode = .week
     @State private var anchor = Calendar.current.startOfDay(for: Date())
     @AppStorage(SettingsKeys.episodeAlerts) private var alerts = false
 
@@ -146,6 +172,8 @@ struct CalendarView: View {
 
     private var range: (from: Date, until: Date) {
         switch mode {
+        case .agenda:
+            return (anchor, calendar.date(byAdding: .day, value: CalendarMath.agendaDays, to: anchor) ?? anchor)
         case .week:
             let days = CalendarMath.week(anchor, calendar: calendar)
             return (days.first ?? anchor, calendar.date(byAdding: .day, value: 1, to: days.last ?? anchor) ?? anchor)
@@ -185,6 +213,20 @@ struct CalendarView: View {
             if let entries {
                 let byDay = Dictionary(grouping: entries) { calendar.startOfDay(for: $0.date) }
                 switch mode {
+                case .agenda:
+                    let days = CalendarMath.agenda(entries, date: \.date, from: anchor, calendar: calendar)
+                    if days.isEmpty {
+                        Text(L.calendarEmptyAgenda).font(Theme.body(15)).foregroundStyle(Theme.textSecondary).listRowBackground(Theme.background)
+                    }
+                    ForEach(days) { group in
+                        Section {
+                            ForEach(group.items) { entry in
+                                NavigationLink(value: entry.ref) { row(entry) }.listRowBackground(Theme.background)
+                            }
+                        } header: {
+                            dayHeader(group.day)
+                        }
+                    }
                 case .week:
                     if entries.isEmpty {
                         Text(L.calendarEmptyWeek).font(Theme.body(15)).foregroundStyle(Theme.textSecondary).listRowBackground(Theme.background)
@@ -246,7 +288,11 @@ struct CalendarView: View {
     }
 
     private func move(_ delta: Int) {
-        anchor = calendar.date(byAdding: mode == .week ? .weekOfYear : .month, value: delta, to: anchor) ?? anchor
+        switch mode {
+        case .agenda: anchor = calendar.date(byAdding: .day, value: delta * CalendarMath.agendaDays, to: anchor) ?? anchor
+        case .week: anchor = calendar.date(byAdding: .weekOfYear, value: delta, to: anchor) ?? anchor
+        case .month: anchor = calendar.date(byAdding: .month, value: delta, to: anchor) ?? anchor
+        }
         if mode == .month, let start = calendar.dateInterval(of: .month, for: anchor)?.start {
             anchor = calendar.startOfDay(for: start)
         }
@@ -261,6 +307,10 @@ struct CalendarView: View {
         let f = DateFormatter()
         f.locale = Locale(identifier: "tr_TR")
         switch mode {
+        case .agenda:
+            f.setLocalizedDateFormatFromTemplate("d MMM")
+            let last = calendar.date(byAdding: .day, value: CalendarMath.agendaDays - 1, to: anchor) ?? anchor
+            return "\(f.string(from: anchor)) – \(f.string(from: last)) \(calendar.component(.year, from: last))"
         case .week:
             let days = CalendarMath.week(anchor, calendar: calendar)
             f.setLocalizedDateFormatFromTemplate("d MMM")
@@ -285,6 +335,7 @@ struct CalendarView: View {
             Text(f.string(from: day).uppercaseTr).font(Theme.body(12).weight(.semibold)).foregroundStyle(today ? Theme.accent : Theme.textSecondary)
             Text(d.string(from: day)).font(Theme.mono(12)).foregroundStyle(Theme.textSecondary)
             if today { Text(L.calendarToday).font(Theme.body(12).weight(.semibold)).foregroundStyle(Theme.accent) }
+            if calendar.isDateInTomorrow(day) { Text(L.calendarTomorrow).font(Theme.body(12).weight(.semibold)).foregroundStyle(Theme.text) }
         }
     }
 

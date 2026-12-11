@@ -646,6 +646,9 @@ enum L {
     }
 
     // 3.3: takvim hafta ve ay görünümü (Aşama 7.8)
+    static let calendarAgenda = "Ajanda"
+    static let calendarTomorrow = "Yarın"
+    static let calendarEmptyAgenda = "Önümüzdeki iki haftada izlediğin dizilerde yeni bölüm yok."
     static let calendarWeek = "Hafta"
     static let calendarMonth = "Ay"
     static let calendarToday = "Bugün"

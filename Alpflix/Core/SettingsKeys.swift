@@ -13,6 +13,8 @@ enum SettingsKeys {
     static let trackMemory = "track_memory"
     /// Görüntü ölçeği (8.3; `VideoScale`).
     static let videoScale = "video_scale"
+    /// Takvim görünümü (8.5; `CalendarMode`).
+    static let calendarMode = "calendar_mode"
     static let stillWatchingEpisodes = "still_watching_episodes"
     static let episodeAlerts = "episode_alerts"
     static let wyzieKey = "local_wyzie_key"
