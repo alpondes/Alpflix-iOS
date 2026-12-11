@@ -9,6 +9,8 @@ enum SettingsKeys {
     static let nightMode = "night_mode"
     /// Görüntü stüdyosu (`VideoLook`, JSON).
     static let videoLook = "video_look"
+    /// Dizi başına ses/altyazı dili (8.2; `TrackChoiceMemory`, JSON).
+    static let trackMemory = "track_memory"
     static let stillWatchingEpisodes = "still_watching_episodes"
     static let episodeAlerts = "episode_alerts"
     static let wyzieKey = "local_wyzie_key"

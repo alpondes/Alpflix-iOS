@@ -127,6 +127,9 @@ ortak anahtar zinciri grubu `$(AppIdentifierPrefix)com.alpflix.shared` (`Config/
 Uygulama yazar: `Features/Widgets/WidgetFeed.swift` (ana sayfa takvimi ve İzlemeye devam et yüklenince). Dokununca `alpflix://title/<tür>/<id>`
 → Ana Sayfa yığınında yapım sayfası (`AppNavigation.open`). Widget metinleri `AlpflixWidgets/WidgetStrings.swift` (`WL`; `L` eklentide
 derlenmez). TestFlight eklentinin kimliğini ve profilini kendisi oluşturur.
+3.13 (Aşama 8.2): bölümler arasında ses ve altyazı dili — `Features/Player/TrackMemory.swift` (testli): dizide kullanıcının seçtiği ses/altyazı
+dili (VLC iz adından ya da eklenti dil kodundan iki harfli koda; tanınmazsa iz adı; altyazı kapalı da) dizi başına `track_memory`'de, sonraki
+bölümlerde izler belirince bir kez seçilir; gömülü izde yoksa eklenti altyazısından. Filmlerde yok.
 Hesap ve sunucu yok; veri cihazda tek JSON (`LibraryStore`).
 
 ## Kurallar (Android ile aynı)
