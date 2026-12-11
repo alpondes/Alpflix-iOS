@@ -603,4 +603,16 @@ enum L {
     static let importImdb = "IMDb CSV seç"
     static let importLetterboxd = "Letterboxd ZIP ya da CSV seç"
     static let importOtherHint = "IMDb: Watchlist, Ratings (yalnız izlenme tarihi) ya da liste dışa aktarımı. Letterboxd: Ayarlar > Data > Export'tan inen ZIP ya da içindeki diary, watched, watchlist ve lists dosyaları. Puanlar alınmaz; yapımlar TMDB ile eşleştirilir (IMDb kimliği, yoksa ad ve yıl)."
+
+    // 3.2: dizi bitiş kartı (Aşama 7.7)
+    static let finishTitle = "Diziyi bitirdin!"
+    static let finishShare = "Paylaş"
+    static let finishEpisodes = "bölüm"
+    static let finishHours = "saat"
+    static let finishDays = "gün"
+    static func finishDates(_ first: String, _ last: String) -> String { "\(first) – \(last)" }
+    static func finishBestDay(_ n: Int) -> String { "Bir günde en çok \(n) bölüm" }
+    static func finishShareText(_ title: String, _ episodes: Int, _ hours: Int) -> String {
+        "\(title) dizisini bitirdim: \(episodes) bölüm, \(hours) saat. (Alpflix)"
+    }
 }

@@ -111,3 +111,34 @@ struct RecapTests {
         #expect(Recaps.comparison(minutes: 30) == .start)
     }
 }
+
+/// Dizi bitiş kartı (Aşama 7.7; Android `SeriesFinish` ile aynı).
+struct SeriesFinishTests {
+    private var calendar: Calendar = {
+        var c = Calendar(identifier: .gregorian)
+        c.timeZone = TimeZone(identifier: "UTC")!
+        return c
+    }()
+
+    private func ep(_ s: Int, _ e: Int, _ day: Int, _ hour: Int = 21) -> WatchEvent {
+        WatchEvent(tmdbId: 7, type: .tv, season: s, episode: e, watchedAt: calendar.date(from: DateComponents(year: 2026, month: 3, day: day, hour: hour))!)
+    }
+
+    @Test func sayilar() throws {
+        let events = [ep(1, 1, 1), ep(1, 2, 1, 22), ep(1, 3, 1, 23), ep(2, 1, 4), ep(1, 1, 5)] // son kayıt tekrar izleme
+        let f = try #require(SeriesFinish.of(events, episodeMinutes: 45, calendar: calendar))
+        #expect(f.episodes == 4)
+        #expect(f.minutes == 5 * 45)
+        #expect(f.days == 5)
+        #expect(f.bestDay == 3)
+        #expect(f.seasons == 2)
+        #expect(SeriesFinish.of([], episodeMinutes: 45, calendar: calendar) == nil)
+    }
+
+    @Test func tamamlandiMi() {
+        let watched: Set<EpisodeRef> = [EpisodeRef(season: 1, episode: 1), EpisodeRef(season: 1, episode: 2), EpisodeRef(season: 2, episode: 1)]
+        #expect(SeriesFinish.isComplete(watched: watched, episodeCounts: [0: 3, 1: 2, 2: 1]))
+        #expect(!SeriesFinish.isComplete(watched: watched, episodeCounts: [1: 3, 2: 1]))
+        #expect(!SeriesFinish.isComplete(watched: watched, episodeCounts: [0: 2]))
+    }
+}

@@ -32,13 +32,18 @@ struct PlaybackScreen: View {
     @State private var vlcRequest: PlayRequest?
 
     var body: some View {
-        if let vlcRequest {
-            PlayerView(request: vlcRequest)
-        } else if AVCompat.canPlay(request) {
-            AVPlaybackView(request: request) { ms in vlcRequest = request.starting(at: ms) }
-        } else {
-            PlayerView(request: request)
+        Group {
+            if let vlcRequest {
+                PlayerView(request: vlcRequest)
+            } else if AVCompat.canPlay(request) {
+                AVPlaybackView(request: request) { ms in vlcRequest = request.starting(at: ms) }
+            } else {
+                PlayerView(request: request)
+            }
         }
+        // Dizi bitiş kartı oynatıcının üstüne açılmasın (7.7).
+        .onAppear { SeriesFinishWatcher.shared.playbackActive = true }
+        .onDisappear { SeriesFinishWatcher.shared.playbackActive = false }
     }
 }
 

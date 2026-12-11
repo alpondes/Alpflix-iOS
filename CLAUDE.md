@@ -85,6 +85,9 @@ Geist Mono (`Resources/Fonts`, OFL); afiş köşesi 14, ince ışık kenarı (be
 `CSVImportParser.imdb/letterboxd/letterboxdMerged`): IMDb watchlist, ratings (yalnız izlenme tarihi), listeler; Letterboxd ZIP ya da
 diary/watched/watchlist/lists (diary'deki film watched.csv'den ikinci kez gelmez). Puanlar okunmaz, sayılır. Eşleşme IMDb kimliği,
 yoksa ad + yıl (`TMDBClient.match(year:)`).
+3.2 (Aşama 7.7, Android bitiş kartı ile aynı): yıl ve ay özeti Wrapped'te (3.0). Dizi bitiş kartı — `Features/Wrapped/SeriesFinish.swift`
+(`SeriesFinish.of/isComplete` testli; `SeriesFinishWatcher`: son izlenen dizi sona ermiş/iptal ve bütün bölümleri izlendiyse
+oynatıcı kapandıktan sonra bir kez; gösterilenler `finished_series_shown`), kart `ImageRenderer` + `ShareLink` ile paylaşılır.
 Hesap ve sunucu yok; veri cihazda tek JSON (`LibraryStore`).
 
 ## Kurallar (Android ile aynı)
