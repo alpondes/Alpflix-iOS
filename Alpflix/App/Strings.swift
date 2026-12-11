@@ -314,6 +314,15 @@ enum L {
         seconds == 0 ? "0 sn" : String(format: "%@%.2f sn", seconds > 0 ? "+" : "", seconds).replacingOccurrences(of: ".", with: ",")
     }
     static let subtitleEarlier = "Altyazıyı öne al"
+    // Görüntü ölçeği (8.3)
+    static let videoScale = "Görüntü ölçeği"
+    static func videoScaleName(_ scale: VideoScale) -> String {
+        switch scale {
+        case .fit: return "Sığdır"
+        case .fill: return "Doldur (kırp)"
+        case .stretch: return "Uzat"
+        }
+    }
     // Oynatıcı: gece modu, ses gecikmesi, hâlâ izliyor musun, oynatma bilgisi, yakınlaştırma (0.8)
     static let nightMode = "Gece modu"
     static let nightModeDesc = "Bası kısar, konuşmaları öne çıkarır."

@@ -32,6 +32,8 @@ struct PlayerView: View {
     @State private var hideTask: Task<Void, Never>?
     /// İki parmakla yakınlaştırma (1x–3x).
     @State private var zoom: CGFloat = 1
+    /// Görüntü ölçeği (8.3): Sığdır / Doldur / Uzat.
+    @State private var scale = VideoScale.saved
     @State private var externalError: String?
     /// Duraklatınca oyuncuya dokununca kişi sayfası (7.9); video duraklı kalır.
     @State private var openPerson: PersonRoute?
@@ -45,9 +47,13 @@ struct PlayerView: View {
     var body: some View {
         ZStack {
             Color.black.ignoresSafeArea()
-            VLCVideoView(player: model.player)
-                .scaleEffect(min(3, max(1, zoom * pinch)))
-                .ignoresSafeArea()
+            GeometryReader { geo in
+                let base = scale.factors(video: model.videoSize, view: geo.size)
+                let z = min(3, max(1, zoom * pinch))
+                VLCVideoView(player: model.player)
+                    .scaleEffect(x: base.width * z, y: base.height * z)
+            }
+            .ignoresSafeArea()
             GeometryReader { geo in
                 Color.clear
                     .contentShape(Rectangle())
@@ -286,6 +292,7 @@ struct PlayerView: View {
             }
             audioMenu
             subtitleMenu
+            scaleMenu
             Button { openPanel(.video) } label: {
                 Image(systemName: "camera.filters").font(.system(size: 20))
             }
@@ -318,6 +325,24 @@ struct PlayerView: View {
     private func openPanel(_ kind: PlayerPanel) {
         hideTask?.cancel()
         panel = kind
+    }
+
+    /// Görüntü ölçeği (8.3): seçim kalıcı.
+    private var scaleMenu: some View {
+        Menu {
+            ForEach(VideoScale.allCases) { option in
+                Button {
+                    scale = option
+                    VideoScale.saved = option
+                    scheduleHide()
+                } label: {
+                    if option == scale { Label(L.videoScaleName(option), systemImage: "checkmark") } else { Text(L.videoScaleName(option)) }
+                }
+            }
+        } label: {
+            Image(systemName: "aspectratio").font(.system(size: 20))
+        }
+        .accessibilityLabel(L.videoScale)
     }
 
     private var speedMenu: some View {
@@ -634,7 +659,7 @@ struct TrackPanel: View {
     private var subtitles: some View {
         Section(L.subtitleDelay) {
             HStack(spacing: 12) {
-                Button { model.setSubtitleDelay(model.subtitleDelayMs - 250) } label: {
+                Button { model.setSubtitleDelay(model.subtitleDelayMs - 100) } label: {
                     Image(systemName: "minus.circle").font(.system(size: 24))
                 }
                 .buttonStyle(.borderless)
@@ -643,7 +668,7 @@ struct TrackPanel: View {
                     .font(Theme.mono(15))
                     .foregroundStyle(Theme.text)
                     .frame(maxWidth: .infinity)
-                Button { model.setSubtitleDelay(model.subtitleDelayMs + 250) } label: {
+                Button { model.setSubtitleDelay(model.subtitleDelayMs + 100) } label: {
                     Image(systemName: "plus.circle").font(.system(size: 24))
                 }
                 .buttonStyle(.borderless)
