@@ -506,7 +506,7 @@ actor TMDBClient {
             try await get(
                 "\(type.rawValue)/\(id)",
                 [
-                    "append_to_response": "credits,external_ids,recommendations,videos,images",
+                    "append_to_response": "credits,external_ids,recommendations,videos,images,keywords",
                     "include_video_language": "tr,en,null", "include_image_language": "en,tr,null",
                 ]
             )

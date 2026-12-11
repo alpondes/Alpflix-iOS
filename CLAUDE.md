@@ -101,6 +101,10 @@ Giriş: Kütüphane ve İstatistikler araç çubuğu.
 3.6 (Aşama 7.11, Android ile aynı): Keşfet'te keşif araçları — zaman makinesi (`TimeMachine` testli; yıl, on yıl kısayolları, her ay
 çıkanlar, film/dizi süzgeci), dönem makinesi (`StoryEras`: 26 dönem, TMDB konu etiketleri VEYA), dünya haritası (MapKit: haritaya
 dokununca ülke `CLGeocoder` ile, ya da listeden; popüler/yeni film ve diziler `countryTitles`).
+3.7 (Aşama 7.12, Android ile aynı): ödül arşivi (`Features/Awards/`: `Awards` SPARQL ve ayrıştırma testli, `AwardsStore`
+Wikidata'dan iki adımda, `Application Support/awards`'ta; haftada bir, sezonda günde bir tazelenir; 8 film/dizi kurumu, ödül avları,
+kategoriler, yıllara göre), ana sayfada ödül sezonu, yapım sayfasında Ödüller ve "Gerçek hikâyesi" (`TrueStory`: TMDB konu etiketi
+ya da belgesel/tarih türü → Wikidata öznesi → Vikipedi özeti). Müzik ödülleri (Grammy, film şarkıları) iPhone'da müzik olmadığı için yok.
 Hesap ve sunucu yok; veri cihazda tek JSON (`LibraryStore`).
 
 ## Kurallar (Android ile aynı)

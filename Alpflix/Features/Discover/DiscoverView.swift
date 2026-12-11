@@ -66,6 +66,16 @@ struct DiscoverView: View {
                         tool(L.timeMachineTitle, "clock.arrow.circlepath", .timeMachine)
                         tool(L.storyEraTitle, "hourglass", .eraMachine)
                         tool(L.worldMapTitle, "globe.europe.africa", .worldMap)
+                        NavigationLink(value: AwardsRoute()) {
+                            Label(L.awardsTitle, systemImage: "trophy")
+                                .font(Theme.body(14))
+                                .padding(.horizontal, 14)
+                                .padding(.vertical, 8)
+                                .background(Theme.surface, in: Capsule())
+                                .overlay(Capsule().strokeBorder(Theme.hairline, lineWidth: 1))
+                                .foregroundStyle(Theme.text)
+                        }
+                        .buttonStyle(.plain)
                     }
                     .padding(.horizontal, Theme.gutter)
                 }
