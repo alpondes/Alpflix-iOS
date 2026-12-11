@@ -37,6 +37,8 @@ struct BentoTile<Content: View>: View {
             .overlay { if !accent { GlassBorder() } }
             .foregroundStyle(accent ? Theme.onAccent : Theme.text)
             .contentShape(RoundedRectangle(cornerRadius: Theme.tileRadius, style: .continuous))
+            .contentShape(.hoverEffect, RoundedRectangle(cornerRadius: Theme.tileRadius, style: .continuous))
+            .hoverEffect(.lift)
     }
 }
 

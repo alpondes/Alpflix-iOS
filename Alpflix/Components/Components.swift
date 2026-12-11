@@ -69,6 +69,9 @@ struct PosterCard: View {
         }
         .frame(width: resolvedWidth, alignment: .topLeading)
         .frame(maxWidth: resolvedWidth == nil ? .infinity : nil, alignment: .topLeading)
+        // İmleç (Mac, iPad'de fare) üzerine gelince hafif vurgu.
+        .contentShape(.hoverEffect, RoundedRectangle(cornerRadius: Theme.posterRadius))
+        .hoverEffect(.highlight)
     }
 }
 

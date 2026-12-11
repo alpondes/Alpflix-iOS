@@ -58,6 +58,7 @@ struct AlpflixApp: App {
                 .preferredColorScheme(.dark)
                 .tint(Theme.accent)
         }
+        .commands { AlpflixCommands() }
     }
 }
 
@@ -123,12 +124,7 @@ struct RootView: View {
     @Environment(ProfileStore.self) private var profiles
     @Environment(LibraryStore.self) private var store
     @Environment(\.scenePhase) private var scenePhase
-    /// Simülatör denetimi açılışta bir sekmeyle başlatabilir ("-alpflixTab 2").
-    @State private var selection: Int = {
-        let args = ProcessInfo.processInfo.arguments
-        if let i = args.firstIndex(of: "-alpflixTab"), i + 1 < args.count, let tab = Int(args[i + 1]) { return tab }
-        return 0
-    }()
+    private var nav = AppNavigation.shared
 
     var body: some View {
         Group {
@@ -151,17 +147,38 @@ struct RootView: View {
         }
     }
 
+    private var selection: Binding<Int> {
+        Binding(get: { nav.selection }, set: { nav.selection = $0 })
+    }
+
+    /// iOS 18+: geniş pencerede (iPad, Mac) kenar çubuğuna dönüşebilen sekmeler; iPhone'da alt çubuk aynı kalır.
+    @ViewBuilder
     private var tabs: some View {
-        TabView(selection: $selection) {
-            tab(HomeView(), L.tabHome, "house").tag(0)
-            tab(DiscoverView(), L.tabDiscover, "safari").tag(1)
-            tab(SearchView(), L.tabSearch, "magnifyingglass").tag(2)
-            tab(LibraryView(), L.tabLibrary, "rectangle.stack").tag(3)
-            tab(SettingsView(), L.tabSettings, "gearshape").tag(4)
+        if #available(iOS 18.0, *) {
+            TabView(selection: selection) {
+                Tab(L.tabHome, systemImage: "house", value: 0) { stack(HomeView()) }
+                Tab(L.tabDiscover, systemImage: "safari", value: 1) { stack(DiscoverView()) }
+                Tab(L.tabSearch, systemImage: "magnifyingglass", value: 2) { stack(SearchView()) }
+                Tab(L.tabLibrary, systemImage: "rectangle.stack", value: 3) { stack(LibraryView()) }
+                Tab(L.tabSettings, systemImage: "gearshape", value: 4) { stack(SettingsView()) }
+            }
+            .tabViewStyle(.sidebarAdaptable)
+        } else {
+            TabView(selection: selection) {
+                tab(HomeView(), L.tabHome, "house").tag(0)
+                tab(DiscoverView(), L.tabDiscover, "safari").tag(1)
+                tab(SearchView(), L.tabSearch, "magnifyingglass").tag(2)
+                tab(LibraryView(), L.tabLibrary, "rectangle.stack").tag(3)
+                tab(SettingsView(), L.tabSettings, "gearshape").tag(4)
+            }
         }
     }
 
     private func tab<V: View>(_ content: V, _ title: String, _ icon: String) -> some View {
+        stack(content).tabItem { Label(title, systemImage: icon) }
+    }
+
+    private func stack<V: View>(_ content: V) -> some View {
         NavigationStack {
             content
                 .background(Theme.background.ignoresSafeArea())
@@ -185,6 +202,5 @@ struct RootView: View {
                     }
                 }
         }
-        .tabItem { Label(title, systemImage: icon) }
     }
 }
