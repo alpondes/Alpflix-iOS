@@ -65,6 +65,9 @@ indirme seçimiyle (`DownloadPick`) ortak.
 2.10 (Aşama 7.2): harici oynatıcı — `Features/Player/ExternalPlayer.swift` (Infuse `infuse://x-callback-url/play?url=`,
 VLC `vlc-x-callback://x-callback-url/stream?url=`, Outplayer `outplayer://`); kaynak satırı menüsü, oynatıcı düğmesi,
 Ayarlar'da "Kaynakları şurada oynat". Yalnız http adresler; adres log'a yazılmaz.
+2.11 (Aşama 7.3): sarma önizlemesi — `Features/Player/SeekPreview.swift` (VLC oynatıcı sarma çubuğu; 5 sn dilim, 48 kare
+önbellek, yalnız son istek). MP4/MOV/M4V yerel ya da http AVAssetImageGenerator, indirilmiş MKV vb. `VLCMediaThumbnailer`;
+HLS ve uzak MKV'de kapalı. AVPlayer yolunda sistem oynatıcısının kendi sarma çubuğu.
 Hesap ve sunucu yok; veri cihazda tek JSON (`LibraryStore`).
 
 ## Kurallar (Android ile aynı)

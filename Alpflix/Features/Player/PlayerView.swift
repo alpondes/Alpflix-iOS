@@ -33,6 +33,7 @@ struct PlayerView: View {
     /// İki parmakla yakınlaştırma (1x–3x).
     @State private var zoom: CGFloat = 1
     @State private var externalError: String?
+    @State private var preview: SeekPreview?
     @GestureState private var pinch: CGFloat = 1
 
     init(request: PlayRequest) {
@@ -356,7 +357,10 @@ struct PlayerView: View {
                 Slider(
                     value: Binding(
                         get: { scrubbing ? scrubValue : Double(model.timeMs) },
-                        set: { scrubValue = $0 }
+                        set: {
+                            scrubValue = $0
+                            if scrubbing { seekPreview().request(ms: Int64($0), lengthMs: model.lengthMs) }
+                        }
                     ),
                     in: 0...Double(max(model.lengthMs, 1)),
                     onEditingChanged: { editing in
@@ -367,14 +371,48 @@ struct PlayerView: View {
                         } else {
                             model.seek(toMs: Int64(scrubValue))
                             scrubbing = false
+                            preview?.clear()
                             scheduleHide()
                         }
                     }
                 )
                 .tint(Theme.accent)
+                .overlay(alignment: .topLeading) { previewFrame }
                 Text(clockText(ms: model.lengthMs)).font(Theme.mono(12))
             }
             .foregroundStyle(Theme.text)
+        }
+    }
+
+    /// Sarma önizlemesi; oynatılan dosya değişince (sıradaki bölüm) yeniden kurulur. Görünüm gövdesinde değil,
+    /// sürükleme sırasında çağrılır.
+    private func seekPreview() -> SeekPreview {
+        if let preview, preview.url == model.request.url { return preview }
+        let fresh = SeekPreview(url: model.request.url, filename: model.request.filename)
+        preview = fresh
+        return fresh
+    }
+
+    /// Sürüklerken başparmağın üstünde kare ve süre (Android ile aynı).
+    @ViewBuilder
+    private var previewFrame: some View {
+        if scrubbing, let frame = preview?.image {
+            GeometryReader { geo in
+                let width: CGFloat = 176
+                let fraction = model.lengthMs > 0 ? scrubValue / Double(model.lengthMs) : 0
+                let x = min(max(CGFloat(fraction) * geo.size.width - width / 2, 0), max(geo.size.width - width, 0))
+                VStack(spacing: 4) {
+                    Image(uiImage: frame)
+                        .resizable()
+                        .aspectRatio(16 / 9, contentMode: .fill)
+                        .frame(width: width, height: width * 9 / 16)
+                        .clipShape(RoundedRectangle(cornerRadius: 8))
+                        .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Theme.text.opacity(0.25), lineWidth: 1))
+                    Text(clockText(ms: Int64(scrubValue))).font(Theme.mono(12)).foregroundStyle(Theme.text)
+                }
+                .offset(x: x, y: -(width * 9 / 16) - 30)
+            }
+            .allowsHitTesting(false)
         }
     }
 
