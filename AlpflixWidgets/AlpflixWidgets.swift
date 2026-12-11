@@ -8,6 +8,7 @@ struct AlpflixWidgets: WidgetBundle {
         TonightWidget()
         UpNextWidget()
         CountdownWidget()
+        DownloadLiveActivity()
     }
 }
 

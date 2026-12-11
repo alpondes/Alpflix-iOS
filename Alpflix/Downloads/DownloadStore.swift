@@ -85,7 +85,12 @@ final class DownloadStore {
         read()
         monitor.pathUpdateHandler = { path in
             let ok = path.status == .satisfied && !path.isExpensive
-            Task { @MainActor in DownloadStore.shared.wifi = ok }
+            Task { @MainActor in
+                let store = DownloadStore.shared
+                guard store.wifi != ok else { return }
+                store.wifi = ok
+                DownloadActivityController.shared.refresh(store.items, wifi: ok, force: true)
+            }
         }
         monitor.start(queue: DispatchQueue(label: "alpflix.wifi"))
         session.getAllTasks { all in
@@ -170,6 +175,7 @@ final class DownloadStore {
         items.insert(item, at: 0)
         save()
         start(item, resumeData: nil)
+        DownloadActivityController.shared.refresh(items, wifi: wifi, force: true)
         Task { await fetchSubtitles(item, filename: candidate.stream.behaviorHints?.filename, addons: addons) }
         return nil
     }
@@ -291,6 +297,7 @@ final class DownloadStore {
         guard let index = items.firstIndex(where: { $0.id == id }) else { return }
         items[index].written = written
         if total > 0 { items[index].total = total }
+        DownloadActivityController.shared.refresh(items, wifi: wifi)
     }
 
     fileprivate func finished(_ id: String, fileName: String?, size: Int64, problem: String?) {
@@ -323,6 +330,8 @@ final class DownloadStore {
         guard let index = items.firstIndex(where: { $0.id == id }) else { return }
         change(&items[index])
         save()
+        // Canlı Etkinlik (9.1): durum değişince hemen.
+        DownloadActivityController.shared.refresh(items, wifi: wifi, force: true)
     }
 
     private func resumeFile(_ id: String) -> URL {

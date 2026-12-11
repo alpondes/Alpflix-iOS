@@ -81,3 +81,32 @@ struct WidgetTests {
         #expect(back.upNext.first?.code == nil)
     }
 }
+
+/// İndirme Canlı Etkinliği durumu (Aşama 9.1).
+struct DownloadSummaryTests {
+    private func item(_ id: String, _ state: DownloadState, written: Int64 = 0, total: Int64 = 100, season: Int? = 1, episode: Int? = nil, at: Double = 0) -> DownloadItem {
+        DownloadItem(id: id, ref: MediaRef(tmdbId: 1, type: .tv, title: "Dizi", posterPath: nil, backdropPath: nil, year: nil),
+                     imdbId: "tt1", season: season, episode: episode ?? Int(id) ?? 1, episodeTitle: nil, sourceName: "x",
+                     remoteURL: URL(string: "https://x.example/f")!, fileName: nil, state: state, written: written, total: total,
+                     problem: nil, subtitles: [], createdAt: Date(timeIntervalSince1970: at))
+    }
+
+    @Test func summarizesBatch() throws {
+        let s = try #require(DownloadSummary.state([
+            item("1", .done, written: 100), item("2", .running, written: 50, at: 1), item("3", .running, written: 0, at: 2),
+        ], wifi: true))
+        #expect(s.done == 1 && s.total == 3)
+        #expect(abs(s.fraction - 0.5) < 0.0001)
+        #expect(s.title == "Dizi · S01B02")
+        #expect(!s.finished && !s.waitingWifi)
+    }
+
+    @Test func finishedAndWaiting() throws {
+        let done = try #require(DownloadSummary.state([item("1", .done, written: 100)], wifi: true))
+        #expect(done.finished && done.fraction == 1)
+        let waiting = try #require(DownloadSummary.state([item("1", .running, written: 10)], wifi: false))
+        #expect(waiting.waitingWifi)
+        #expect(DownloadSummary.state([], wifi: true) == nil)
+        #expect(DownloadSummary.label(item("1", .running, season: nil)) == "Dizi")
+    }
+}

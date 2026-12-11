@@ -155,6 +155,10 @@ kaynaklar ekranında bu yüklemede yanıt vermeyen ya da 10 sn'yi aşan eklenti 
 3.22 (Aşama 8.12): alternatif uygulama simgeleri — Gece (varsayılan), Turuncu, Açık, Grafit (`Assets.xcassets/AppIcon*.appiconset`, Ayarlar
 önizlemeleri `*Preview.imageset`; project.yml `ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES`); Ayarlar'da `AppIconSection`
 (`AppIconChoice` testli); simge değiştirilemeyen yerde (Mac) bölüm görünmez.
+3.23 (Aşama 9.1): indirmeler için Canlı Etkinlik — `Shared/DownloadActivityAttributes.swift`, `Downloads/DownloadActivity.swift`
+(`DownloadSummary` testli; `DownloadActivityController`: indirme başlayınca açılır, en sık 5 sn'de bir ve durum değişince güncellenir, hepsi
+bitince kapanır; Mac'te ve Canlı Etkinlikler kapalıysa yok), görünüm `AlpflixWidgets/DownloadLiveActivity.swift` (kilit ekranı, Dynamic Island).
+Arka planda iOS uygulamayı yalnız indirme olaylarında uyandırdığı için ilerleme o anlarda ve uygulama açıkken güncellenir.
 Hesap ve sunucu yok; veri cihazda tek JSON (`LibraryStore`).
 
 ## Kurallar (Android ile aynı)
