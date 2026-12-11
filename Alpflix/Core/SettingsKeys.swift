@@ -7,6 +7,8 @@ enum SettingsKeys {
     static let subtitleLanguage = "subtitle_language"
     static let autoPlayNext = "auto_play_next"
     static let nightMode = "night_mode"
+    /// Görüntü stüdyosu (`VideoLook`, JSON).
+    static let videoLook = "video_look"
     static let stillWatchingEpisodes = "still_watching_episodes"
     static let episodeAlerts = "episode_alerts"
     static let wyzieKey = "local_wyzie_key"
