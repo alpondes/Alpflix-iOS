@@ -94,12 +94,6 @@ jobs:
             echo "=====END====="
           done
 
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: simulator-ekranlari
-          path: shots/
-          if-no-files-found: ignore
 
       # Cihaz derlemesi (imzasız, Release): simülatörde görünmeyen hataları yakalar. Anahtar dosyası boşa döner.
       - name: Derle (imzasız, cihaz için)
@@ -114,3 +108,14 @@ jobs:
       - name: Cihaz hatalarını özetle
         if: failure()
         run: test -f build.log && grep -E "^/.*error:" build.log | sed 's|^.*/Alpflix/|Alpflix/|' | sort -u | head -80 || true
+
+      # Ekran görüntüleri yük olarak da (günlükte zaten var): takılırsa işi bekletmez ve düşürmez.
+      - uses: actions/upload-artifact@v4
+        if: always()
+        continue-on-error: true
+        timeout-minutes: 5
+        with:
+          name: simulator-ekranlari
+          path: shots/
+          if-no-files-found: ignore
+          retention-days: 3
