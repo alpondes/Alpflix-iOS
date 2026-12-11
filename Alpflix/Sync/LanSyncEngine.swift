@@ -8,24 +8,35 @@ enum SyncError: Error {
     case closed, timeout, badFrame
 }
 
+/// Devamın bir kez sürdürülmesi (bağlantı durumu farklı iş parçacıklarından gelebilir).
+private final class ResumeOnce: @unchecked Sendable {
+    private let lock = NSLock()
+    private var done = false
+
+    /// İlk çağrıda true, sonrakilerde false.
+    func claim() -> Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        if done { return false }
+        done = true
+        return true
+    }
+}
+
 /// Uzunluk önekli çerçeveler (4 bayt big-endian + içerik) ve bağlantı yardımcıları.
 enum FrameIO {
     /// Durum dinleyicisi kurulup bağlantı başlatılır; hazır olunca döner.
     static func start(_ connection: NWConnection, queue: DispatchQueue) async throws {
         try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
-            var resumed = false
+            let once = ResumeOnce()
             connection.stateUpdateHandler = { state in
-                guard !resumed else { return }
                 switch state {
                 case .ready:
-                    resumed = true
-                    continuation.resume()
+                    if once.claim() { continuation.resume() }
                 case .failed(let error), .waiting(let error):
-                    resumed = true
-                    continuation.resume(throwing: error)
+                    if once.claim() { continuation.resume(throwing: error) }
                 case .cancelled:
-                    resumed = true
-                    continuation.resume(throwing: SyncError.closed)
+                    if once.claim() { continuation.resume(throwing: SyncError.closed) }
                 default:
                     break
                 }

@@ -371,11 +371,11 @@ final class LibraryStore {
 
     /// Eşitlemeyi tetikleyen özet: yerel değişiklik olunca değişir.
     var syncFingerprint: String {
-        let progress = progress.values.map(\.updatedAt).max()?.timeIntervalSince1970 ?? 0
-        let events = events.map(\.watchedAt).max()?.timeIntervalSince1970 ?? 0
-        let statuses = syncStatusAt.values.max() ?? 0
-        let dismissed = dismissedContinue.values.max()?.timeIntervalSince1970 ?? 0
-        return "\(progress.count)|\(progress)|\(events.count)|\(events)|\(statuses)|\(syncDeletions.count)|\(dismissedContinue.count)|\(dismissed)|\(addons.count)|\(syncAddonRemovals.count)"
+        let progressAt = progress.values.map(\.updatedAt).max()?.timeIntervalSince1970 ?? 0
+        let eventsAt = events.map(\.watchedAt).max()?.timeIntervalSince1970 ?? 0
+        let statusesAt = syncStatusAt.values.max() ?? 0
+        let dismissedAt = dismissedContinue.values.max()?.timeIntervalSince1970 ?? 0
+        return "\(progress.count)|\(progressAt)|\(events.count)|\(eventsAt)|\(statusesAt)|\(syncDeletions.count)|\(dismissedContinue.count)|\(dismissedAt)|\(addons.count)|\(syncAddonRemovals.count)"
     }
 
     /// Dizinin bütün yayınlanmış bölümleri izlendiyse "Bitti".

@@ -163,7 +163,6 @@ struct AVPlayerControllerView: UIViewControllerRepresentable {
 
     func updateUIViewController(_ controller: AVPlayerViewController, context: Context) {}
 
-    @MainActor
     final class Coordinator: NSObject, AVPlayerViewControllerDelegate {
         /// PiP'ten dönünce oynatıcı ekranı zaten açık: yalnız onay verilir.
         func playerViewController(_ playerViewController: AVPlayerViewController,
