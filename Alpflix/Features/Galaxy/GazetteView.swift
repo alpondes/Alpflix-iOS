@@ -79,10 +79,7 @@ struct GazetteView: View {
                         number("\(summary.activeDays)", L.gazetteActiveDays)
                     }
                     if let day = summary.busiestDay {
-                        let d = DateFormatter()
-                        d.locale = Locale(identifier: "tr_TR")
-                        d.dateFormat = "d MMMM EEEE"
-                        Text(L.gazetteBusiest + ": " + d.string(from: day) + " · " + durationText(minutes: summary.busiestMinutes)).font(Theme.body(12)).foregroundStyle(Theme.textSecondary)
+                        Text(busiestLine(day, minutes: summary.busiestMinutes)).font(Theme.body(12)).foregroundStyle(Theme.textSecondary)
                     }
                     if !summary.newCountries.isEmpty { Text(L.gazetteNewCountries(summary.newCountries.count)).font(Theme.body(12)).foregroundStyle(Theme.accent) }
                 }
@@ -153,6 +150,16 @@ struct GazetteView: View {
             let today = calendar.startOfDay(for: Date())
             upcoming = await EpisodeCalendar.load(store, from: today, until: today.addingTimeInterval(7 * 86_400))
         }
+    }
+
+    /// "En yoğun gün: 12 Aralık Cuma · 3 sa 20 dk" (tek ifade derleyiciyi yoruyordu).
+    private func busiestLine(_ day: Date, minutes: Int) -> String {
+        let d = DateFormatter()
+        d.locale = Locale(identifier: "tr_TR")
+        d.dateFormat = "d MMMM EEEE"
+        let date: String = d.string(from: day)
+        let duration: String = durationText(minutes: minutes)
+        return "\(L.gazetteBusiest): \(date) · \(duration)"
     }
 
     private func number(_ value: String, _ label: String, accent: Bool = false) -> some View {
