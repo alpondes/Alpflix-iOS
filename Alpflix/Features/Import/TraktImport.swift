@@ -210,8 +210,11 @@ final class TraktImportModel {
         }
     }
 
-    func importFiles(_ urls: [URL], store: LibraryStore) async {
-        await run(store) {
+    /// Bir kerelik içe aktarma kaynağı (7.6: IMDb ve Letterboxd CSV de).
+    enum Source { case trakt, imdb, letterboxd }
+
+    func importFiles(_ urls: [URL], store: LibraryStore, source kind: Source = .trakt) async {
+        await run(store, parse: { files in Self.parse(files, kind) }) {
             var files: [(name: String, data: Data)] = []
             for url in urls {
                 let scoped = url.startAccessingSecurityScopedResource()
@@ -227,7 +230,39 @@ final class TraktImportModel {
         }
     }
 
-    private func run(_ store: LibraryStore, source: () async throws -> [(name: String, data: Data)]) async {
+    /// Dosyalar kaynağına göre ayrıştırılır; puanlar yalnız sayılır.
+    nonisolated static func parse(_ files: [(name: String, data: Data)], _ kind: Source) -> (items: [ImportItem], ratings: Int) {
+        switch kind {
+        case .trakt:
+            var items: [ImportItem] = []
+            var ratings = 0
+            for file in files {
+                let parsed = TraktParser.parse(fileName: file.name, data: file.data)
+                items += parsed.items
+                ratings += parsed.ratings
+            }
+            return (items, ratings)
+        case .imdb:
+            var items: [ImportItem] = []
+            var ratings = 0
+            for file in files where file.name.lowercased().hasSuffix(".csv") {
+                let parsed = CSVImportParser.imdb(fileName: file.name, content: String(decoding: file.data, as: UTF8.self))
+                items += parsed.items
+                ratings += parsed.ignoredRatings
+            }
+            return (items, ratings)
+        case .letterboxd:
+            let csv = files.filter { $0.name.lowercased().hasSuffix(".csv") }.map { (name: $0.name, content: String(decoding: $0.data, as: UTF8.self)) }
+            let parsed = CSVImportParser.letterboxdMerged(csv)
+            return (parsed.items, parsed.ignoredRatings)
+        }
+    }
+
+    private func run(
+        _ store: LibraryStore,
+        parse: ([(name: String, data: Data)]) -> (items: [ImportItem], ratings: Int) = { TraktImportModel.parse($0, .trakt) },
+        source: () async throws -> [(name: String, data: Data)]
+    ) async {
         running = true
         report = nil
         fraction = nil
@@ -246,13 +281,7 @@ final class TraktImportModel {
             report = L.traktErrorNetwork
             return
         }
-        var items: [ImportItem] = []
-        var ratings = 0
-        for file in files {
-            let parsed = TraktParser.parse(fileName: file.name, data: file.data)
-            items += parsed.items
-            ratings += parsed.ratings
-        }
+        let (items, ratings) = parse(files)
         guard !items.isEmpty else {
             report = L.traktNothing
             return
@@ -317,7 +346,7 @@ final class TraktImportModel {
         }
         if let imdb = item.imdbId, let ref = try? await TMDBClient.shared.find(imdb: imdb) { return ref }
         guard !item.title.isEmpty else { return nil }
-        return try? await TMDBClient.shared.match(item.type, name: item.title)
+        return try? await TMDBClient.shared.match(item.type, name: item.title, year: item.year)
     }
 
     private func message(_ error: TraktError) -> String {
@@ -336,7 +365,8 @@ struct TraktImportView: View {
     @State private var model = TraktImportModel()
     @AppStorage(SettingsKeys.traktUser) private var user = ""
     @AppStorage(SettingsKeys.traktClientId) private var clientId = ""
-    @State private var picking = false
+    /// Tek dosya seçici (birden çok `.fileImporter` aynı görünümde çalışmıyor).
+    @State private var picking: TraktImportModel.Source?
 
     var body: some View {
         Form {
@@ -357,11 +387,19 @@ struct TraktImportView: View {
                 Text(L.traktByUserHint)
             }
             Section {
-                Button(L.traktPickFile) { picking = true }.disabled(model.running)
+                Button(L.traktPickFile) { picking = .trakt }.disabled(model.running)
             } header: {
                 Text(L.traktByFile)
             } footer: {
                 Text(L.traktByFileHint)
+            }
+            Section {
+                Button(L.importImdb) { picking = .imdb }.disabled(model.running)
+                Button(L.importLetterboxd) { picking = .letterboxd }.disabled(model.running)
+            } header: {
+                Text(L.importOther)
+            } footer: {
+                Text(L.importOtherHint)
             }
             if model.running || model.report != nil {
                 Section {
@@ -384,9 +422,15 @@ struct TraktImportView: View {
         .scrollContentBackground(.hidden)
         .background(Theme.background.ignoresSafeArea())
         .navigationTitle(L.traktImport)
-        .fileImporter(isPresented: $picking, allowedContentTypes: [.zip, .json], allowsMultipleSelection: true) { result in
+        .fileImporter(
+            isPresented: Binding(get: { picking != nil }, set: { if !$0 { picking = nil } }),
+            allowedContentTypes: picking == .trakt ? [.zip, .json] : [.commaSeparatedText, .zip, .plainText],
+            allowsMultipleSelection: true
+        ) { result in
+            let source = picking ?? .trakt
+            picking = nil
             guard case .success(let urls) = result else { return }
-            Task { await model.importFiles(urls, store: store) }
+            Task { await model.importFiles(urls, store: store, source: source) }
         }
     }
 }

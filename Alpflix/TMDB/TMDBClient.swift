@@ -88,13 +88,21 @@ actor TMDBClient {
         return await names(result.results, fallback: nil)
     }
 
-    /// Kimliksiz kaynaklar (Netflix listesi) için adla eşleme: önce birebir ad, yoksa ilk sonuç.
-    func match(_ type: MediaType, name: String) async throws -> MediaRef? {
-        let result: TMDBPage<TMDBItem> = try await get("search/\(type.rawValue)", ["query": name, "include_adult": "false"])
+    /// Kimliksiz kaynaklar (Netflix listesi, Letterboxd) için adla eşleme: önce birebir ad (yerel ya da özgün; yıl
+    /// verildiyse aynı yıl), yoksa ilk sonuç. Yıl verilip sonuç çıkmazsa yılsız aranır.
+    func match(_ type: MediaType, name: String, year: Int? = nil) async throws -> MediaRef? {
+        var query = ["query": name, "include_adult": "false"]
+        if let year { query[type == .movie ? "year" : "first_air_date_year"] = "\(year)" }
+        var result: TMDBPage<TMDBItem> = try await get("search/\(type.rawValue)", query)
+        if result.results.isEmpty, year != nil {
+            result = try await get("search/\(type.rawValue)", ["query": name, "include_adult": "false"])
+        }
         let target = name.lowercased().filter { $0.isLetter || $0.isNumber }
         let refs = result.results.prefix(8)
         let exact = refs.first { item in
-            [item.title, item.name].compactMap { $0 }.contains { $0.lowercased().filter { $0.isLetter || $0.isNumber } == target }
+            let names = [item.title, item.name, item.originalTitle, item.originalName].compactMap { $0 }
+            let sameName = names.contains { $0.lowercased().filter { $0.isLetter || $0.isNumber } == target }
+            return sameName && (year == nil || yearOf(item.releaseDate ?? item.firstAirDate) == year)
         }
         return (exact ?? refs.first)?.ref(fallback: type)
     }

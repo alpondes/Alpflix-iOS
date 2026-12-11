@@ -81,6 +81,10 @@ alanda `TitleLogo`, logo yoksa yazı.
 Geist Mono (`Resources/Fonts`, OFL); afiş köşesi 14, ince ışık kenarı (beyaz %7), kutular 18. Wrapped
 (`Features/Wrapped/`: `Recaps.build` testli; hikâye slaytları, 6 sn'de geçer, basılı tutunca durur; paylaşılabilir 9:16 kart
 `ImageRenderer` + `ShareLink`): İstatistikler'de seçili dönemin kutusundan açılır.
+3.1 (Aşama 7.6, Android içe aktarma ile aynı): IMDb ve Letterboxd CSV — `Features/Import/CsvImport.swift` (`CSV`,
+`CSVImportParser.imdb/letterboxd/letterboxdMerged`): IMDb watchlist, ratings (yalnız izlenme tarihi), listeler; Letterboxd ZIP ya da
+diary/watched/watchlist/lists (diary'deki film watched.csv'den ikinci kez gelmez). Puanlar okunmaz, sayılır. Eşleşme IMDb kimliği,
+yoksa ad + yıl (`TMDBClient.match(year:)`).
 Hesap ve sunucu yok; veri cihazda tek JSON (`LibraryStore`).
 
 ## Kurallar (Android ile aynı)
