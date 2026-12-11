@@ -9,13 +9,25 @@ final class DetailModel {
     var episodes: [TMDBEpisode] = []
     var loadingEpisodes = false
     var providers: [TMDBProvider] = []
+    /// Ad kuralıyla ad ve öneriler (7.5).
+    var title: String?
+    var recommendations: [MediaRef] = []
+
+    /// Kütüphaneye ve kaynaklara giden kayıt: ad kuralıyla.
+    func full(_ d: TMDBDetail, _ type: MediaType) -> MediaRef {
+        var ref = d.ref(type)
+        if let title { ref.title = title }
+        return ref
+    }
 
     func load(_ ref: MediaRef, store: LibraryStore) async {
         do {
             let d = try await TMDBClient.shared.detail(ref.type, ref.tmdbId)
+            title = await TMDBClient.shared.displayTitle(d, ref.type)
             detail = d
             error = nil
-            store.updateRef(d.ref(ref.type))
+            store.updateRef(full(d, ref.type))
+            recommendations = await TMDBClient.shared.names(d.recommendations?.results ?? [], fallback: ref.type)
             providers = (try? await TMDBClient.shared.providers(ref.type, ref.tmdbId)) ?? []
             if ref.type == .tv {
                 let aired = NextEpisode.aired(seasons: d.regularSeasons, last: d.lastEpisodeToAir)
@@ -125,11 +137,11 @@ struct DetailView: View {
 
     @ViewBuilder
     private func content(_ d: TMDBDetail) -> some View {
-        let full = d.ref(ref.type)
+        let full = model.full(d, ref.type)
         VStack(alignment: .leading, spacing: 20) {
             header(d)
             VStack(alignment: .leading, spacing: 12) {
-                Text(d.displayTitle).font(Theme.title(28)).foregroundStyle(Theme.text)
+                TitleLogo(path: d.logoPath, title: full.title, font: Theme.title(28), height: 88)
                 Text(meta(d)).font(Theme.mono(12)).foregroundStyle(Theme.textSecondary)
                 let badges = SeriesBadges.of(d)
                 if ref.type == .tv && !badges.isEmpty {
@@ -168,7 +180,7 @@ struct DetailView: View {
                     .frame(maxWidth: sizeClass == .regular ? 860 : .infinity, alignment: .leading)
                     .padding(.horizontal, Theme.gutter)
             }
-            MediaRow(title: L.recommendations, items: (d.recommendations?.results ?? []).compactMap { $0.ref(fallback: ref.type) })
+            MediaRow(title: L.recommendations, items: model.recommendations)
         }
         .padding(.bottom, 32)
     }
@@ -269,7 +281,7 @@ struct DetailView: View {
                     .buttonStyle(.plain)
                     .accessibilityLabel(watched ? L.markUnwatched : L.markWatched)
                     .contextMenu {
-                        Button { dating = WatchDateTarget(title: d.displayTitle, episodes: []) } label: {
+                        Button { dating = WatchDateTarget(title: model.title ?? d.displayTitle, episodes: []) } label: {
                             Label(L.markWatchedOnDate, systemImage: "calendar")
                         }
                     }
@@ -277,7 +289,7 @@ struct DetailView: View {
                 AddToListMenu(ref: full, caption: L.listAdd)
                 Menu {
                     if ref.type == .movie {
-                        Button { dating = WatchDateTarget(title: d.displayTitle, episodes: []) } label: {
+                        Button { dating = WatchDateTarget(title: model.title ?? d.displayTitle, episodes: []) } label: {
                             Label(L.markWatchedOnDate, systemImage: "calendar")
                         }
                     }

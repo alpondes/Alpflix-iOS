@@ -28,7 +28,7 @@ final class DiscoverModel {
             let result = try await TMDBClient.shared.discover(type, genre: genre, page: page + 1)
             page += 1
             totalPages = result.totalPages ?? 1
-            let new = result.results.compactMap { $0.ref(fallback: type) }
+            let new = await TMDBClient.shared.names(result.results, fallback: type)
             items += new.filter { n in !items.contains { $0.id == n.id } }
             error = nil
         } catch {

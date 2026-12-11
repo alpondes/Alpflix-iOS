@@ -57,8 +57,8 @@ final class HomeModel {
             async let m = TMDBClient.shared.list(.movie, "popular")
             async let s = TMDBClient.shared.list(.tv, "popular")
             trending = try await t
-            movies = try await m.results.compactMap { $0.ref(fallback: .movie) }
-            series = try await s.results.compactMap { $0.ref(fallback: .tv) }
+            movies = try await TMDBClient.shared.names(m.results, fallback: .movie)
+            series = try await TMDBClient.shared.names(s.results, fallback: .tv)
             error = nil
             loaded = true
         } catch {
