@@ -143,6 +143,9 @@ denetimli ve döngüsüz (`YouTubeEmbed(controls:loop:)`), gömmesi kapalıysa Y
 3.18 (Aşama 8.8): ana sayfada Sabitlenenler satırı — yapım sayfasında Daha fazla → "Ana sayfaya sabitle" (`LibraryStore.togglePin`,
 `AppData.pinned`, eski veride boş); satır `HomeRow.pinned`, ana sayfa düzeninden taşınır/gizlenir; sonradan eklenen satırlar kayıtlı sıraya
 varsayılan yerlerinde girer (`LibraryStore.homeRows(saved:)`, testli). Sabitlenenler Wi-Fi eşitlemesine girmez (Android'de yok).
+3.19 (Aşama 8.9): kaynaklar sürümlere göre gruplu — `Addons/SourceGroups.swift` (`SourceGroups.make` testli: çözünürlük + DV/HDR/REMUX/HEVC/AV1;
+genel sıra korunur, yalnız torrent sonda; grupta 2 kaynak, "N kaynak daha" açar; tek sürümde düz liste); aramada Diziler ve Filmler ayrı
+bölümler (`SearchGroups`, ilk sonucun türü önce).
 Hesap ve sunucu yok; veri cihazda tek JSON (`LibraryStore`).
 
 ## Kurallar (Android ile aynı)
