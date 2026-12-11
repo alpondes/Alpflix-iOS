@@ -363,16 +363,17 @@ final class PlayerModel: ObservableObject {
     /// Keskinlik ya da gren oynayan medyada kurulu olandan farklı.
     var lookNeedsReload: Bool { look.mediaOptions != loadedLookOptions }
 
-    /// VLC'nin adjust filtresi; nötrse kapalı.
+    /// VLC'nin adjust filtresi (VLCKit 3.6 `adjustFilter`); nötrse kapalı.
     private func applyAdjust() {
+        let filter = player.adjustFilter
         guard look.needsAdjust else {
-            if player.adjustFilterEnabled { player.adjustFilterEnabled = false }
+            if filter.isEnabled { filter.isEnabled = false }
             return
         }
-        player.adjustFilterEnabled = true
-        player.brightness = look.vlcBrightness
-        player.contrast = look.vlcContrast
-        player.saturation = look.vlcSaturation
+        filter.isEnabled = true
+        filter.brightness.value = NSNumber(value: look.vlcBrightness)
+        filter.contrast.value = NSNumber(value: look.vlcContrast)
+        filter.saturation.value = NSNumber(value: look.vlcSaturation)
     }
 
     /// Keskinlik/gren filtreleri yalnız yüklemede kurulur: aynı konumdan yeniden açılır; ses ve altyazı
