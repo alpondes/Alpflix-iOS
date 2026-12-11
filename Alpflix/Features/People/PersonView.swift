@@ -3,7 +3,7 @@ import SwiftUI
 /// Kişi sayfası: kısa bilgi, takip, filmografi (izlenenler işaretli) ve tamamlama oranı.
 struct PersonView: View {
     let personId: Int
-    @EnvironmentObject private var store: LibraryStore
+    @Environment(LibraryStore.self) private var store
     @State private var person: TMDBPerson?
     @State private var error: String?
     @State private var showBio = false
@@ -140,7 +140,7 @@ struct PersonView: View {
 
 /// Kütüphane > Takip ettiklerim.
 struct FollowingView: View {
-    @EnvironmentObject private var store: LibraryStore
+    @Environment(LibraryStore.self) private var store
 
     var body: some View {
         List {
@@ -182,7 +182,7 @@ struct FollowingView: View {
 
 /// Kütüphane > Gizlenenler ("İlgilenmiyorum" denenler).
 struct HiddenTitlesView: View {
-    @EnvironmentObject private var store: LibraryStore
+    @Environment(LibraryStore.self) private var store
 
     var body: some View {
         List {

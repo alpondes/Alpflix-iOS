@@ -24,44 +24,46 @@ struct TrackChoice: Identifiable, Hashable {
 /// VLC tabanlı oynatıcı (MKV, HEVC, gömülü altyazı). Durum yarım saniyede bir okunur; kaldığın yer
 /// 10 saniyede bir kaydedilir, %90'da izlendi sayılır.
 @MainActor
+@Observable
+/// `ObservableObject` yalnız `@StateObject`'in tek seferlik (gecikmeli) oluşturması için; izleme @Observable ile.
 final class PlayerModel: ObservableObject {
     let player = VLCMediaPlayer()
 
-    @Published private(set) var request: PlayRequest
-    @Published var playing = false
-    @Published var buffering = true
-    @Published var failed = false
-    @Published var ended = false
-    @Published var timeMs: Int64 = 0
-    @Published var lengthMs: Int64 = 0
-    @Published var audioTracks: [TrackChoice] = []
-    @Published var subtitleTracks: [TrackChoice] = []
-    @Published var currentAudio: Int32 = -1
-    @Published var currentSubtitle: Int32 = -1
-    @Published var externalSubtitles: [AddonSubtitle] = []
+    private(set) var request: PlayRequest
+    var playing = false
+    var buffering = true
+    var failed = false
+    var ended = false
+    var timeMs: Int64 = 0
+    var lengthMs: Int64 = 0
+    var audioTracks: [TrackChoice] = []
+    var subtitleTracks: [TrackChoice] = []
+    var currentAudio: Int32 = -1
+    var currentSubtitle: Int32 = -1
+    var externalSubtitles: [AddonSubtitle] = []
     /// Eklentilerin altyazı sonuçları (menüde durum satırı); nil: aranıyor.
-    @Published var subtitleResults: [SubtitleResult]?
-    @Published var rate: Float = 1
-    @Published var next: (season: Int, episode: Int)?
-    @Published var resolvingNext = false
+    var subtitleResults: [SubtitleResult]?
+    var rate: Float = 1
+    var next: (season: Int, episode: Int)?
+    var resolvingNext = false
     /// Şu an içinde bulunulan atlanabilir parça (giriş, özet, jenerik).
-    @Published var skip: SkipSegment?
+    var skip: SkipSegment?
     /// Bölüm bitti, sıradaki bölüme geri sayım (sn).
-    @Published var countdown: Int?
+    var countdown: Int?
     /// Altyazı gecikmesi (ms; pozitif: altyazı geç gelir).
-    @Published private(set) var subtitleDelayMs: Int = 0
+    private(set) var subtitleDelayMs: Int = 0
     /// Basılı tutunca geçici 2x.
-    @Published private(set) var boosting = false
+    private(set) var boosting = false
     /// Duraklatınca gösterilen oyuncular (bölümde önce konuklar).
-    @Published var cast: [TMDBCastMember] = []
+    var cast: [TMDBCastMember] = []
     /// Ses gecikmesi (ms; pozitif: ses geç gelir).
-    @Published private(set) var audioDelayMs: Int = 0
+    private(set) var audioDelayMs: Int = 0
     /// Gece modu (konuşmalar öne çıkar, bas kısılır); kalıcı ayar.
-    @Published private(set) var nightMode = UserDefaults.standard.bool(forKey: SettingsKeys.nightMode)
+    private(set) var nightMode = UserDefaults.standard.bool(forKey: SettingsKeys.nightMode)
     /// Dokunmadan art arda bölümler oynadı: sıradaki başlamadan sorulur.
-    @Published var stillWatching = false
+    var stillWatching = false
     /// Açıksa oynatma bilgisi.
-    @Published var info: PlaybackInfo?
+    var info: PlaybackInfo?
 
     /// Kullanıcı dokunmadan kendiliğinden başlayan bölüm sayısı.
     private var autoEpisodes = 0
@@ -72,7 +74,7 @@ final class PlayerModel: ObservableObject {
     private var dismissedSkips: Set<SkipKind> = []
     private var countdownTask: Task<Void, Never>?
 
-    private weak var store: LibraryStore?
+    @ObservationIgnored private weak var store: LibraryStore?
     private var timer: Timer?
     private var lastSaveAt = Date.distantPast
     private var watchedRecorded = false

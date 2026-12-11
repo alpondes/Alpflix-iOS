@@ -478,4 +478,10 @@ enum L {
 
     // 2.5: resim içinde resim (AVPlayer yolu)
     static let openInVLC = "VLC ile aç"
+
+    // 2.6: hata uyarıları
+    static let errorTitle = "Bir sorun var"
+    static let dataReadFailed = "Veri dosyası okunamadı. Bozuk dosya kenara alındı; yedekten geri yükleyebilirsin."
+    static let dataSaveFailed = "Son değişiklikler kaydedilemedi. Cihazda yer olup olmadığına bak."
+    static let backupFailed = "Yedek oluşturulamadı."
 }

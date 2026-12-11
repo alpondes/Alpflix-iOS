@@ -9,10 +9,11 @@ struct TopPick: Hashable {
 /// Ana sayfa panosu (2.0, Android 7.0 ile aynı): bu akşam, bu hafta, dijitale düşenler, bir numara,
 /// İzleyeceklerim, bu ay.
 @MainActor
-final class DashboardModel: ObservableObject {
-    @Published var week: [CalendarEntry]?
-    @Published var drops: [DigitalDrop]?
-    @Published var top: TopPick?
+@Observable
+final class DashboardModel {
+    var week: [CalendarEntry]?
+    var drops: [DigitalDrop]?
+    var top: TopPick?
 
     func loadCalendar(_ store: LibraryStore) async {
         week = await EpisodeCalendar.load(store)
@@ -38,8 +39,8 @@ final class DashboardModel: ObservableObject {
 }
 
 struct HomeDashboard: View {
-    @EnvironmentObject private var store: LibraryStore
-    @StateObject private var model = DashboardModel()
+    @Environment(LibraryStore.self) private var store
+    @State private var model = DashboardModel()
     @Environment(\.horizontalSizeClass) private var sizeClass
 
     var body: some View {
@@ -85,7 +86,7 @@ struct HomeDashboard: View {
             }
         }
         .padding(.horizontal, Theme.gutter)
-        .task(id: store.data.titles.count) { await model.loadCalendar(store) }
+        .task(id: store.titles.count) { await model.loadCalendar(store) }
         .task {
             // Ağ istekleri ana sayfanın kendi satırlarından sonra.
             try? await Task.sleep(nanoseconds: 1_200_000_000)

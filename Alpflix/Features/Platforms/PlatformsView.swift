@@ -101,23 +101,24 @@ enum PlatformFeed {
 }
 
 @MainActor
-final class PlatformsModel: ObservableObject {
-    @Published var films: Top10Chart?
-    @Published var tv: Top10Chart?
-    @Published var matches: [String: MediaRef] = [:]
-    @Published var top10Failed = false
-    @Published var category: Top10Category = .tv
-    @Published var platforms: [TMDBProvider] = []
+@Observable
+final class PlatformsModel {
+    var films: Top10Chart?
+    var tv: Top10Chart?
+    var matches: [String: MediaRef] = [:]
+    var top10Failed = false
+    var category: Top10Category = .tv
+    var platforms: [TMDBProvider] = []
     /// nil: yükleniyor.
-    @Published var additions: [PlatformAddition]?
-    @Published var upcoming: [UpcomingEntry]?
+    var additions: [PlatformAddition]?
+    var upcoming: [UpcomingEntry]?
     /// Dijitale düşenler; nil: yükleniyor.
-    @Published var drops: (recent: [DigitalDrop], upcoming: [DigitalDrop])?
-    @Published var tab: PlatformTab = .added
+    var drops: (recent: [DigitalDrop], upcoming: [DigitalDrop])?
+    var tab: PlatformTab = .added
     /// Platform süzgeci (boş: hepsi) ve tür; bütün sekmelerde ortak.
-    @Published var selected: Set<Int> = []
-    @Published var type: FeedType = .all
-    @Published var sorts: [PlatformTab: FeedSort] = [.added: .newest, .upcoming: .oldest]
+    var selected: Set<Int> = []
+    var type: FeedType = .all
+    var sorts: [PlatformTab: FeedSort] = [.added: .newest, .upcoming: .oldest]
     private var loaded = false
 
     /// Sırayla gösterilen platformlar (Türkiye'de varsa).
@@ -191,8 +192,8 @@ final class PlatformsModel: ObservableObject {
 /// Platformlar (0.9): sekmeler (yeni eklenenler, yakında, Netflix Top 10), ortak süzgeç (platform çoklu
 /// seçim, tür) ve sekmeye göre sıralama; satırlar gün başlıklarıyla.
 struct PlatformsView: View {
-    @EnvironmentObject private var store: LibraryStore
-    @StateObject private var model = PlatformsModel()
+    @Environment(LibraryStore.self) private var store
+    @State private var model = PlatformsModel()
     /// Panodan gelince açılacak bölüm; bir kez uygulanır.
     var initialTab: PlatformTab? = nil
     @State private var appliedInitial = false

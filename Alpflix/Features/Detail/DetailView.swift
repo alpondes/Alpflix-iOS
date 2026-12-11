@@ -1,13 +1,14 @@
 import SwiftUI
 
 @MainActor
-final class DetailModel: ObservableObject {
-    @Published var detail: TMDBDetail?
-    @Published var error: String?
-    @Published var season: Int = 1
-    @Published var episodes: [TMDBEpisode] = []
-    @Published var loadingEpisodes = false
-    @Published var providers: [TMDBProvider] = []
+@Observable
+final class DetailModel {
+    var detail: TMDBDetail?
+    var error: String?
+    var season: Int = 1
+    var episodes: [TMDBEpisode] = []
+    var loadingEpisodes = false
+    var providers: [TMDBProvider] = []
 
     func load(_ ref: MediaRef, store: LibraryStore) async {
         do {
@@ -42,11 +43,11 @@ final class DetailModel: ObservableObject {
 
 struct DetailView: View {
     let ref: MediaRef
-    @EnvironmentObject private var store: LibraryStore
+    @Environment(LibraryStore.self) private var store
     @Environment(\.openURL) private var openURL
-    @StateObject private var model = DetailModel()
+    @State private var model = DetailModel()
     @Environment(\.horizontalSizeClass) private var sizeClass
-    @ObservedObject private var downloads = DownloadStore.shared
+    private var downloads = DownloadStore.shared
     @State private var confirmSeason = false
     @State private var notice: String?
     /// Tarih seçilerek izlendi işaretlenecek: film ya da bölüm(ler).

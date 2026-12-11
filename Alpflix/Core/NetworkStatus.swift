@@ -1,11 +1,13 @@
+import Observation
 import Foundation
 import Network
 
 /// İnternet var mı (herhangi bir ağ). Çevrimdışıyken ana sayfa indirilenleri öne alır.
 @MainActor
-final class NetworkStatus: ObservableObject {
+@Observable
+final class NetworkStatus {
     static let shared = NetworkStatus()
-    @Published private(set) var online = true
+    private(set) var online = true
     private let monitor = NWPathMonitor()
 
     private init() {

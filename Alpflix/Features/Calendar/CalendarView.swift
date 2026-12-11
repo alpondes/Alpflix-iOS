@@ -22,7 +22,7 @@ enum EpisodeCalendar {
         let today = Calendar.current.startOfDay(for: Date())
         let from = today.addingTimeInterval(-7 * 86400)
         let until = today.addingTimeInterval(60 * 86400)
-        let series = store.data.titles.values.filter { $0.ref.type == .tv && $0.status.map(statuses.contains) == true }
+        let series = store.titles.values.filter { $0.ref.type == .tv && $0.status.map(statuses.contains) == true }
         // Diziler aynı anda (en çok 6), sonuçlar birleştirilir.
         let perSeries: [[CalendarEntry]] = await Array(series).concurrentMap { title in
             await entriesFor(title, from: from, until: until)
@@ -54,7 +54,7 @@ enum EpisodeCalendar {
 /// Yeni bölüm bildirimleri: çıkış günü saat 10'da (en çok 40 bildirim; iOS sınırı 64).
 enum EpisodeAlerts {
     private static let prefix = "ep:"
-    private static let lastRefreshKey = "episode_alerts_refreshed"
+    private static let lastRefreshKey = SettingsKeys.episodeAlertsRefreshed
 
     static var enabled: Bool { UserDefaults.standard.bool(forKey: SettingsKeys.episodeAlerts) }
 
@@ -88,7 +88,7 @@ enum EpisodeAlerts {
 }
 
 struct CalendarView: View {
-    @EnvironmentObject private var store: LibraryStore
+    @Environment(LibraryStore.self) private var store
     @State private var entries: [CalendarEntry]?
     @AppStorage(SettingsKeys.episodeAlerts) private var alerts = false
 

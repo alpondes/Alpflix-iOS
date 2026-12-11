@@ -197,11 +197,12 @@ enum TraktAPI {
 /// (izleme listesi İzleyeceğim, izlenen film Tamamladım, dizide bütün yayınlanmışlar izlendiyse Tamamladım
 /// yoksa İzliyorum), listeler aynı adlı listeye.
 @MainActor
-final class TraktImportModel: ObservableObject {
-    @Published var phase: String?
-    @Published var fraction: Double?
-    @Published var report: String?
-    @Published var running = false
+@Observable
+final class TraktImportModel {
+    var phase: String?
+    var fraction: Double?
+    var report: String?
+    var running = false
 
     func importFromTrakt(user: String, clientId: String, store: LibraryStore) async {
         await run(store) { [weak self] in
@@ -331,8 +332,8 @@ final class TraktImportModel: ObservableObject {
 
 /// Ayarlar > Trakt'tan içe aktar: kullanıcı adıyla (Client ID gerekir) ya da dışa aktarım dosyasından (ZIP/JSON).
 struct TraktImportView: View {
-    @EnvironmentObject private var store: LibraryStore
-    @StateObject private var model = TraktImportModel()
+    @Environment(LibraryStore.self) private var store
+    @State private var model = TraktImportModel()
     @AppStorage(SettingsKeys.traktUser) private var user = ""
     @AppStorage(SettingsKeys.traktClientId) private var clientId = ""
     @State private var picking = false

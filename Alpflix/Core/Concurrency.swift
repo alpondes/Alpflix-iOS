@@ -3,7 +3,8 @@ import Foundation
 extension Sequence {
     /// Öğeleri aynı anda en çok [limit] iş olacak şekilde dönüştürür; sıra korunur. Ağ isteklerini
     /// tek tek beklemek yerine paralel yapmak için (ekranlar daha çabuk dolar).
-    func concurrentMap<T>(limit: Int = 6, _ transform: @escaping (Element) async -> T) async -> [T] {
+    /// Swift 6 eşzamanlılık denetimine uygun: öğeler ve sonuçlar `Sendable`, dönüşüm `@Sendable` (Aşama 4).
+    func concurrentMap<T: Sendable>(limit: Int = 6, _ transform: @escaping @Sendable (Element) async -> T) async -> [T] where Element: Sendable {
         let items = Array(self)
         guard !items.isEmpty else { return [] }
         return await withTaskGroup(of: (Int, T).self) { group in

@@ -2,8 +2,8 @@ import SwiftUI
 
 /// Kütüphane > İndirilenler: ilerleme, duraklat/sürdür, oynat, sil; kullanılan ve boş alan.
 struct DownloadsView: View {
-    @EnvironmentObject private var store: LibraryStore
-    @ObservedObject private var downloads = DownloadStore.shared
+    @Environment(LibraryStore.self) private var store
+    private var downloads = DownloadStore.shared
     @State private var playing: PlayRequest?
     @AppStorage(SettingsKeys.downloadQuality) private var quality = DownloadQuality.balanced.rawValue
 
@@ -48,7 +48,7 @@ struct DownloadsView: View {
         .background(Theme.background.ignoresSafeArea())
         .navigationTitle(L.downloads)
         .fullScreenCover(item: $playing) { request in
-            PlaybackScreen(request: request).environmentObject(store)
+            PlaybackScreen(request: request).environment(store)
         }
     }
 
@@ -66,7 +66,7 @@ struct DownloadRow: View {
     let item: DownloadItem
     let wifi: Bool
     let onPlay: () -> Void
-    @ObservedObject private var downloads = DownloadStore.shared
+    private var downloads = DownloadStore.shared
 
     var body: some View {
         HStack(alignment: .top, spacing: 12) {

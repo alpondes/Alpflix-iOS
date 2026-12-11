@@ -1,12 +1,13 @@
 import SwiftUI
 
 @MainActor
-final class DiscoverModel: ObservableObject {
-    @Published var type: MediaType = .movie
-    @Published var genres: [TMDBGenre] = []
-    @Published var genre: Int?
-    @Published var items: [MediaRef] = []
-    @Published var error: String?
+@Observable
+final class DiscoverModel {
+    var type: MediaType = .movie
+    var genres: [TMDBGenre] = []
+    var genre: Int?
+    var items: [MediaRef] = []
+    var error: String?
     private var page = 0
     private var totalPages = 1
     private var loading = false
@@ -38,8 +39,8 @@ final class DiscoverModel: ObservableObject {
 
 /// Keşfet: film/dizi, türe göre popüler yapımlar (sonsuz kaydırma).
 struct DiscoverView: View {
-    @StateObject private var model = DiscoverModel()
-    @EnvironmentObject private var store: LibraryStore
+    @State private var model = DiscoverModel()
+    @Environment(LibraryStore.self) private var store
 
     var body: some View {
         ScrollView {

@@ -24,7 +24,13 @@ extension LibraryStore {
     func exportData() -> Data {
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
-        return (try? encoder.encode(data)) ?? Data()
+        do {
+            return try encoder.encode(data)
+        } catch {
+            Log.backup.error("Yedek oluşturulamadı: \(error.localizedDescription, privacy: .public)")
+            AppAlert.shared.show(L.backupFailed)
+            return Data()
+        }
     }
 
     /// Önce iOS yedeği, olmazsa Android yedeği denenir.

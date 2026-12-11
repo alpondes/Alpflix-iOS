@@ -45,6 +45,12 @@ oynatıcı kapanınca temizlenir).
 2.5 (Aşama 3): MP4/MOV/M4V ve HLS kaynaklarda AVPlayer yolu (`Features/Player/AVPlayback.swift`: `AVCompat`,
 `PlaybackScreen`, `AVPlaybackView`) — PiP (uygulamadan çıkınca kendiliğinden), AirPlay, kaldığın yer, izlendi, atlama;
 "VLC ile aç" ile aynı konumdan VLC'ye geçilir. Diğer kaynaklar VLC'de. Atlama yüklemesi ortak: `SkipSegments.load`.
+2.6 (Aşama 4): bütün modeller `@Observable` (görünümlerde `@State`, `@Environment(Tip.self)`, `@Bindable`; ağır
+oynatıcı modelleri tek seferlik oluşturma için `@StateObject` + `ObservableObject`). `LibraryStore` alanları ayrı ayrı
+izlenir (`titles`, `events`, … ; `reminderItems`, `followingPeople`), disk biçimi `AppData` aynı; yalnız değişen alan
+atanır. Eşitleme değişiklikleri `LibraryStore.onChange` ile (Combine yok). `Core/Log.swift`: `os.Logger` kategorileri ve
+`AppAlert` (veri okunamaz/yazılamaz, yedek oluşmaz → kısa Türkçe uyarı). Ayar anahtarları `Core/SettingsKeys.swift`.
+`concurrentMap` Sendable uyumlu.
 Hesap ve sunucu yok; veri cihazda tek JSON (`LibraryStore`).
 
 ## Kurallar (Android ile aynı)
