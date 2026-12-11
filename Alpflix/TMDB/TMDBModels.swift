@@ -164,6 +164,9 @@ struct TMDBDetail: Codable {
     var images: TMDBImageSet? = nil
     /// Dizinin yaratıcıları (Wrapped'te "yaratıcılar"; 3.0).
     var createdBy: [TMDBCrewMember]? = nil
+    /// Başarımlar için ülke (3.5): dizide köken ülke, filmde yapım ülkeleri.
+    var originCountry: [String]? = nil
+    var productionCountries: [TMDBCountry]? = nil
 
     /// Ad kuralıyla seçilen PNG logo (Türk yapımında Türkçe, yabancıda İngilizce, yoksa dilsiz).
     var logoPath: String? {
@@ -316,4 +319,9 @@ struct TMDBLogo: Codable, Hashable {
     let filePath: String
     /// JSON'da "iso_639_1" (snake_case dönüşümüyle iso6391).
     let iso6391: String?
+}
+
+struct TMDBCountry: Codable, Hashable {
+    /// JSON'da "iso_3166_1" (snake_case dönüşümüyle iso31661).
+    let iso31661: String
 }

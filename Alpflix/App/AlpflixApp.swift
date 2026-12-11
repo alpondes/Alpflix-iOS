@@ -111,7 +111,7 @@ struct PersonRoute: Hashable, Identifiable {
 
 /// Kütüphane alt sayfaları.
 enum LibraryRoute: Hashable {
-    case lists, list(UUID), following, calendar, stats, hidden, homeLayout, traktImport, downloads, sync, sourceRules
+    case lists, list(UUID), following, calendar, stats, hidden, homeLayout, traktImport, downloads, sync, sourceRules, achievements, tournament
 }
 
 struct SourcesRoute: Hashable {
@@ -222,6 +222,8 @@ struct RootView: View {
                     case .downloads: DownloadsView()
                     case .sync: SyncView()
                     case .sourceRules: SourceRulesView()
+                    case .achievements: AchievementsView()
+                    case .tournament: TournamentView()
                     }
                 }
         }

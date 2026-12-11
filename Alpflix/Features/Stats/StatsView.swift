@@ -212,6 +212,11 @@ struct StatsView: View {
         }
         .background(Theme.background.ignoresSafeArea())
         .navigationTitle(L.stats)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                NavigationLink(value: LibraryRoute.achievements) { Label(L.achievementsTitle, systemImage: "rosette") }
+            }
+        }
         .task { await fillFacts() }
         .fullScreenCover(item: $wrapped) { period in
             WrappedView(period: period).environment(store)
@@ -290,8 +295,7 @@ struct StatsView: View {
         defer { filling = false }
         for (type, id) in keys.prefix(80) {
             guard let d = try? await TMDBClient.shared.detail(type, id) else { continue }
-            let minutes = type == .movie ? (d.runtime ?? 105) : (d.episodeRunTime?.first ?? d.lastEpisodeToAir?.runtime ?? 42)
-            store.setFacts("\(type.rawValue):\(id)", TitleFacts(minutes: max(1, minutes), genres: (d.genres ?? []).map(\.name)))
+            store.setFacts("\(type.rawValue):\(id)", TitleFacts.of(d, type))
         }
     }
 }
