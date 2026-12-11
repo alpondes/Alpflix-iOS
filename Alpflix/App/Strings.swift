@@ -233,6 +233,8 @@ enum L {
     static let unmarkSeason = "Sezonun izlemelerini kaldır"
     static let watchDate = "İzleme tarihi"
     static let notInterested = "İlgilenmiyorum"
+    /// Keşfet önizlemesi (8.6).
+    static let trailerNone = "Bu yapımın fragmanı yok."
     static let unhide = "Yeniden göster"
     static let hiddenNotice = "İlgilenmiyorum dedin: satırlarda ve listelerde görünmüyor."
     static let hiddenTitle = "Gizlenenler"
