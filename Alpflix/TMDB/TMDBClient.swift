@@ -109,7 +109,7 @@ actor TMDBClient {
         guard !ids.isEmpty else { return [] }
         let query = ["with_keywords": ids.map(String.init).joined(separator: "|"), "sort_by": "popularity.desc", "vote_count.gte": "10", "include_adult": "false"]
         var lists: [[TMDBItem]] = []
-        for t in type.map { [$0] } ?? [.movie, .tv] {
+        for t in (type.map { [$0] } ?? [.movie, .tv]) {
             var items: [TMDBItem] = []
             for page in 1...2 {
                 var q = query

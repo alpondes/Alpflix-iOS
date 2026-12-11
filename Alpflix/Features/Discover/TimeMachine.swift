@@ -91,6 +91,18 @@ struct TimeMachineView: View {
         .navigationTitle(L.timeMachineTitle)
     }
 
+    private func chip(_ title: String, selected: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title)
+                .font(Theme.body(14))
+                .padding(.horizontal, 14)
+                .padding(.vertical, 8)
+                .background(selected ? Theme.accent : Theme.surfaceHigh, in: Capsule())
+                .foregroundStyle(selected ? Theme.onAccent : Theme.text)
+        }
+        .buttonStyle(.plain)
+    }
+
     private struct MonthRow: View {
         let year: Int
         let month: Int
