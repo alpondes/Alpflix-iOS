@@ -12,7 +12,7 @@ struct ContinueItem: Identifiable, Hashable {
     let at: Date
 
     var id: String { ref.id }
-    var route: SourcesRoute { SourcesRoute(ref: ref, imdbId: imdbId, season: season, episode: episode, startMs: startMs) }
+    var route: SourcesRoute { SourcesRoute(ref: ref, imdbId: imdbId, season: season, episode: episode, startMs: startMs, auto: true) }
 }
 
 /// Mevsimlik satır: tarihine göre tek tema (yoksa satır görünmez).

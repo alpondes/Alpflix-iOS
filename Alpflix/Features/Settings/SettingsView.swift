@@ -40,6 +40,7 @@ struct SettingsView: View {
                 NavigationLink(value: LibraryRoute.homeLayout) { Label(L.homeLayout, systemImage: "rectangle.grid.1x2") }
                 NavigationLink(value: LibraryRoute.traktImport) { Label(L.traktImport, systemImage: "square.and.arrow.down") }
                 NavigationLink(value: LibraryRoute.sync) { Label(L.syncTitle, systemImage: "arrow.triangle.2.circlepath") }
+                NavigationLink(value: LibraryRoute.sourceRules) { Label(L.sourceRulesTitle, systemImage: "line.3.horizontal.decrease.circle") }
             }
             Section(L.settingsAddons) {
                 ForEach(store.addons) { addon in

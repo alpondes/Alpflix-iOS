@@ -52,6 +52,7 @@ struct SourcesView: View {
     private var downloads = DownloadStore.shared
     @State private var playing: PlayRequest?
     @State private var notice: String?
+    @State private var autoTried = false
 
     var body: some View {
         List {
@@ -111,7 +112,10 @@ struct SourcesView: View {
         .background(Theme.background.ignoresSafeArea())
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
-        .task { await model.load(route, addons: store.addons) }
+        .task {
+            await model.load(route, addons: store.addons)
+            autoPlay()
+        }
         .fullScreenCover(item: $playing) { request in
             PlaybackScreen(request: request)
                 .environment(store)
@@ -138,6 +142,18 @@ struct SourcesView: View {
             candidate: candidate,
             addons: store.addons
         ) ?? L.downloadStarted
+    }
+
+    /// Oynat/Devam ile açıldıysa kurallara uyan ilk kaynak kendiliğinden oynar; uyan yoksa liste kalır.
+    /// Oynatıcı kapanınca liste görünür, istenen kaynak elle seçilir.
+    private func autoPlay() {
+        guard route.auto, !autoTried, SourceRules.autoPick, playing == nil else { return }
+        autoTried = true
+        if let pick = SourceRules.select(model.items, rules: SourceRules.stored) {
+            play(pick)
+        } else if !model.items.isEmpty {
+            notice = L.sourceRulesNoMatch
+        }
     }
 
     private func play(_ candidate: StreamCandidate) {

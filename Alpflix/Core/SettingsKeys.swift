@@ -24,4 +24,6 @@ enum SettingsKeys {
     static let syncLast = "sync_last"
     static let syncPeerPrefix = "sync_peer_"
     static let episodeAlertsRefreshed = "episode_alerts_refreshed"
+    static let sourceRules = "source_rules"
+    static let sourceAutoPick = "source_auto_pick"
 }

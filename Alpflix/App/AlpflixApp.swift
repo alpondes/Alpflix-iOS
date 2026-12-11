@@ -107,7 +107,7 @@ struct PersonRoute: Hashable {
 
 /// Kütüphane alt sayfaları.
 enum LibraryRoute: Hashable {
-    case lists, list(UUID), following, calendar, stats, hidden, homeLayout, traktImport, downloads, sync
+    case lists, list(UUID), following, calendar, stats, hidden, homeLayout, traktImport, downloads, sync, sourceRules
 }
 
 struct SourcesRoute: Hashable {
@@ -117,6 +117,15 @@ struct SourcesRoute: Hashable {
     let episode: Int?
     var episodeTitle: String? = nil
     var startMs: Int64 = 0
+    /// Oynatma niyetiyle açıldı (Oynat, İzlemeye devam): kurallara uyan kaynak kendiliğinden oynar (Aşama 7.1).
+    var auto: Bool = false
+
+    /// Aynı yer, kendiliğinden seçmeden (Kaynak seç).
+    var manual: SourcesRoute {
+        var copy = self
+        copy.auto = false
+        return copy
+    }
 }
 
 struct RootView: View {
@@ -199,6 +208,7 @@ struct RootView: View {
                     case .traktImport: TraktImportView()
                     case .downloads: DownloadsView()
                     case .sync: SyncView()
+                    case .sourceRules: SourceRulesView()
                     }
                 }
         }
