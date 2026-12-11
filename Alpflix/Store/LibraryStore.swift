@@ -553,7 +553,7 @@ final class LibraryStore {
     /// Kayıtlı sıra; sonradan eklenen satırlar varsayılan yerlerine girer (Sabitlenenler en üstte; 8.8).
     var homeRows: [HomeRow] { Self.homeRows(saved: homeOrder) }
 
-    static func homeRows(saved order: [String]) -> [HomeRow] {
+    nonisolated static func homeRows(saved order: [String]) -> [HomeRow] {
         var rows = order.compactMap(HomeRow.init(rawValue:))
         guard !rows.isEmpty else { return HomeRow.allCases }
         for (index, row) in HomeRow.allCases.enumerated() where !rows.contains(row) {
