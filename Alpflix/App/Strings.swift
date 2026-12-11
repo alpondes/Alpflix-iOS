@@ -528,4 +528,16 @@ enum L {
     static let externalPlayerSettingDesc = "Harici uygulamada kaldığın yer ve izlendi bilgisi Alpflix'e dönmez. İndirilenler her zaman Alpflix'te oynar."
     static let externalPlayerNone = "Alpflix"
     static func externalPlayerMissing(_ app: String) -> String { "\(app) açılamadı. Uygulama yüklü mü?" }
+
+    // 2.12: seri (Alptrack'teki gibi)
+    static let seriesNext = "Sıradaki:"
+    static let seriesFinished = "Seriyi bitirdin"
+    static let seriesNextBadge = "SIRADAKİ"
+    static let seriesSoonBadge = "YAKINDA"
+    static let seriesWatched = "İzlendi"
+    static let seriesNoDate = "Tarih yok"
+    static func seriesSummary(_ films: Int, _ watched: Int, _ released: Int) -> String {
+        "Yayın sırasıyla \(films) film · \(watched)/\(released) izlendi"
+    }
+    static func seriesAddRest(_ n: Int) -> String { "Kalanları listeye ekle (\(n))" }
 }

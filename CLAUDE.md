@@ -68,6 +68,10 @@ Ayarlar'da "Kaynakları şurada oynat". Yalnız http adresler; adres log'a yazı
 2.11 (Aşama 7.3): sarma önizlemesi — `Features/Player/SeekPreview.swift` (VLC oynatıcı sarma çubuğu; 5 sn dilim, 48 kare
 önbellek, yalnız son istek). MP4/MOV/M4V yerel ya da http AVAssetImageGenerator, indirilmiş MKV vb. `VLCMediaThumbnailer`;
 HLS ve uzak MKV'de kapalı. AVPlayer yolunda sistem oynatıcısının kendi sarma çubuğu.
+2.12 (Aşama 7.4, Alptrack'teki gibi; evrenler kullanıcı kararıyla yapılmadı): film sayfasında seri — `Features/Detail/SeriesSection.swift`
+(`belongs_to_collection` → `TMDBClient.collection`, diske de yazılır): yayın sırasıyla numaralı afişler, izlendi işareti,
+sıradaki film ("SIRADAKİ"), çıkmamışlar "YAKINDA", "Yayın sırasıyla N film · X/Y izlendi · Sıradaki: …" ya da "Seriyi bitirdin",
+ilerleme çubuğu, "Kalanları listeye ekle" (çıkmış, listede olmayanlar İzleyeceğim'e). Mantık `FilmSeries` testli.
 Hesap ve sunucu yok; veri cihazda tek JSON (`LibraryStore`).
 
 ## Kurallar (Android ile aynı)

@@ -155,6 +155,8 @@ struct TMDBDetail: Codable {
     let recommendations: TMDBPage<TMDBItem>?
     let status: String?
     let videos: TMDBVideos?
+    /// Filmin serisi (TMDB koleksiyonu; 7.4).
+    var belongsToCollection: TMDBCollectionRef? = nil
 
     var displayTitle: String { title ?? name ?? "" }
     var imdb: String? { imdbId ?? externalIds?.imdbId }
@@ -276,3 +278,18 @@ struct TMDBPersonCredit: Decodable, Hashable {
 
 /// Disk önbelleği için (yapım ayrıntısındaki öneriler sayfası).
 extension TMDBPage: Encodable where T: Encodable {}
+
+/// Filmin ait olduğu seri (yapım ayrıntısında).
+struct TMDBCollectionRef: Codable, Hashable {
+    let id: Int
+    let name: String
+    let posterPath: String?
+    let backdropPath: String?
+}
+
+/// Serinin filmleri (`collection/{id}`).
+struct TMDBCollection: Codable {
+    let id: Int
+    let name: String
+    let parts: [TMDBItem]
+}

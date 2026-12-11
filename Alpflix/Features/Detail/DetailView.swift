@@ -163,6 +163,11 @@ struct DetailView: View {
             .padding(.horizontal, Theme.gutter)
             if ref.type == .tv { seasons(d, full) }
             cast(d)
+            if ref.type == .movie, let collection = d.belongsToCollection {
+                SeriesSection(collectionId: collection.id, currentId: ref.tmdbId)
+                    .frame(maxWidth: sizeClass == .regular ? 860 : .infinity, alignment: .leading)
+                    .padding(.horizontal, Theme.gutter)
+            }
             MediaRow(title: L.recommendations, items: (d.recommendations?.results ?? []).compactMap { $0.ref(fallback: ref.type) })
         }
         .padding(.bottom, 32)
