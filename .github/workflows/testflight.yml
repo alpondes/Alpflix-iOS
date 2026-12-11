@@ -124,7 +124,9 @@ jobs:
           export APP_STORE_CONNECT_PRIVATE_KEY="$(cat "$KEY_PATH")"
           export CERTIFICATE_PRIVATE_KEY="$(cat "$CERT_KEY")"
           keychain initialize
-          app-store-connect fetch-signing-files "com.alpflix.ios" --platform IOS --type IOS_APP_STORE --create
+          # Uygulama ve widget eklentisi (8.1); eklentinin kimliği ve profili yoksa oluşturulur.
+          app-store-connect fetch-signing-files "com.alpflix.ios" --platform IOS --type IOS_APP_STORE --create --strict-match-identifier
+          app-store-connect fetch-signing-files "com.alpflix.ios.widgets" --platform IOS --type IOS_APP_STORE --create --strict-match-identifier
           keychain add-certificates
           xcode-project use-profiles
 
