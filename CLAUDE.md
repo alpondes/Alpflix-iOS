@@ -88,6 +88,9 @@ yoksa ad + yıl (`TMDBClient.match(year:)`).
 3.2 (Aşama 7.7, Android bitiş kartı ile aynı): yıl ve ay özeti Wrapped'te (3.0). Dizi bitiş kartı — `Features/Wrapped/SeriesFinish.swift`
 (`SeriesFinish.of/isComplete` testli; `SeriesFinishWatcher`: son izlenen dizi sona ermiş/iptal ve bütün bölümleri izlendiyse
 oynatıcı kapandıktan sonra bir kez; gösterilenler `finished_series_shown`), kart `ImageRenderer` + `ShareLink` ile paylaşılır.
+3.3 (Aşama 7.8, Android takvimi ile aynı): hafta ve ay görünümü (`CalendarMode`, `CalendarMath` testli; önceki/sonraki, Bugün,
+ayda güne dokununca o günün bölümleri). Takvimdeki diziler Android'deki kural: en az bir bölümü izlenmiş, "Bıraktım" olmayan.
+İzleyeceklerim'deki filmlerin çıkışı Android'de kullanıcı kararıyla takvimden çıkarıldığı için eklenmedi.
 Hesap ve sunucu yok; veri cihazda tek JSON (`LibraryStore`).
 
 ## Kurallar (Android ile aynı)

@@ -615,4 +615,14 @@ enum L {
     static func finishShareText(_ title: String, _ episodes: Int, _ hours: Int) -> String {
         "\(title) dizisini bitirdim: \(episodes) bölüm, \(hours) saat. (Alpflix)"
     }
+
+    // 3.3: takvim hafta ve ay görünümü (Aşama 7.8)
+    static let calendarWeek = "Hafta"
+    static let calendarMonth = "Ay"
+    static let calendarToday = "Bugün"
+    static let calendarPrevious = "Önceki"
+    static let calendarNext = "Sonraki"
+    static let calendarDayEmpty = "Bu gün için kayıt yok."
+    static let calendarEmptyWeek = "Bu hafta izlediğin dizilerde yeni bölüm yok. Takvimde en az bir bölümünü izlediğin diziler görünür; ay görünümüne de bakabilirsin."
+    static func calendarCell(_ day: String, _ count: Int) -> String { count > 0 ? "\(day), \(count) yayın" : day }
 }
