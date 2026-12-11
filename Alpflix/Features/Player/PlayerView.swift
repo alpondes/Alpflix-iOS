@@ -32,6 +32,7 @@ struct PlayerView: View {
     @State private var hideTask: Task<Void, Never>?
     /// İki parmakla yakınlaştırma (1x–3x).
     @State private var zoom: CGFloat = 1
+    @State private var externalError: String?
     @GestureState private var pinch: CGFloat = 1
 
     init(request: PlayRequest) {
@@ -183,6 +184,9 @@ struct PlayerView: View {
         } message: {
             Text(L.stillWatchingBody)
         }
+        .alert(externalError ?? "", isPresented: Binding(get: { externalError != nil }, set: { if !$0 { externalError = nil } })) {
+            Button(L.ok, role: .cancel) {}
+        }
         .sheet(item: $panel, onDismiss: scheduleHide) { kind in
             TrackPanel(kind: kind, model: model) { panel = nil }
                 .presentationDetents([.medium, .large])
@@ -268,6 +272,12 @@ struct PlayerView: View {
             audioMenu
             subtitleMenu
             speedMenu
+            if !model.request.url.isFileURL {
+                ExternalPlayerMenu(stream: model.request.url, opened: { dismiss() }, failed: { externalError = $0 }) {
+                    Image(systemName: "arrow.up.forward.app").font(.system(size: 20))
+                }
+                .accessibilityLabel(L.openExternal)
+            }
         }
         .foregroundStyle(Theme.text)
     }

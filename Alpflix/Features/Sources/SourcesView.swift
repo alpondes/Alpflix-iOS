@@ -94,6 +94,11 @@ struct SourcesView: View {
                 .contextMenu {
                     if downloadable(candidate) {
                         Button { download(candidate) } label: { Label(L.download, systemImage: "arrow.down.circle") }
+                        if let url = candidate.playableURL {
+                            ExternalPlayerMenu(stream: url, opened: {}, failed: { notice = $0 }) {
+                                Label(L.openExternal, systemImage: "arrow.up.forward.app")
+                            }
+                        }
                     }
                 }
             }
@@ -158,6 +163,13 @@ struct SourcesView: View {
 
     private func play(_ candidate: StreamCandidate) {
         guard let url = candidate.playableURL, let imdb = model.imdbId else { return }
+        // Ayarlarda harici oynatıcı seçiliyse http kaynaklar orada açılır (Android "Harici oynatıcı kullan").
+        if let app = ExternalPlayer.preferred, downloadable(candidate) {
+            ExternalPlayer.open(app, stream: url) { ok in
+                if !ok { notice = L.externalPlayerMissing(app.name) }
+            }
+            return
+        }
         playing = PlayRequest(
             ref: route.ref,
             imdbId: imdb,

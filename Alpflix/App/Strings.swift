@@ -518,4 +518,14 @@ enum L {
         if let size = rule.maxSizeGB { parts.append("\(Int(size)) GB altı") }
         return parts.joined(separator: ", ")
     }
+
+    // 2.10: harici oynatıcı
+    static let openExternal = "Harici oynatıcıda aç"
+    static let externalInfuse = "Infuse"
+    static let externalVLC = "VLC uygulaması"
+    static let externalOutplayer = "Outplayer"
+    static let externalPlayerSetting = "Kaynakları şurada oynat"
+    static let externalPlayerSettingDesc = "Harici uygulamada kaldığın yer ve izlendi bilgisi Alpflix'e dönmez. İndirilenler her zaman Alpflix'te oynar."
+    static let externalPlayerNone = "Alpflix"
+    static func externalPlayerMissing(_ app: String) -> String { "\(app) açılamadı. Uygulama yüklü mü?" }
 }

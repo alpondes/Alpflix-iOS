@@ -12,6 +12,7 @@ struct SettingsView: View {
     @AppStorage(SettingsKeys.subtitleColor) private var subtitleColor = SubtitleStyle.defaultColor
     @AppStorage(SettingsKeys.subtitleBold) private var subtitleBold = false
     @AppStorage(SettingsKeys.wyzieKey) private var wyzieKey = ""
+    @AppStorage(SettingsKeys.externalPlayer) private var externalPlayer = ""
     @State private var tokenDraft = ""
     @State private var addonUrl = ""
     @State private var adding = false
@@ -87,6 +88,15 @@ struct SettingsView: View {
                     Text(L.languageTurkish).tag("tr")
                     Text(L.languageEnglish).tag("en")
                     Text(L.playerSubtitlesOff).tag("none")
+                }
+                Picker(selection: $externalPlayer) {
+                    Text(L.externalPlayerNone).tag("")
+                    ForEach(ExternalPlayerApp.allCases) { Text($0.name).tag($0.rawValue) }
+                } label: {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(L.externalPlayerSetting)
+                        Text(L.externalPlayerSettingDesc).font(Theme.body(12)).foregroundStyle(Theme.textSecondary)
+                    }
                 }
                 Toggle(L.autoPlayNext, isOn: $autoPlayNext).tint(Theme.accent)
                 Picker(L.stillWatchingSetting, selection: $stillWatchingEpisodes) {
