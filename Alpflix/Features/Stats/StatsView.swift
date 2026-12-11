@@ -102,6 +102,7 @@ struct StatsView: View {
     @Environment(LibraryStore.self) private var store
     @State private var period: StatsPeriod = .year
     @State private var filling = false
+    @State private var wrapped: RecapPeriod?
     @Environment(\.horizontalSizeClass) private var sizeClass
 
     var body: some View {
@@ -121,6 +122,9 @@ struct StatsView: View {
                     .padding(.horizontal, Theme.gutter)
                 }
                 totals(summary)
+                if summary.movies + summary.episodes > 0 {
+                    wrappedBanner.padding(.horizontal, Theme.gutter)
+                }
                 if summary.bars.contains(where: { $0.hours > 0 }) {
                     BentoTile(padding: 18) {
                         TileLabel(text: L.statsHours)
@@ -209,6 +213,45 @@ struct StatsView: View {
         .background(Theme.background.ignoresSafeArea())
         .navigationTitle(L.stats)
         .task { await fillFacts() }
+        .fullScreenCover(item: $wrapped) { period in
+            WrappedView(period: period).environment(store)
+        }
+    }
+
+    /// Seçili dönemin Wrapped'i (Alptrack'teki gibi koyu, sıcak bir renk geçişi).
+    private var wrappedBanner: some View {
+        let now = Calendar.current.dateComponents([.year, .month], from: Date())
+        let period: RecapPeriod
+        let label: String
+        switch self.period {
+        case .month:
+            period = RecapPeriod(year: now.year, month: now.month)
+            label = WrappedText.periodLabel(period)
+        case .year:
+            period = RecapPeriod(year: now.year)
+            label = WrappedText.periodLabel(period)
+        case .all:
+            period = RecapPeriod()
+            label = L.wrappedAllTime
+        }
+        return Button { wrapped = period } label: {
+            HStack(spacing: 12) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(L.wrappedBannerTitle(label)).font(Theme.title(19)).foregroundStyle(WrappedStyle.white)
+                    Text(L.wrappedBannerBody).font(Theme.body(12)).foregroundStyle(WrappedStyle.white.opacity(0.7))
+                }
+                Spacer()
+                Image(systemName: "play.fill").foregroundStyle(WrappedStyle.white)
+            }
+            .padding(20)
+            .background(
+                LinearGradient(colors: [WrappedStyle.hex(0x3A0512), WrappedStyle.hex(0x1B0B3A)], startPoint: .topLeading, endPoint: .bottomTrailing),
+                in: RoundedRectangle(cornerRadius: Theme.tileRadius)
+            )
+            .overlay(GlassBorder())
+        }
+        .buttonStyle(.plain)
+        .hoverEffect(.lift)
     }
 
     /// Büyük toplam süre kutusu (vurgulu) ve üç sayı kutusu; iPad'de tek sıra.

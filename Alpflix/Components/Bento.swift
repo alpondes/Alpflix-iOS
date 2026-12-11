@@ -10,7 +10,7 @@ struct GlassBorder: View {
     var body: some View {
         RoundedRectangle(cornerRadius: radius, style: .continuous)
             .strokeBorder(
-                LinearGradient(colors: [Theme.text.opacity(0.20), Theme.text.opacity(0.06), Theme.text.opacity(0.03)],
+                LinearGradient(colors: [Color.white.opacity(0.12), Color.white.opacity(0.07), Color.white.opacity(0.06)],
                                startPoint: .top, endPoint: .bottom),
                 lineWidth: 0.75
             )
