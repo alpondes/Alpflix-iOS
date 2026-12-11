@@ -263,6 +263,7 @@ extension HomeView {
     @ViewBuilder
     func rowView(_ row: HomeRow) -> some View {
         switch row {
+        case .pinned: MediaRow(title: L.homePinned, items: store.pinned)
         case .continueWatching:
             let items = model.continueItems.filter { !store.isHidden($0.ref) }
             if !items.isEmpty {

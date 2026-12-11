@@ -235,6 +235,10 @@ enum L {
     static let notInterested = "İlgilenmiyorum"
     /// Keşfet önizlemesi (8.6).
     static let trailerNone = "Bu yapımın fragmanı yok."
+    // Sabitlenenler (8.8)
+    static let homePinned = "Sabitlenenler"
+    static let pinToHome = "Ana sayfaya sabitle"
+    static let unpinFromHome = "Sabitlemeyi kaldır"
     // Ekstralar (8.7)
     static let extrasTitle = "Ekstralar"
     static let extrasDeleted = "Silinmiş sahne"

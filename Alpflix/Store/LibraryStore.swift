@@ -23,6 +23,7 @@ final class LibraryStore {
     private(set) var syncDeletions: [SyncDeletion] = []
     private(set) var syncAddonAt: [String: Int64] = [:]
     private(set) var syncAddonRemovals: [SyncAddon] = []
+    private(set) var pinned: [MediaRef] = []
 
     /// Diske yazılan bütün veri (anlık görüntü).
     var data: AppData {
@@ -43,6 +44,7 @@ final class LibraryStore {
         d.syncDeletions = syncDeletions
         d.syncAddonAt = syncAddonAt
         d.syncAddonRemovals = syncAddonRemovals
+        d.pinned = pinned
         return d
     }
 
@@ -64,6 +66,7 @@ final class LibraryStore {
         if d.syncDeletions != syncDeletions { syncDeletions = d.syncDeletions }
         if d.syncAddonAt != syncAddonAt { syncAddonAt = d.syncAddonAt }
         if d.syncAddonRemovals != syncAddonRemovals { syncAddonRemovals = d.syncAddonRemovals }
+        if d.pinned != pinned { pinned = d.pinned }
     }
 
     /// Her yerel değişiklikte (Wi-Fi eşitlemesi dinler).
@@ -547,9 +550,31 @@ final class LibraryStore {
 
     // MARK: Ana sayfa düzeni
 
-    var homeRows: [HomeRow] {
-        let saved = homeOrder.compactMap(HomeRow.init(rawValue:))
-        return saved + HomeRow.allCases.filter { !saved.contains($0) }
+    /// Kayıtlı sıra; sonradan eklenen satırlar varsayılan yerlerine girer (Sabitlenenler en üstte; 8.8).
+    var homeRows: [HomeRow] { Self.homeRows(saved: homeOrder) }
+
+    static func homeRows(saved order: [String]) -> [HomeRow] {
+        var rows = order.compactMap(HomeRow.init(rawValue:))
+        guard !rows.isEmpty else { return HomeRow.allCases }
+        for (index, row) in HomeRow.allCases.enumerated() where !rows.contains(row) {
+            rows.insert(row, at: min(index, rows.count))
+        }
+        return rows
+    }
+
+    // MARK: Sabitlenenler (8.8)
+
+    func isPinned(_ ref: MediaRef) -> Bool { pinned.contains { $0.id == ref.id } }
+
+    /// Sabitler ya da kaldırır; yeni sabitlenen satırın başına.
+    func togglePin(_ ref: MediaRef) {
+        mutate { d in
+            if let index = d.pinned.firstIndex(where: { $0.id == ref.id }) {
+                d.pinned.remove(at: index)
+            } else {
+                d.pinned.insert(ref, at: 0)
+            }
+        }
     }
 
     func isHomeRowHidden(_ row: HomeRow) -> Bool { homeHidden.contains(row.rawValue) }

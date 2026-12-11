@@ -302,6 +302,13 @@ struct DetailView: View {
                             Label(L.markWatchedOnDate, systemImage: "calendar")
                         }
                     }
+                    Button { store.togglePin(full) } label: {
+                        if store.isPinned(full) {
+                            Label(L.unpinFromHome, systemImage: "pin.slash")
+                        } else {
+                            Label(L.pinToHome, systemImage: "pin")
+                        }
+                    }
                     Button {
                         store.setHidden(full, !store.isHidden(full))
                     } label: {
