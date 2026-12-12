@@ -68,6 +68,8 @@ final class PlayerModel: ObservableObject {
     private(set) var loadedLookOptions: [String] = []
     /// Dokunmadan art arda bölümler oynadı: sıradaki başlamadan sorulur.
     var stillWatching = false
+    /// Videonun piksel boyutu (görüntü ölçeği için; 8.3).
+    var videoSize: CGSize = .zero
     /// Açıksa oynatma bilgisi.
     var info: PlaybackInfo?
 
@@ -212,6 +214,8 @@ final class PlayerModel: ObservableObject {
         }
         timeMs = newTime
         lengthMs = Int64(player.media?.length.intValue ?? 0)
+        let size = player.videoSize
+        if size != videoSize { videoSize = size }
         refreshTracks()
         restorePendingTracks()
         applyTrackMemory()

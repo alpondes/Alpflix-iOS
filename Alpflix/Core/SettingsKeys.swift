@@ -11,6 +11,8 @@ enum SettingsKeys {
     static let videoLook = "video_look"
     /// Dizi başına ses/altyazı dili (8.2; `TrackChoiceMemory`, JSON).
     static let trackMemory = "track_memory"
+    /// Görüntü ölçeği (8.3; `VideoScale`).
+    static let videoScale = "video_scale"
     static let stillWatchingEpisodes = "still_watching_episodes"
     static let episodeAlerts = "episode_alerts"
     static let wyzieKey = "local_wyzie_key"

@@ -130,6 +130,8 @@ derlenmez). TestFlight eklentinin kimliğini ve profilini kendisi oluşturur.
 3.13 (Aşama 8.2): bölümler arasında ses ve altyazı dili — `Features/Player/TrackMemory.swift` (testli): dizide kullanıcının seçtiği ses/altyazı
 dili (VLC iz adından ya da eklenti dil kodundan iki harfli koda; tanınmazsa iz adı; altyazı kapalı da) dizi başına `track_memory`'de, sonraki
 bölümlerde izler belirince bir kez seçilir; gömülü izde yoksa eklenti altyazısından. Filmlerde yok.
+3.14 (Aşama 8.3): altyazı gecikmesi 100 ms adımla; oynatıcıda görüntü ölçeği menüsü (`Features/Player/VideoScale.swift`, testli:
+Sığdır / Doldur (kırp) / Uzat; VLC'nin sığdırdığı görüntüye ölçek, iki parmakla yakınlaştırmayla çarpılır; kalıcı `video_scale`).
 Hesap ve sunucu yok; veri cihazda tek JSON (`LibraryStore`).
 
 ## Kurallar (Android ile aynı)
