@@ -16,6 +16,16 @@ enum WL {
     static let tomorrow = "Yarın"
     static let dayUnit = "gün"
     static func episodes(_ n: Int) -> String { "\(n) bölüm" }
+    // İndirme Canlı Etkinliği (9.1)
+    static let downloads = "İndirmeler"
+    static let downloadsDone = "İndirmeler bitti"
+    static let downloadWaitingWifi = "Wi-Fi bekleniyor"
+    static func downloadCount(_ done: Int, _ total: Int) -> String { "\(done)/\(total)" }
+    static func downloadLine(_ state: DownloadActivityAttributes.ContentState) -> String {
+        if state.finished { return downloadsDone }
+        if state.waitingWifi { return "\(downloadWaitingWifi) · \(state.title)" }
+        return state.title
+    }
     static func days(_ n: Int) -> String { "\(n) gün" }
     /// Geri sayım satırı: Bugün, Yarın, 5 gün sonra.
     static func when(_ days: Int) -> String {
