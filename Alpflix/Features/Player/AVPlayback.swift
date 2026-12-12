@@ -178,6 +178,7 @@ struct AVPlaybackView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(LibraryStore.self) private var store
     @StateObject private var model: AVPlaybackModel
+    @State private var externalError: String?
     let onOpenInVLC: (Int64) -> Void
 
     init(request: PlayRequest, onOpenInVLC: @escaping (Int64) -> Void) {
@@ -214,6 +215,19 @@ struct AVPlaybackView: View {
                             .frame(height: 40)
                             .glassCapsule()
                     }
+                    if !model.request.url.isFileURL {
+                        ExternalPlayerMenu(stream: model.request.url, opened: {
+                            model.stop()
+                            dismiss()
+                        }, failed: { externalError = $0 }) {
+                            Image(systemName: "arrow.up.forward.app")
+                                .font(.system(size: 15, weight: .semibold))
+                                .foregroundStyle(Theme.text)
+                                .frame(width: 40, height: 40)
+                                .glassCapsule()
+                        }
+                        .accessibilityLabel(L.openExternal)
+                    }
                 }
                 .padding(.top, 8)
                 Spacer()
@@ -244,6 +258,9 @@ struct AVPlaybackView: View {
             model.stop()
             UIApplication.shared.isIdleTimerDisabled = false
             if !Platform.isMac { AppDelegate.setOrientation(.all) }
+        }
+        .alert(externalError ?? "", isPresented: Binding(get: { externalError != nil }, set: { if !$0 { externalError = nil } })) {
+            Button(L.ok, role: .cancel) {}
         }
     }
 }
