@@ -179,6 +179,7 @@ struct DetailView: View {
             VStack(alignment: .leading, spacing: 20) {
                 TitleAwardsSection(ref: full)
                 TrueStorySection(detail: d, type: ref.type)
+                SoundtrackSection(detail: d, type: ref.type, title: d.displayTitle)
             }
             .frame(maxWidth: sizeClass == .regular ? 860 : .infinity, alignment: .leading)
             .padding(.horizontal, Theme.gutter)

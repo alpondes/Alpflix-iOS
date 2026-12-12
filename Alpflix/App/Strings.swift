@@ -958,4 +958,12 @@ enum L {
     static func titleAwardsMore(_ n: Int) -> String { "\(n) tane daha" }
     static let awardsSource = "Kaynak: Wikidata (CC0) ve Vikipedi (CC BY-SA)."
     static let trueStoryWikipedia = "Vikipedi'de oku"
+
+    // 3.8: film ve dizi müzikleri (Aşama 7.13)
+    static let soundtrackTitle = "Müzikler"
+    static let soundtrackOpenApple = "Apple Music"
+    static func soundtrackShowAll(_ n: Int) -> String { "Tüm parçalar (\(n))" }
+    static let soundtrackPreview = "Önizlemeyi çal"
+    static let soundtrackStop = "Önizlemeyi durdur"
+    static let soundtrackCredit = "Albüm ve 30 saniyelik önizlemeler iTunes'tan."
 }

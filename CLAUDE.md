@@ -105,6 +105,9 @@ dokununca ülke `CLGeocoder` ile, ya da listeden; popüler/yeni film ve diziler 
 Wikidata'dan iki adımda, `Application Support/awards`'ta; haftada bir, sezonda günde bir tazelenir; 8 film/dizi kurumu, ödül avları,
 kategoriler, yıllara göre), ana sayfada ödül sezonu, yapım sayfasında Ödüller ve "Gerçek hikâyesi" (`TrueStory`: TMDB konu etiketi
 ya da belgesel/tarih türü → Wikidata öznesi → Vikipedi özeti). Müzik ödülleri (Grammy, film şarkıları) iPhone'da müzik olmadığı için yok.
+3.8 (Aşama 7.13, Android müzik önizlemeleri ile aynı): yapım sayfasında Müzikler — `Features/Music/Soundtracks.swift` (iTunes Arama
+API'si, önce TR sonra US mağazası; `Soundtracks.match` testli: ad kelime olarak geçmeli, soundtrack sözcüğü ve yıl yakınlığı), 30 sn
+önizleme (`PreviewPlayer`, sayfadan çıkınca susar), albüm Apple Music'te açılır.
 Hesap ve sunucu yok; veri cihazda tek JSON (`LibraryStore`).
 
 ## Kurallar (Android ile aynı)
