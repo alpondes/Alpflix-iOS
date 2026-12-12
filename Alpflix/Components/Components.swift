@@ -37,7 +37,7 @@ struct PosterCard: View {
     /// Satır afişi iPad'de daha geniş.
     private var resolvedWidth: CGFloat? {
         guard let width else { return nil }
-        return width == Theme.posterWidth && sizeClass == .regular ? Theme.posterWidthWide : width
+        return width == Theme.posterWidth ? PosterSize.rowWidth(regular: sizeClass == .regular) : width
     }
 
     var body: some View {
@@ -77,6 +77,8 @@ struct PosterCard: View {
 
 struct SectionTitle: View {
     let text: String
+    /// Kenar boşluğunu kendisi verir; zaten boşluklu bir kabın içindeyse `false` (çift girinti olmasın).
+    var inset = true
 
     var body: some View {
         Text(text)
@@ -84,7 +86,7 @@ struct SectionTitle: View {
             .tracking(-0.2)
             .foregroundStyle(Theme.text)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, Theme.gutter)
+            .padding(.horizontal, inset ? Theme.gutter : 0)
     }
 }
 
@@ -113,6 +115,26 @@ struct MediaRow: View {
     }
 }
 
+/// Afiş boyutları: iPhone, iPad ve Mac (Mac'te "Designed for iPad" penceresi geniş; afişler daha büyük, kullanıcı isteği).
+enum PosterSize {
+    /// Yatay satırlardaki afiş genişliği.
+    static func rowWidth(regular: Bool) -> CGFloat {
+        if Platform.isMac { return Theme.posterWidthMac }
+        return regular ? Theme.posterWidthWide : Theme.posterWidth
+    }
+
+    /// Liste satırlarındaki küçük afiş (genişlik; yükseklik 1,5 katı).
+    static var thumb: CGFloat { Platform.isMac ? 76 : 56 }
+    /// Seri bölümündeki numaralı afiş.
+    static var series: CGFloat { Platform.isMac ? 150 : 112 }
+
+    /// Afiş ızgarası sütunları.
+    static func grid(regular: Bool) -> [GridItem] {
+        if Platform.isMac { return [GridItem(.adaptive(minimum: 180, maximum: 240), spacing: 16, alignment: .top)] }
+        return [GridItem(.adaptive(minimum: 110, maximum: 160), spacing: 12, alignment: .top)]
+    }
+}
+
 /// Afiş ızgarası (keşfet, arama, kütüphane).
 struct PosterGrid: View {
     let items: [MediaRef]
@@ -120,7 +142,8 @@ struct PosterGrid: View {
     var trailerPreviews = false
     var onAppearLast: (() -> Void)? = nil
 
-    private let columns = [GridItem(.adaptive(minimum: 110, maximum: 160), spacing: 12, alignment: .top)]
+    @Environment(\.horizontalSizeClass) private var sizeClass
+    private var columns: [GridItem] { PosterSize.grid(regular: sizeClass == .regular) }
 
     var body: some View {
         LazyVGrid(columns: columns, alignment: .leading, spacing: 18) {

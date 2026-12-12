@@ -47,7 +47,7 @@ struct ExtrasSection: View {
         let videos = Extras.pick(detail.videos?.results ?? [])
         if !videos.isEmpty {
             VStack(alignment: .leading, spacing: 12) {
-                SectionTitle(text: L.extrasTitle)
+                SectionTitle(text: L.extrasTitle, inset: false)
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(alignment: .top, spacing: 12) {
                         ForEach(videos) { video in

@@ -112,7 +112,7 @@ struct TimeMachineView: View {
 
         var body: some View {
             VStack(alignment: .leading, spacing: 8) {
-                SectionTitle(text: WrappedText.monthName(month)).padding(.horizontal, Theme.gutter)
+                SectionTitle(text: WrappedText.monthName(month))
                 if let items {
                     if items.isEmpty {
                         Text(L.timeMachineEmptyMonth).font(Theme.body(13)).foregroundStyle(Theme.textSecondary).padding(.horizontal, Theme.gutter)

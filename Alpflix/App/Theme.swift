@@ -17,6 +17,8 @@ enum Theme {
     static let posterWidth: CGFloat = 120
     /// iPad ve geniş ekranda satır afişi.
     static let posterWidthWide: CGFloat = 156
+    /// Mac'te satır afişi (kullanıcı isteği: Mac'te kapaklar küçük kalıyordu).
+    static let posterWidthMac: CGFloat = 200
     /// İnce ışık kenarı (Alptrack: beyaz %6–8; çizgi değil, kenar gibi okunur).
     static let hairline = Color.white.opacity(0.07)
     static let gutter: CGFloat = 16

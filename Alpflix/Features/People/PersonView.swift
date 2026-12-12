@@ -100,7 +100,7 @@ struct PersonView: View {
                     .padding(.horizontal, Theme.gutter)
             }
             SectionTitle(text: L.filmography)
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 104, maximum: 150), spacing: 12, alignment: .top)], alignment: .leading, spacing: 18) {
+            LazyVGrid(columns: Platform.isMac ? PosterSize.grid(regular: true) : [GridItem(.adaptive(minimum: 104, maximum: 150), spacing: 12, alignment: .top)], alignment: .leading, spacing: 18) {
                 ForEach(list, id: \.self) { credit in
                     if let ref = credit.ref {
                         NavigationLink(value: ref) {
