@@ -152,6 +152,9 @@ son iki deneme başarısızsa "yanıt vermedi", başarılı yanıtların ortanca
 kaynaklar ekranında bu yüklemede yanıt vermeyen ya da 10 sn'yi aşan eklenti adıyla uyarı. Metinlerde adres yok.
 3.21 (Aşama 8.11): yeni bölüm bildiriminin saati seçilir (takvimde bildirim açıkken saat seçici; `episode_alert_minutes`, varsayılan 10.00;
 `EpisodeAlerts.components` testli); saat değişince bildirimler yeniden kurulur. Yakında hatırlatıcıları (Platformlar) 10.00'da kalır.
+3.22 (Aşama 8.12): alternatif uygulama simgeleri — Gece (varsayılan), Turuncu, Açık, Grafit (`Assets.xcassets/AppIcon*.appiconset`, Ayarlar
+önizlemeleri `*Preview.imageset`; project.yml `ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES`); Ayarlar'da `AppIconSection`
+(`AppIconChoice` testli); simge değiştirilemeyen yerde (Mac) bölüm görünmez.
 Hesap ve sunucu yok; veri cihazda tek JSON (`LibraryStore`).
 
 ## Kurallar (Android ile aynı)

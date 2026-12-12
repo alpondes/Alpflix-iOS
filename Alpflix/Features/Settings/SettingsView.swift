@@ -153,6 +153,8 @@ struct SettingsView: View {
                 Text(L.settingsImportHint)
             }
 
+            AppIconSection()
+
             Section(L.settingsAbout) {
                 Text(L.settingsVersion(
                     Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "?",

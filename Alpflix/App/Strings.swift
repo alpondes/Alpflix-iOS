@@ -304,6 +304,13 @@ enum L {
     static let episodeAlertsToggle = "Yeni bölüm bildirimi"
     static let episodeAlertsHint = "Takvimdeki dizilerde bölüm çıktığı gün, seçtiğin saatte bildirim."
     static let episodeAlertsTime = "Bildirim saati"
+    // Uygulama simgesi (8.12)
+    static let appIconTitle = "Uygulama simgesi"
+    static let appIconStandard = "Gece"
+    static let appIconOrange = "Turuncu"
+    static let appIconLight = "Açık"
+    static let appIconGraphite = "Grafit"
+    static let appIconFailed = "Simge değiştirilemedi."
     static func episodeAlert(_ code: String, _ name: String?) -> String {
         ["\(code) bugün yayında", name].compactMap { $0 }.joined(separator: " · ")
     }
