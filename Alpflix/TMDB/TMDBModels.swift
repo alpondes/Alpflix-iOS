@@ -157,6 +157,16 @@ struct TMDBDetail: Codable {
     let videos: TMDBVideos?
     /// Filmin serisi (TMDB koleksiyonu; 7.4).
     var belongsToCollection: TMDBCollectionRef? = nil
+    /// Ad kuralı ve başlık logosu (7.5).
+    var originalLanguage: String? = nil
+    var originalTitle: String? = nil
+    var originalName: String? = nil
+    var images: TMDBImageSet? = nil
+
+    /// Ad kuralıyla seçilen PNG logo (Türk yapımında Türkçe, yabancıda İngilizce, yoksa dilsiz).
+    var logoPath: String? {
+        TitleNames.pickLogo((images?.logos ?? []).map { (path: $0.filePath, language: $0.iso6391) }, originalLanguage: originalLanguage)
+    }
 
     var displayTitle: String { title ?? name ?? "" }
     var imdb: String? { imdbId ?? externalIds?.imdbId }
@@ -222,6 +232,7 @@ enum TMDBImage {
     static func still(_ path: String?) -> URL? { url(path, "w300") }
     static func profile(_ path: String?) -> URL? { url(path, "w185") }
     static func logo(_ path: String?) -> URL? { url(path, "w92") }
+    static func titleLogo(_ path: String?) -> URL? { url(path, "w500") }
 
     private static func url(_ path: String?, _ size: String) -> URL? {
         guard let path, !path.isEmpty else { return nil }
@@ -292,4 +303,15 @@ struct TMDBCollection: Codable {
     let id: Int
     let name: String
     let parts: [TMDBItem]
+}
+
+/// Yapımın görselleri (yalnız logolar kullanılır).
+struct TMDBImageSet: Codable, Hashable {
+    let logos: [TMDBLogo]?
+}
+
+struct TMDBLogo: Codable, Hashable {
+    let filePath: String
+    /// JSON'da "iso_639_1" (snake_case dönüşümüyle iso6391).
+    let iso6391: String?
 }

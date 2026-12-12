@@ -13,7 +13,7 @@ AES-GCM şifreli TCP çerçeveleri; kaldığın yer, izlemeler/silmeler, durumla
 sıkıştırıcı), ses gecikmesi, "Hâlâ izliyor musun?", rastgele bölüm, oynatma bilgisi, iki parmakla yakınlaştırma.
 0.9 (Android 5.5.0 ile aynı): Platformlar yeni tasarım (sekmeler, platform çoklu süzgeç, tür, tarih/ad sıralaması,
 gün başlıkları); ad kuralı `TMDBClient.named` (Türk yapımı özgün adıyla, yabancı yapım İngilizce; en-US adları kalıcı
-önbellekte) şimdilik Platformlar'da.
+önbellekte); 2.13'ten beri her yerde (`Core/TitleNames.swift`).
 1.0 (Android 6.0.0 ile aynı): sinematik sade tasarım (ana sayfada öne çıkan `HeroBanner`, afişlerde ince kenar,
 iPad'de geniş afiş ve okunur genişlikte yapım sayfası), Platformlar'da Dijitale düşenler sekmesi (`DigitalDrops`,
 sinemadan dijitale; son 30 gün ve yakında), ağ istekleri `concurrentMap` ile paralel (Platformlar, ana sayfa,
@@ -72,6 +72,10 @@ HLS ve uzak MKV'de kapalı. AVPlayer yolunda sistem oynatıcısının kendi sarm
 (`belongs_to_collection` → `TMDBClient.collection`, diske de yazılır): yayın sırasıyla numaralı afişler, izlendi işareti,
 sıradaki film ("SIRADAKİ"), çıkmamışlar "YAKINDA", "Yayın sırasıyla N film · X/Y izlendi · Sıradaki: …" ya da "Seriyi bitirdin",
 ilerleme çubuğu, "Kalanları listeye ekle" (çıkmış, listede olmayanlar İzleyeceğim'e). Mantık `FilmSeries` testli.
+2.13 (Aşama 7.5): ad kuralı her listede (`TitleNames.display`, `TMDBClient.names`: Keşfet, aramalar, ana sayfa, akıllı listeler,
+öneriler, yapım sayfası adı; kütüphaneye de kuralla yazılır) ve başlık logoları (`TitleNames.pickLogo`: Türk yapımında
+Türkçe, yabancıda İngilizce, yoksa dilsiz; yalnız PNG; ayrıntı isteğine `images` eklendi) — yapım sayfasında ve öne çıkan
+alanda `TitleLogo`, logo yoksa yazı.
 Hesap ve sunucu yok; veri cihazda tek JSON (`LibraryStore`).
 
 ## Kurallar (Android ile aynı)

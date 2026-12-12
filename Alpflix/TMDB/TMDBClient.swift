@@ -61,7 +61,7 @@ actor TMDBClient {
 
     func trending(page: Int = 1) async throws -> [MediaRef] {
         let result: TMDBPage<TMDBItem> = try await get("trending/all/week", ["page": "\(page)"])
-        return result.results.compactMap { $0.ref() }
+        return await names(result.results, fallback: nil)
     }
 
     /// [list]: popular, top_rated, now_playing (film), on_the_air (dizi).
@@ -85,7 +85,7 @@ actor TMDBClient {
 
     func search(_ text: String) async throws -> [MediaRef] {
         let result: TMDBPage<TMDBItem> = try await get("search/multi", ["query": text, "include_adult": "false"])
-        return result.results.compactMap { $0.ref() }
+        return await names(result.results, fallback: nil)
     }
 
     /// Kimliksiz kaynaklar (Netflix listesi) için adla eşleme: önce birebir ad, yoksa ilk sonuç.
@@ -105,27 +105,33 @@ actor TMDBClient {
     /// en-US adları; kalıcı (yapım adı değişmez).
     private var englishNames: [String: String] = UserDefaults.standard.dictionary(forKey: SettingsKeys.englishTitles) as? [String: String] ?? [:]
 
-    /// Türk yapımı özgün (Türkçe) adıyla, İngilizce yapım özgün adıyla, diğerleri İngilizce adıyla;
-    /// İngilizce ad alınamazsa Latin harfli özgün ad, o da yoksa TMDB'nin Türkçe adı.
-    func named(_ item: TMDBItem, fallback: MediaType) async -> MediaRef? {
+    /// Ad kuralı (`TitleNames`): Türk yapımı özgün adıyla, yabancı yapım İngilizce adıyla.
+    func named(_ item: TMDBItem, fallback: MediaType?) async -> MediaRef? {
         guard var ref = item.ref(fallback: fallback) else { return nil }
-        let original = (ref.type == .movie ? item.originalTitle ?? item.originalName : item.originalName ?? item.originalTitle)?
-            .trimmingCharacters(in: .whitespaces)
-        switch item.originalLanguage ?? "" {
-        case "":
-            break
-        case "tr":
-            if let original, !original.isEmpty { ref.title = original }
-        case "en":
-            if let original, Self.isLatin(original) { ref.title = original }
-        default:
-            if let english = await englishTitle(ref) {
-                ref.title = english
-            } else if let original, Self.isLatin(original) {
-                ref.title = original
-            }
-        }
+        let original = ref.type == .movie ? item.originalTitle ?? item.originalName : item.originalName ?? item.originalTitle
+        let english = TitleNames.needsEnglish(item.originalLanguage) || (item.originalLanguage == nil && !TitleNames.isLatin(ref.title))
+            ? await englishTitle(ref) : nil
+        ref.title = TitleNames.display(localized: ref.title, original: original, originalLanguage: item.originalLanguage, english: english)
         return ref
+    }
+
+    /// Listenin adları kuralla, sıra korunarak (İngilizce ad istekleri paralel; adlar kalıcı önbellekte).
+    func names(_ items: [TMDBItem], fallback: MediaType?) async -> [MediaRef] {
+        await items.concurrentMap(limit: 6) { item in await TMDBClient.shared.named(item, fallback: fallback) }.compactMap { $0 }
+    }
+
+    /// Yapım sayfasının adı (aynı kural).
+    func displayTitle(_ detail: TMDBDetail, _ type: MediaType) async -> String {
+        let original = type == .movie ? detail.originalTitle ?? detail.originalName : detail.originalName ?? detail.originalTitle
+        let ref = detail.ref(type)
+        let english = TitleNames.needsEnglish(detail.originalLanguage) ? await englishTitle(ref) : nil
+        return TitleNames.display(localized: detail.displayTitle, original: original, originalLanguage: detail.originalLanguage, english: english)
+    }
+
+    /// Öne çıkan alanın başlık logosu: yapımın görsellerinden (ayrıntıyla birlikte önbellekte).
+    func logo(_ ref: MediaRef) async -> String? {
+        guard let detail = try? await detail(ref.type, ref.tmdbId) else { return nil }
+        return detail.logoPath
     }
 
     private func englishTitle(_ ref: MediaRef) async -> String? {
@@ -134,17 +140,10 @@ actor TMDBClient {
         let path = ref.type == .movie ? "movie/\(ref.tmdbId)" : "tv/\(ref.tmdbId)"
         guard let names: Names = try? await get(path, language: "en-US"),
               let english = (names.title ?? names.name)?.trimmingCharacters(in: .whitespaces),
-              !english.isEmpty, Self.isLatin(english) else { return nil }
+              !english.isEmpty, TitleNames.isLatin(english) else { return nil }
         englishNames[ref.id] = english
         UserDefaults.standard.set(englishNames, forKey: SettingsKeys.englishTitles)
         return english
-    }
-
-    /// Latin harfli mi (Korece, Japonca, Kiril vb. değil).
-    static func isLatin(_ text: String) -> Bool {
-        let letters = text.unicodeScalars.filter { CharacterSet.letters.contains($0) }
-        guard !letters.isEmpty else { return false }
-        return letters.allSatisfy { $0.value < 0x0250 || (0x1E00...0x1EFF).contains($0.value) }
     }
 
     /// Platformdaki son çıkanlar (son 90 gün), çıkış tarihiyle; adlar uygulamanın kuralıyla.
@@ -184,8 +183,8 @@ actor TMDBClient {
             "with_watch_providers": "\(providerId)", "watch_region": region, "with_watch_monetization_types": "flatrate",
             "sort_by": "first_air_date.desc", "first_air_date.lte": today,
         ])
-        let m = try await movies.results.compactMap { $0.ref(fallback: .movie) }
-        let t = try await series.results.compactMap { $0.ref(fallback: .tv) }
+        let m = try await names(movies.results, fallback: .movie)
+        let t = try await names(series.results, fallback: .tv)
         var merged: [MediaRef] = []
         for i in 0..<max(m.count, t.count) {
             if i < m.count { merged.append(m[i]) }
@@ -303,8 +302,8 @@ actor TMDBClient {
         let base = ["watch_region": region, "with_watch_monetization_types": "flatrate", "sort_by": "popularity.desc", "include_adult": "false"]
         async let movies: TMDBPage<TMDBItem> = get("discover/movie", base)
         async let series: TMDBPage<TMDBItem> = get("discover/tv", base)
-        let m = try await movies.results.compactMap { $0.ref(fallback: .movie) }
-        let t = try await series.results.compactMap { $0.ref(fallback: .tv) }
+        let m = try await names(movies.results, fallback: .movie)
+        let t = try await names(series.results, fallback: .tv)
         var merged: [MediaRef] = []
         for i in 0..<max(m.count, t.count) {
             if i < t.count { merged.append(t[i]) }
@@ -319,7 +318,7 @@ actor TMDBClient {
         let dateKey = type == .movie ? "primary_release_date" : "first_air_date"
         query["\(dateKey).gte"] = "\(Calendar.current.component(.year, from: Date()) - 3)-01-01"
         let page: TMDBPage<TMDBItem> = try await get("discover/\(type.rawValue)", query)
-        return page.results.compactMap { $0.ref(fallback: type) }
+        return await names(page.results, fallback: type)
     }
 
     /// Anahtar kelimeyle filmler (mevsim satırı); kelimenin kimliği TMDB'de aranır.
@@ -330,14 +329,14 @@ actor TMDBClient {
         let page: TMDBPage<TMDBItem> = try await get("discover/movie", [
             "with_keywords": "\(id)", "sort_by": "popularity.desc", "vote_count.gte": "100", "include_adult": "false",
         ])
-        return page.results.compactMap { $0.ref(fallback: .movie) }
+        return await names(page.results, fallback: .movie)
     }
 
     func genreMovies(_ genre: Int) async throws -> [MediaRef] {
         let page: TMDBPage<TMDBItem> = try await get("discover/movie", [
             "with_genres": "\(genre)", "sort_by": "popularity.desc", "vote_count.gte": "300", "include_adult": "false",
         ])
-        return page.results.compactMap { $0.ref(fallback: .movie) }
+        return await names(page.results, fallback: .movie)
     }
 
     // MARK: Seri (7.4, Alptrack'teki gibi)
@@ -428,7 +427,10 @@ actor TMDBClient {
         let detail: TMDBDetail = try await cached("detail-\(key)") {
             try await get(
                 "\(type.rawValue)/\(id)",
-                ["append_to_response": "credits,external_ids,recommendations,videos", "include_video_language": "tr,en,null"]
+                [
+                    "append_to_response": "credits,external_ids,recommendations,videos,images",
+                    "include_video_language": "tr,en,null", "include_image_language": "en,tr,null",
+                ]
             )
         }
         detailCache[key] = detail

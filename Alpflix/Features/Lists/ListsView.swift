@@ -85,7 +85,7 @@ final class SmartListModel {
             let result = try await TMDBClient.shared.smart(rule, page: page + 1)
             page += 1
             totalPages = min(result.totalPages ?? 1, 20)
-            let new = result.results.compactMap { $0.ref(fallback: rule.type) }
+            let new = await TMDBClient.shared.names(result.results, fallback: rule.type)
             items += new.filter { n in !items.contains { $0.id == n.id } }
             error = nil
         } catch {

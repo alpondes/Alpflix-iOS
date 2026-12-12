@@ -190,6 +190,8 @@ struct HeroBanner<TopBar: View>: View {
     @ViewBuilder var topBar: () -> TopBar
     @Environment(LibraryStore.self) private var store
     @Environment(\.horizontalSizeClass) private var sizeClass
+    /// Başlık logosu (7.5); yüklenene kadar yazı.
+    @State private var logo: String?
 
     var body: some View {
         let height: CGFloat = (sizeClass == .regular ? 500 : 460) + topInset
@@ -206,13 +208,18 @@ struct HeroBanner<TopBar: View>: View {
                 startPoint: .top, endPoint: .bottom
             )
             VStack(alignment: .leading, spacing: 12) {
-                Text(ref.title)
-                    .font(Theme.title(sizeClass == .regular ? 44 : 34))
-                    .tracking(-0.4)
-                    .foregroundStyle(Theme.text)
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.7)
-                    .fixedSize(horizontal: false, vertical: true)
+                if logo != nil {
+                    TitleLogo(path: logo, title: ref.title, font: Theme.title(sizeClass == .regular ? 44 : 34),
+                              height: sizeClass == .regular ? 120 : 96, maxWidth: sizeClass == .regular ? 420 : 280)
+                } else {
+                    Text(ref.title)
+                        .font(Theme.title(sizeClass == .regular ? 44 : 34))
+                        .tracking(-0.4)
+                        .foregroundStyle(Theme.text)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.7)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 Text([ref.type == .tv ? L.typeSeries : L.typeMovie, ref.year.map(String.init)].compactMap { $0 }.joined(separator: " · "))
                     .font(Theme.mono(12))
                     .foregroundStyle(Theme.textSecondary)
@@ -251,6 +258,7 @@ struct HeroBanner<TopBar: View>: View {
                 .padding(.top, topInset + 6)
                 .padding(.trailing, Theme.gutter)
         }
+        .task(id: ref.id) { logo = await TMDBClient.shared.logo(ref) }
     }
 
     /// Birincil: açık renkli dolu hap; ikincil: cam hap (2.0).
@@ -271,5 +279,34 @@ struct HeroBanner<TopBar: View>: View {
                 .foregroundStyle(Theme.text)
                 .glassCapsule()
         }
+    }
+}
+
+/// Yapımın adı: TMDB'de uygun logo varsa logo (adla aynı dil kuralı, yalnız PNG), yoksa ya da yüklenemezse yazı
+/// (Android `TitleLogoOrText`). Logo gelene kadar yazı görünür; logo `height` yüksekliğe sığdırılır, sola dayalı.
+struct TitleLogo: View {
+    let path: String?
+    let title: String
+    let font: Font
+    let height: CGFloat
+    var maxWidth: CGFloat = 320
+
+    var body: some View {
+        if let url = TMDBImage.titleLogo(path) {
+            RemoteImage(url: url) { image in
+                image.resizable().scaledToFit()
+                    .frame(maxWidth: maxWidth, maxHeight: height, alignment: .bottomLeading)
+                    .frame(height: height, alignment: .bottomLeading)
+                    .accessibilityLabel(title)
+            } placeholder: {
+                text
+            }
+        } else {
+            text
+        }
+    }
+
+    private var text: some View {
+        Text(title).font(font).foregroundStyle(Theme.text).lineLimit(3)
     }
 }
