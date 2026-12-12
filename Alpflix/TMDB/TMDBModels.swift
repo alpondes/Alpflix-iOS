@@ -212,6 +212,11 @@ struct TMDBVideo: Codable, Hashable {
 extension TMDBDetail {
     /// Fragman: YouTube, önce Türkçe sonra İngilizce, resmî olanlar önce.
     var trailerURL: URL? {
+        trailerKey.flatMap { URL(string: "https://www.youtube.com/watch?v=\($0)") }
+    }
+
+    /// Fragmanın YouTube anahtarı (Keşfet önizlemesi de bunu oynatır; 8.6).
+    var trailerKey: String? {
         let all = (videos?.results ?? []).filter { $0.site == "YouTube" && ($0.type == "Trailer" || $0.type == "Teaser") }
         let ranked = all.sorted { a, b in
             func score(_ v: TMDBVideo) -> Int {
@@ -219,7 +224,7 @@ extension TMDBDetail {
             }
             return score(a) > score(b)
         }
-        return ranked.first.flatMap { URL(string: "https://www.youtube.com/watch?v=\($0.key)") }
+        return ranked.first?.key
     }
 }
 

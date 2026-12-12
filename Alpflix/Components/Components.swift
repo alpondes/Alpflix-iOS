@@ -116,6 +116,8 @@ struct MediaRow: View {
 /// Afiş ızgarası (keşfet, arama, kütüphane).
 struct PosterGrid: View {
     let items: [MediaRef]
+    /// Basılı tutunca fragman önizlemesi ve kısa menü (Keşfet; 8.6).
+    var trailerPreviews = false
     var onAppearLast: (() -> Void)? = nil
 
     private let columns = [GridItem(.adaptive(minimum: 110, maximum: 160), spacing: 12, alignment: .top)]
@@ -127,6 +129,7 @@ struct PosterGrid: View {
                     PosterCard(ref: ref, subtitle: ref.year.map { String($0) }, width: nil)
                 }
                 .buttonStyle(.plain)
+                .modifier(TrailerPreviewMenu(ref: ref, enabled: trailerPreviews))
                 .onAppear { if ref == items.last { onAppearLast?() } }
             }
         }

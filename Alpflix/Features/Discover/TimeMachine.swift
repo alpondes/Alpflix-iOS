@@ -226,7 +226,7 @@ struct EraMachineView: View {
                     if items.isEmpty {
                         Text(L.timeMachineEmptyMonth).font(Theme.body(14)).foregroundStyle(Theme.textSecondary).padding(.horizontal, Theme.gutter)
                     }
-                    PosterGrid(items: items).padding(.horizontal, Theme.gutter)
+                    PosterGrid(items: items, trailerPreviews: true).padding(.horizontal, Theme.gutter)
                 } else if failed {
                     MessageView(text: L.loadFailed) { Task { await load() } }
                 } else {

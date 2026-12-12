@@ -85,7 +85,7 @@ struct DiscoverView: View {
                 if let error = model.error, model.items.isEmpty {
                     MessageView(text: error) { Task { await model.reload() } }
                 }
-                PosterGrid(items: store.visible(model.items)) { Task { await model.more() } }
+                PosterGrid(items: store.visible(model.items), trailerPreviews: true) { Task { await model.more() } }
             }
             .padding(.vertical, 12)
         }

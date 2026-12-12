@@ -134,6 +134,9 @@ bölümlerde izler belirince bir kez seçilir; gömülü izde yoksa eklenti alty
 Sığdır / Doldur (kırp) / Uzat; VLC'nin sığdırdığı görüntüye ölçek, iki parmakla yakınlaştırmayla çarpılır; kalıcı `video_scale`).
 3.15 (Aşama 8.5; 8.4 sarma önizlemesi 7.3'te yapıldı): takvimde Ajanda görünümü (`CalendarMode.agenda`, `CalendarMath.agenda` testli):
 seçili günden 14 gün, yalnız bölümü olan günler, Bugün/Yarın başlıkları; görünüm seçimi kalıcı (`calendar_mode`).
+3.16 (Aşama 8.6): Keşfet'te (ve zaman makinesinde) kartı basılı tutunca fragman önizlemesi — `Features/Discover/TrailerPreview.swift`
+(`TrailerPreviewMenu`: `contextMenu` önizlemesi; `TMDBDetail.trailerKey` testli, resmî YouTube gömme `YouTubeEmbed` sessiz; fragman yoksa geniş
+görsel ve özet; menüde İzleyeceklerime ekle, İlgilenmiyorum).
 Hesap ve sunucu yok; veri cihazda tek JSON (`LibraryStore`).
 
 ## Kurallar (Android ile aynı)
