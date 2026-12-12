@@ -138,6 +138,7 @@ struct RootView: View {
     @Environment(LibraryStore.self) private var store
     @Environment(\.scenePhase) private var scenePhase
     private var nav = AppNavigation.shared
+    private var finishWatcher = SeriesFinishWatcher.shared
 
     var body: some View {
         Group {
@@ -157,6 +158,14 @@ struct RootView: View {
         }
         .onChange(of: scenePhase, initial: true) { _, phase in
             LanSyncEngine.shared.setActive(phase == .active)
+        }
+        // Dizi bitiş kartı (7.7): son bölüm izlenince, oynatıcı kapandıktan sonra bir kez.
+        .onChange(of: store.events.count) { _, _ in finishWatcher.check(store) }
+        .fullScreenCover(item: Binding(
+            get: { finishWatcher.presented.map(FinishCardID.init) },
+            set: { if $0 == nil { finishWatcher.dismiss() } }
+        )) { card in
+            SeriesFinishView(tmdbId: card.id).environment(store)
         }
     }
 
@@ -217,4 +226,9 @@ struct RootView: View {
                 }
         }
     }
+}
+
+/// Dizi bitiş kartı sunumu için kimlik.
+struct FinishCardID: Identifiable {
+    let id: Int
 }
