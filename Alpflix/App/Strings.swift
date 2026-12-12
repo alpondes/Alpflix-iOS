@@ -377,7 +377,7 @@ enum L {
     static let wyzieHint = "sub.wyzie.io'dan ücretsiz anahtar al; girilirse OpenSubtitles, SubDL ve Podnapisi altyazıları eklentilere ek olarak listelenir. Anahtar yalnız bu cihazda tutulur."
 
     // Trakt
-    static let traktImport = "Trakt'tan içe aktar"
+    static let traktImport = "İçe aktar (Trakt, IMDb, Letterboxd)"
     static let traktByUser = "Kullanıcı adıyla (doğrudan)"
     static let traktUser = "Trakt kullanıcı adı"
     static let traktClientId = "Trakt Client ID"
@@ -597,4 +597,10 @@ enum L {
     static func wrappedFactFace(_ name: String) -> String { "Yüzün: \(name)" }
     static func wrappedBannerTitle(_ label: String) -> String { "\(label) Wrapped" }
     static let wrappedBannerBody = "Süren, zirvedekiler, maratonun, ritmin ve paylaşılabilir kartın."
+
+    // 3.1: IMDb ve Letterboxd CSV içe aktarma (Aşama 7.6)
+    static let importOther = "IMDb ve Letterboxd (CSV)"
+    static let importImdb = "IMDb CSV seç"
+    static let importLetterboxd = "Letterboxd ZIP ya da CSV seç"
+    static let importOtherHint = "IMDb: Watchlist, Ratings (yalnız izlenme tarihi) ya da liste dışa aktarımı. Letterboxd: Ayarlar > Data > Export'tan inen ZIP ya da içindeki diary, watched, watchlist ve lists dosyaları. Puanlar alınmaz; yapımlar TMDB ile eşleştirilir (IMDb kimliği, yoksa ad ve yıl)."
 }
