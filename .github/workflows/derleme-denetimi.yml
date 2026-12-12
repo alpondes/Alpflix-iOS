@@ -58,6 +58,15 @@ jobs:
           echo "Uyarı sayısı: $(wc -l < warnings.txt | tr -d ' ')"
           head -150 warnings.txt
 
+      # Birim testleri (Swift Testing) aynı simülatör derlemesiyle.
+      - name: Birim testleri
+        run: |
+          set -o pipefail
+          DEVICE=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for k,v in d.items() if 'iOS' in k for x in v if x['name'].startswith('iPhone')))")
+          xcodebuild test -workspace Alpflix.xcworkspace -scheme Alpflix -destination "id=$DEVICE" \
+            -derivedDataPath build/sim CODE_SIGNING_ALLOWED=NO 2>&1 | tee test.log | grep -E "error:|✘|✔ Test run|Test run with|TEST (SUCCEEDED|FAILED)|failed" || true
+          grep -qE "TEST SUCCEEDED|Test run with [0-9]+ tests? (in [0-9]+ suites? )?passed" test.log
+
       - name: Simülatör hatalarını özetle
         if: failure()
         run: grep -E "^/.*error:" sim.log | sed 's|^.*/Alpflix/|Alpflix/|' | sort -u | head -80 || true

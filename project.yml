@@ -8,7 +8,7 @@ options:
 settings:
   base:
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "2.6.0"
+    MARKETING_VERSION: "2.7.0"
     CURRENT_PROJECT_VERSION: "1"
     VERSIONING_SYSTEM: apple-generic
     ENABLE_BITCODE: NO
@@ -29,4 +29,17 @@ targets:
         TARGETED_DEVICE_FAMILY: "1,2"
         SUPPORTS_MACCATALYST: NO
     scheme:
-      testTargets: []
+      testTargets: [AlpflixTests]
+  # Birim testleri (Swift Testing; Aşama 5): ayrıştırıcılar, eşitleme, yedek, veri biçimi.
+  AlpflixTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: AlpflixTests
+    dependencies:
+      - target: Alpflix
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: com.alpflix.ios.tests
+        TARGETED_DEVICE_FAMILY: "1,2"

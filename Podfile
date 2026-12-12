@@ -4,6 +4,11 @@ platform :ios, '17.0'
 target 'Alpflix' do
   use_frameworks!
   pod 'MobileVLCKit', '~> 3.6.0'
+
+  # Birim testleri uygulamanın içinde çalışır (TEST_HOST); VLC'yi ayrıca bağlamaz.
+  target 'AlpflixTests' do
+    inherit! :search_paths
+  end
 end
 
 post_install do |installer|
