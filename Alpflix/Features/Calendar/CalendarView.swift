@@ -13,41 +13,82 @@ struct CalendarEntry: Identifiable, Hashable {
     var id: String { "\(ref.id):\(season):\(episode)" }
 }
 
-/// İzlediğin, izleyeceğin ve bitirdiğin dizilerin son 7 gün ve önümüzdeki 60 gündeki bölümleri.
+/// Takvim (Android ile aynı, kullanıcı kararı): en az bir bölümü izlenmiş ve bırakılmamış dizilerin bölümleri.
+/// İzleyeceklerim'deki henüz izlenmemiş yapımlar takvime girmez.
 enum EpisodeCalendar {
-    static let statuses: Set<TitleStatus> = [.WATCHING, .PLAN_TO_WATCH, .COMPLETED]
+    /// Takvimdeki diziler: izleme kaydı olan, "Bıraktım" olmayan.
+    @MainActor
+    static func series(_ store: LibraryStore) -> [Int] {
+        let watched = Set(store.events.filter { $0.type == .tv }.map(\.tmdbId))
+        return watched.filter { store.titles["tv:\($0)"]?.status != .DROPPED }.sorted()
+    }
 
+    /// Varsayılan aralık: son 7 gün ve önümüzdeki 60 gün (bildirimler için).
     @MainActor
     static func load(_ store: LibraryStore) async -> [CalendarEntry] {
         let today = Calendar.current.startOfDay(for: Date())
-        let from = today.addingTimeInterval(-7 * 86400)
-        let until = today.addingTimeInterval(60 * 86400)
-        let series = store.titles.values.filter { $0.ref.type == .tv && $0.status.map(statuses.contains) == true }
-        // Diziler aynı anda (en çok 6), sonuçlar birleştirilir.
-        let perSeries: [[CalendarEntry]] = await Array(series).concurrentMap { title in
-            await entriesFor(title, from: from, until: until)
-        }
-        return perSeries.flatMap { $0 }.sorted { $0.date != $1.date ? $0.date < $1.date : $0.ref.title < $1.ref.title }
+        return await load(store, from: today.addingTimeInterval(-7 * 86400), until: today.addingTimeInterval(60 * 86400))
     }
 
-    private static func entriesFor(_ title: TrackedTitle, from: Date, until: Date) async -> [CalendarEntry] {
+    @MainActor
+    static func load(_ store: LibraryStore, from: Date, until: Date) async -> [CalendarEntry] {
+        let ids = series(store)
+        let imdb = Dictionary(ids.map { ($0, store.titles["tv:\($0)"]?.imdbId) }, uniquingKeysWith: { a, _ in a })
+        // Diziler aynı anda (en çok 4, Android ile aynı), sonuçlar birleştirilir.
+        let perSeries: [[CalendarEntry]] = await ids.concurrentMap(limit: 4) { id in
+            await entriesFor(id, imdbId: imdb[id] ?? nil, from: from, until: until)
+        }
+        var seen = Set<String>()
+        return perSeries.flatMap { $0 }
+            .filter { seen.insert($0.id).inserted }
+            .sorted {
+                if $0.date != $1.date { return $0.date < $1.date }
+                if $0.ref.title.lowercased() != $1.ref.title.lowercased() { return $0.ref.title.lowercased() < $1.ref.title.lowercased() }
+                return ($0.season, $0.episode) < ($1.season, $1.episode)
+            }
+    }
+
+    private static func entriesFor(_ id: Int, imdbId: String?, from: Date, until: Date) async -> [CalendarEntry] {
         var entries: [CalendarEntry] = []
-        do {
-            guard let d = try? await TMDBClient.shared.detail(.tv, title.ref.tmdbId) else { return [] }
-            let ref = d.ref(.tv)
-            var seasons = Set<Int>()
-            if let next = d.nextEpisodeToAir, let date = dateOf(next.airDate), date <= until { seasons.insert(next.seasonNumber) }
-            if let last = d.lastEpisodeToAir, let date = dateOf(last.airDate), date >= from { seasons.insert(last.seasonNumber) }
-            for number in seasons {
-                guard let season = try? await TMDBClient.shared.season(ref.tmdbId, number) else { continue }
-                for e in season.episodes {
-                    guard let date = dateOf(e.airDate), date >= from, date <= until else { continue }
-                    entries.append(CalendarEntry(ref: ref, imdbId: d.imdb ?? title.imdbId, season: e.seasonNumber,
-                                                 episode: e.episodeNumber, name: e.name, date: date))
-                }
+        guard let d = try? await TMDBClient.shared.detail(.tv, id) else { return [] }
+        let ref = d.ref(.tv)
+        let seasons = Set([d.lastEpisodeToAir?.seasonNumber, d.nextEpisodeToAir?.seasonNumber].compactMap { $0 })
+        for number in seasons {
+            guard let season = try? await TMDBClient.shared.season(ref.tmdbId, number) else { continue }
+            for e in season.episodes {
+                guard let date = dateOf(e.airDate), date >= from, date <= until else { continue }
+                entries.append(CalendarEntry(ref: ref, imdbId: d.imdb ?? imdbId, season: e.seasonNumber,
+                                             episode: e.episodeNumber, name: e.name, date: date))
             }
         }
         return entries
+    }
+}
+
+/// Takvim tarih hesapları (Android `CalendarMath`): hafta pazartesi başlar.
+enum CalendarMath {
+    static func weekStart(_ date: Date, calendar: Calendar) -> Date {
+        let day = calendar.startOfDay(for: date)
+        let offset = (calendar.component(.weekday, from: day) + 5) % 7
+        return calendar.date(byAdding: .day, value: -offset, to: day) ?? day
+    }
+
+    /// Haftanın 7 günü (pazartesi–pazar).
+    static func week(_ date: Date, calendar: Calendar) -> [Date] {
+        let start = weekStart(date, calendar: calendar)
+        return (0..<7).compactMap { calendar.date(byAdding: .day, value: $0, to: start) }
+    }
+
+    /// Ay ızgarası: pazartesiyle başlayan tam haftalar; ayın dışındaki hücreler nil.
+    static func monthGrid(_ date: Date, calendar: Calendar) -> [Date?] {
+        guard let interval = calendar.dateInterval(of: .month, for: date),
+              let count = calendar.range(of: .day, in: .month, for: date)?.count else { return [] }
+        let first = calendar.startOfDay(for: interval.start)
+        let leading = (calendar.component(.weekday, from: first) + 5) % 7
+        var cells: [Date?] = Array(repeating: nil, count: leading)
+        cells += (0..<count).compactMap { calendar.date(byAdding: .day, value: $0, to: first) }
+        cells += Array(repeating: nil, count: (7 - cells.count % 7) % 7)
+        return cells
     }
 }
 
@@ -87,10 +128,32 @@ enum EpisodeAlerts {
     }
 }
 
+enum CalendarMode: String, CaseIterable, Identifiable {
+    case week, month
+    var id: String { rawValue }
+    var label: String { self == .week ? L.calendarWeek : L.calendarMonth }
+}
+
+/// Takvim (Android ile aynı): hafta ve ay görünümü, önceki/sonraki, Bugün; ayda bir güne dokununca o günün bölümleri.
 struct CalendarView: View {
     @Environment(LibraryStore.self) private var store
     @State private var entries: [CalendarEntry]?
+    @State private var mode: CalendarMode = .week
+    @State private var anchor = Calendar.current.startOfDay(for: Date())
     @AppStorage(SettingsKeys.episodeAlerts) private var alerts = false
+
+    private var calendar: Calendar { Calendar.current }
+
+    private var range: (from: Date, until: Date) {
+        switch mode {
+        case .week:
+            let days = CalendarMath.week(anchor, calendar: calendar)
+            return (days.first ?? anchor, calendar.date(byAdding: .day, value: 1, to: days.last ?? anchor) ?? anchor)
+        case .month:
+            let interval = calendar.dateInterval(of: .month, for: anchor)
+            return (interval?.start ?? anchor, interval?.end ?? anchor)
+        }
+    }
 
     var body: some View {
         List {
@@ -101,16 +164,58 @@ struct CalendarView: View {
             } footer: {
                 Text(L.episodeAlertsHint)
             }
-            if let entries {
-                if entries.isEmpty {
-                    Text(L.calendarEmpty).font(Theme.body(15)).foregroundStyle(Theme.textSecondary).listRowBackground(Theme.background)
+            Section {
+                Picker("", selection: $mode) {
+                    ForEach(CalendarMode.allCases) { Text($0.label).tag($0) }
                 }
-                ForEach(groups(entries), id: \.day) { group in
-                    Section(dayTitle(group.day)) {
-                        ForEach(group.items) { entry in
-                            NavigationLink(value: entry.ref) { row(entry) }
-                                .listRowBackground(Theme.background)
+                .pickerStyle(.segmented)
+                HStack {
+                    Button { move(-1) } label: { Image(systemName: "chevron.left") }
+                        .accessibilityLabel(L.calendarPrevious)
+                    Spacer()
+                    Text(rangeTitle).font(Theme.title(17)).foregroundStyle(Theme.text)
+                    Spacer()
+                    Button { move(1) } label: { Image(systemName: "chevron.right") }
+                        .accessibilityLabel(L.calendarNext)
+                }
+                .buttonStyle(.borderless)
+                .foregroundStyle(Theme.accent)
+            }
+            .listRowBackground(Theme.background)
+            if let entries {
+                let byDay = Dictionary(grouping: entries) { calendar.startOfDay(for: $0.date) }
+                switch mode {
+                case .week:
+                    if entries.isEmpty {
+                        Text(L.calendarEmptyWeek).font(Theme.body(15)).foregroundStyle(Theme.textSecondary).listRowBackground(Theme.background)
+                    }
+                    ForEach(CalendarMath.week(anchor, calendar: calendar), id: \.self) { day in
+                        Section {
+                            let items = byDay[day] ?? []
+                            if items.isEmpty {
+                                Text("—").font(Theme.mono(12)).foregroundStyle(Theme.textSecondary.opacity(0.6)).listRowBackground(Theme.background)
+                            }
+                            ForEach(items) { entry in
+                                NavigationLink(value: entry.ref) { row(entry) }.listRowBackground(Theme.background)
+                            }
+                        } header: {
+                            dayHeader(day)
                         }
+                    }
+                case .month:
+                    Section {
+                        monthGrid(byDay).listRowBackground(Theme.background)
+                    }
+                    Section {
+                        let items = byDay[anchor] ?? []
+                        if items.isEmpty {
+                            Text(L.calendarDayEmpty).font(Theme.body(14)).foregroundStyle(Theme.textSecondary).listRowBackground(Theme.background)
+                        }
+                        ForEach(items) { entry in
+                            NavigationLink(value: entry.ref) { row(entry) }.listRowBackground(Theme.background)
+                        }
+                    } header: {
+                        dayHeader(anchor)
                     }
                 }
             } else {
@@ -125,37 +230,101 @@ struct CalendarView: View {
         .scrollContentBackground(.hidden)
         .background(Theme.background.ignoresSafeArea())
         .navigationTitle(L.calendar)
-        .task { await reload() }
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button(L.calendarToday) { anchor = calendar.startOfDay(for: Date()) }
+            }
+        }
+        .task(id: "\(mode.rawValue)-\(range.from.timeIntervalSince1970)") { await reload() }
         .refreshable { await reload() }
         .onChange(of: alerts) { _, on in
             Task {
                 if on { _ = await ReminderScheduler.requestPermission() }
-                await EpisodeAlerts.schedule(entries ?? [])
+                await EpisodeAlerts.schedule(await EpisodeCalendar.load(store))
             }
         }
     }
 
+    private func move(_ delta: Int) {
+        anchor = calendar.date(byAdding: mode == .week ? .weekOfYear : .month, value: delta, to: anchor) ?? anchor
+        if mode == .month, let start = calendar.dateInterval(of: .month, for: anchor)?.start {
+            anchor = calendar.startOfDay(for: start)
+        }
+    }
+
     private func reload() async {
-        let loaded = await EpisodeCalendar.load(store)
-        entries = loaded
-        await EpisodeAlerts.schedule(loaded)
+        entries = nil
+        entries = await EpisodeCalendar.load(store, from: range.from, until: range.until)
     }
 
-    private struct DayGroup {
-        let day: Date
-        let items: [CalendarEntry]
+    private var rangeTitle: String {
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "tr_TR")
+        switch mode {
+        case .week:
+            let days = CalendarMath.week(anchor, calendar: calendar)
+            f.setLocalizedDateFormatFromTemplate("d MMM")
+            let y = calendar.component(.year, from: days.last ?? anchor)
+            return "\(f.string(from: days.first ?? anchor)) – \(f.string(from: days.last ?? anchor)) \(y)"
+        case .month:
+            f.dateFormat = "LLLL yyyy"
+            let text = f.string(from: anchor)
+            return text.prefix(1).uppercased(with: Locale(identifier: "tr_TR")) + text.dropFirst()
+        }
     }
 
-    private func groups(_ entries: [CalendarEntry]) -> [DayGroup] {
-        let grouped = Dictionary(grouping: entries) { Calendar.current.startOfDay(for: $0.date) }
-        return grouped.keys.sorted().map { DayGroup(day: $0, items: grouped[$0] ?? []) }
+    private func dayHeader(_ day: Date) -> some View {
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "tr_TR")
+        f.dateFormat = "EEEE"
+        let d = DateFormatter()
+        d.locale = Locale(identifier: "tr_TR")
+        d.dateFormat = "d MMMM"
+        let today = calendar.isDateInToday(day)
+        return HStack(spacing: 8) {
+            Text(f.string(from: day).uppercaseTr).font(Theme.body(12).weight(.semibold)).foregroundStyle(today ? Theme.accent : Theme.textSecondary)
+            Text(d.string(from: day)).font(Theme.mono(12)).foregroundStyle(Theme.textSecondary)
+            if today { Text(L.calendarToday).font(Theme.body(12).weight(.semibold)).foregroundStyle(Theme.accent) }
+        }
     }
 
-    private func dayTitle(_ day: Date) -> String {
-        let calendar = Calendar.current
-        if calendar.isDateInToday(day) { return L.dayToday }
-        if calendar.isDateInTomorrow(day) { return L.dayTomorrow }
-        if calendar.isDateInYesterday(day) { return L.dayYesterday }
+    private func monthGrid(_ byDay: [Date: [CalendarEntry]]) -> some View {
+        let cells = CalendarMath.monthGrid(anchor, calendar: calendar)
+        let names = (1...7).map { WrappedText.weekdayName($0, short: true) }
+        return VStack(spacing: 4) {
+            HStack(spacing: 4) {
+                ForEach(names, id: \.self) { n in
+                    Text(n).font(Theme.body(11).weight(.medium)).foregroundStyle(Theme.textSecondary).frame(maxWidth: .infinity)
+                }
+            }
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 4), count: 7), spacing: 4) {
+                ForEach(Array(cells.enumerated()), id: \.offset) { _, day in
+                    if let day {
+                        let count = byDay[day]?.count ?? 0
+                        let selected = day == anchor
+                        Button { anchor = day } label: {
+                            VStack(spacing: 4) {
+                                Text("\(calendar.component(.day, from: day))")
+                                    .font(Theme.mono(13).weight(calendar.isDateInToday(day) ? .semibold : .regular))
+                                    .foregroundStyle(calendar.isDateInToday(day) ? Theme.accent : Theme.text)
+                                Circle().fill(count > 0 ? Theme.accent : .clear).frame(width: 5, height: 5)
+                            }
+                            .frame(maxWidth: .infinity, minHeight: 44)
+                            .background(selected ? Theme.surfaceHigh : Theme.surface, in: RoundedRectangle(cornerRadius: 10))
+                            .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(selected ? Theme.accent : Theme.hairline, lineWidth: selected ? 1.5 : 1))
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(L.calendarCell(dayLabel(day), count))
+                    } else {
+                        Color.clear.frame(minHeight: 44)
+                    }
+                }
+            }
+        }
+        .padding(.vertical, 4)
+    }
+
+    private func dayLabel(_ day: Date) -> String {
         let f = DateFormatter()
         f.locale = Locale(identifier: "tr_TR")
         f.dateFormat = "d MMMM EEEE"
