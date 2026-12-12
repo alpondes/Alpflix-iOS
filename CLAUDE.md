@@ -137,6 +137,9 @@ seçili günden 14 gün, yalnız bölümü olan günler, Bugün/Yarın başlıkl
 3.16 (Aşama 8.6): Keşfet'te (ve zaman makinesinde) kartı basılı tutunca fragman önizlemesi — `Features/Discover/TrailerPreview.swift`
 (`TrailerPreviewMenu`: `contextMenu` önizlemesi; `TMDBDetail.trailerKey` testli, resmî YouTube gömme `YouTubeEmbed` sessiz; fragman yoksa geniş
 görsel ve özet; menüde İzleyeceklerime ekle, İlgilenmiyorum).
+3.17 (Aşama 8.7): yapım sayfasında Ekstralar — `Features/Detail/ExtrasSection.swift` (`Extras.pick/label` testli: TMDB videolarından kamera
+arkası, yapım, hatalı çekimler, klipler/silinmiş sahneler, açılış; fragmanlar hariç, en çok 20), dokununca resmî YouTube gömme oynatıcısı
+denetimli ve döngüsüz (`YouTubeEmbed(controls:loop:)`), gömmesi kapalıysa YouTube'da aç.
 Hesap ve sunucu yok; veri cihazda tek JSON (`LibraryStore`).
 
 ## Kurallar (Android ile aynı)
