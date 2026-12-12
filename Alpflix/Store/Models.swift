@@ -167,10 +167,32 @@ struct FollowedPerson: Codable, Hashable, Identifiable {
     var followedAt: Date
 }
 
-/// İstatistik için yapım bilgisi: dakika (dizide bölüm süresi) ve tür adları.
+/// İstatistik için yapım bilgisi: dakika (dizide bölüm süresi) ve tür adları. 3.5'ten beri başarımlar için tür
+/// kimlikleri, ülkeler, özgün dil ve yıl da (eski kayıtlarda yok; başarımlar ekranı tamamlar).
 struct TitleFacts: Codable, Hashable {
     var minutes: Int
     var genres: [String]
+    var genreIds: [Int]? = nil
+    var countries: [String]? = nil
+    var language: String? = nil
+    var year: Int? = nil
+
+    /// Başarımlar için gereken alanlar var mı.
+    var isComplete: Bool { genreIds != nil }
+
+    /// TMDB ayrıntısından (film süresi ya da bölüm süresi).
+    static func of(_ d: TMDBDetail, _ type: MediaType) -> TitleFacts {
+        let minutes = type == .movie ? (d.runtime ?? 105) : (d.episodeRunTime?.first ?? d.lastEpisodeToAir?.runtime ?? 42)
+        let countries = (d.originCountry ?? []).isEmpty ? (d.productionCountries ?? []).map(\.iso31661) : (d.originCountry ?? [])
+        return TitleFacts(
+            minutes: max(1, minutes),
+            genres: (d.genres ?? []).map(\.name),
+            genreIds: (d.genres ?? []).map(\.id),
+            countries: countries,
+            language: d.originalLanguage,
+            year: d.year
+        )
+    }
 }
 
 /// "Hatırlat": Yakında'daki bir çıkış için o gün bildirim.

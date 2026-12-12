@@ -93,6 +93,11 @@ ayda güne dokununca o günün bölümleri). Takvimdeki diziler Android'deki kur
 İzleyeceklerim'deki filmlerin çıkışı Android'de kullanıcı kararıyla takvimden çıkarıldığı için eklenmedi.
 3.4 (Aşama 7.9, Android ile aynı): duraklatınca oyuncular — bölümde önce konuklar ("Konuk" etiketi, `episodeCast` → `guests`),
 oyuncuya dokununca kişi sayfası oynatıcının üstünde sayfa olarak açılır (video duraklı kalır).
+3.5 (Aşama 7.10, Android başarımları ile aynı): `Features/Achievements/` — 68 rozet ailesi / 200'den fazla kademe (`Badges`),
+aylık bingo (`Bingo`), haftalık görevler ve seri (`WeeklyQuests`), eleme turnuvası (`Tournament`, İzleyeceklerimden 4/8/16).
+Bingo ve görevler Kotlin `Random(seed).shuffled` ile aynı (`KotlinRandom`, XorWow; vektörler Android'de doğrulandı), yani iki cihazda
+aynı kart. `TitleFacts` tür kimliği, ülke, dil, yıl taşır (eskiler başarımlar ekranında tamamlanır). Metinler Android'den (`L.badgeTitles`).
+Giriş: Kütüphane ve İstatistikler araç çubuğu.
 Hesap ve sunucu yok; veri cihazda tek JSON (`LibraryStore`).
 
 ## Kurallar (Android ile aynı)

@@ -25,8 +25,7 @@ final class WrappedModel {
         }
         for (type, id) in missing.prefix(80) {
             guard let d = try? await TMDBClient.shared.detail(type, id) else { continue }
-            let minutes = type == .movie ? (d.runtime ?? 105) : (d.episodeRunTime?.first ?? d.lastEpisodeToAir?.runtime ?? 42)
-            store.setFacts("\(type.rawValue):\(id)", TitleFacts(minutes: max(1, minutes), genres: (d.genres ?? []).map(\.name)))
+            store.setFacts("\(type.rawValue):\(id)", TitleFacts.of(d, type))
         }
         if !missing.isEmpty { recap = build(store, events, period, calendar) }
         // Kişiler: en çok izlenen 40 yapım.

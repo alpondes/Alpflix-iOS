@@ -28,4 +28,5 @@ enum SettingsKeys {
     static let sourceAutoPick = "source_auto_pick"
     static let externalPlayer = "external_player"
     static let finishedSeriesShown = "finished_series_shown"
+    static let achievementsSeen = "achievements_seen"
 }

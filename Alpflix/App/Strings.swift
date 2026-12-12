@@ -629,4 +629,243 @@ enum L {
     // 3.4: duraklatınca oyuncular (Aşama 7.9)
     static let castGuest = "Konuk"
     static let castOpenPerson = "Kişi sayfasını açar"
+
+    // 3.5: başarımlar (Aşama 7.10; metinler Android strings.xml ile aynı)
+    static let badgeTitles: [String: String] = [
+        "movies": "Sinefil",
+        "movie_hours": "Perde Başı",
+        "rewatch": "Tekrar Tekrar",
+        "decades": "Zaman Yolcusu",
+        "classics": "Klasik Avcısı",
+        "fresh": "Vizyon Takipçisi",
+        "epic": "Uzun Soluk",
+        "short": "Kısa ve Öz",
+        "double_feature": "Çifte Gösterim",
+        "triple_feature": "Üçleme Gecesi",
+        "yesilcam": "Yeşilçam'dan Bugüne",
+        "foreign": "Altyazı Ustası",
+        "m_action": "Aksiyon Tutkunu",
+        "m_adventure": "Maceracı",
+        "m_animation": "Çizgi Dünyası",
+        "m_comedy": "Kahkaha Avcısı",
+        "m_crime": "Dedektif",
+        "m_documentary": "Belgesel Meraklısı",
+        "m_drama": "Dram Kraliçesi",
+        "m_family": "Aile Boyu",
+        "m_fantasy": "Büyülü Diyarlar",
+        "m_history": "Tarihçi",
+        "m_horror": "Korku Gecesi",
+        "m_music": "Melomani",
+        "m_mystery": "Sır Perdesi",
+        "m_romance": "Romantik Ruh",
+        "m_scifi": "Uzay Yolcusu",
+        "m_thriller": "Diken Üstünde",
+        "m_war": "Cephe Hattı",
+        "m_western": "Kovboy",
+        "episodes": "Bölüm Avcısı",
+        "series_hours": "Dizi Bağımlısı",
+        "series_started": "Pilot Kaşifi",
+        "series_completed": "Dizi Bitirici",
+        "binge": "Maratoncu",
+        "devoted": "Sadık Seyirci",
+        "pilots": "İlk Bölüm Sevdası",
+        "yerli_dizi": "Yerli Dizi Tutkunu",
+        "kdrama": "K-Drama",
+        "anime": "Otaku",
+        "s_action": "Aksiyon Dizicisi",
+        "s_comedy": "Sitcom Sever",
+        "s_crime": "Polisiye Kurdu",
+        "s_documentary": "Belgesel Dizici",
+        "s_drama": "Dram Dizicisi",
+        "s_mystery": "Gizem Çözücü",
+        "s_reality": "Gerçeklik Şovu",
+        "s_scifi": "Başka Dünyalar",
+        "s_war": "Siyaset ve Savaş",
+        "total_hours": "Ekran Başında",
+        "titles": "Arşivci",
+        "countries": "Dünya Turu",
+        "languages": "Poliglot",
+        "genres": "Tür Kaşifi",
+        "night_owl": "Gece Kuşu",
+        "early_bird": "Erkenci",
+        "weekend": "Hafta Sonu Keyfi",
+        "streak": "İstikrar",
+        "weekly_streak": "Haftalık Ritim",
+        "active_days": "Sadık İzleyici",
+        "new_year": "Yılbaşı Gecesi",
+        "friday13": "13. Cuma",
+        "halloween": "Cadılar Bayramı",
+        "valentine": "Sevgililer Günü",
+        "republic": "Cumhuriyet Bayramı",
+        "custom": "Kendi Yolum",
+    ]
+    static func badgeDescription(_ key: String, _ n: Int) -> String {
+        switch key {
+        case "movies": return "\(n) farklı film izle"
+        case "movie_hours": return "\(n) saat film izle"
+        case "rewatch": return "\(n) filmi birden fazla kez izle"
+        case "decades": return "\(n) farklı on yıldan film izle"
+        case "classics": return "1970 öncesinden \(n) film izle"
+        case "fresh": return "Çıktığı yıl içinde \(n) film izle"
+        case "epic": return "150 dakikadan uzun \(n) film izle"
+        case "short": return "90 dakikadan kısa \(n) film izle"
+        case "double_feature": return "\(n) farklı günde iki film izle"
+        case "triple_feature": return "\(n) farklı günde üç film izle"
+        case "yesilcam": return "\(n) yerli film izle"
+        case "foreign": return "İngilizce olmayan \(n) film izle"
+        case "m_action": return "\(n) aksiyon filmi izle"
+        case "m_adventure": return "\(n) macera filmi izle"
+        case "m_animation": return "\(n) animasyon filmi izle"
+        case "m_comedy": return "\(n) komedi filmi izle"
+        case "m_crime": return "\(n) suç filmi izle"
+        case "m_documentary": return "\(n) belgesel film izle"
+        case "m_drama": return "\(n) dram filmi izle"
+        case "m_family": return "\(n) aile filmi izle"
+        case "m_fantasy": return "\(n) fantastik film izle"
+        case "m_history": return "\(n) tarih filmi izle"
+        case "m_horror": return "\(n) korku filmi izle"
+        case "m_music": return "\(n) müzik filmi izle"
+        case "m_mystery": return "\(n) gizem filmi izle"
+        case "m_romance": return "\(n) romantik film izle"
+        case "m_scifi": return "\(n) bilim kurgu filmi izle"
+        case "m_thriller": return "\(n) gerilim filmi izle"
+        case "m_war": return "\(n) savaş filmi izle"
+        case "m_western": return "\(n) western izle"
+        case "episodes": return "\(n) bölüm izle"
+        case "series_hours": return "\(n) saat dizi izle"
+        case "series_started": return "\(n) farklı diziye başla"
+        case "series_completed": return "\(n) diziyi Tamamladım olarak işaretle"
+        case "binge": return "Bir günde \(n) bölüm izle"
+        case "devoted": return "Tek bir dizinin \(n) bölümünü izle"
+        case "pilots": return "\(n) dizinin ilk bölümünü izle"
+        case "yerli_dizi": return "\(n) yerli dizi bölümü izle"
+        case "kdrama": return "\(n) Kore dizisi bölümü izle"
+        case "anime": return "\(n) anime bölümü izle"
+        case "s_action": return "\(n) aksiyon-macera dizisi bölümü izle"
+        case "s_comedy": return "\(n) komedi dizisi bölümü izle"
+        case "s_crime": return "\(n) suç dizisi bölümü izle"
+        case "s_documentary": return "\(n) belgesel dizisi bölümü izle"
+        case "s_drama": return "\(n) dram dizisi bölümü izle"
+        case "s_mystery": return "\(n) gizem dizisi bölümü izle"
+        case "s_reality": return "\(n) reality bölümü izle"
+        case "s_scifi": return "\(n) bilim kurgu ve fantastik dizi bölümü izle"
+        case "s_war": return "\(n) savaş ve siyaset dizisi bölümü izle"
+        case "total_hours": return "Toplam \(n) saat izle"
+        case "titles": return "\(n) farklı film ya da dizi izle"
+        case "countries": return "\(n) farklı ülkeden yapım izle"
+        case "languages": return "\(n) farklı dilde yapım izle"
+        case "genres": return "\(n) farklı türden yapım izle"
+        case "night_owl": return "Gece 00:00–05:00 arasında \(n) kez izle"
+        case "early_bird": return "Sabah 05:00–09:00 arasında \(n) kez izle"
+        case "weekend": return "Hafta sonu \(n) kez izle"
+        case "streak": return "\(n) gün art arda izle"
+        case "weekly_streak": return "\(n) hafta art arda izle"
+        case "active_days": return "\(n) farklı günde izle"
+        case "new_year": return "Yılbaşı gecesi bir şey izle"
+        case "friday13": return "13'üne denk gelen bir cuma korku filmi izle"
+        case "halloween": return "31 Ekim'de korku izle"
+        case "valentine": return "14 Şubat'ta romantik bir yapım izle"
+        case "republic": return "29 Ekim'de yerli bir yapım izle"
+        case "custom": return "Kendi eklediğin bir dizinin bölümünü izle"
+        default: return "\(n)"
+        }
+    }
+    static let bingoTexts: [String: String] = [
+        "tr_title": "Yerli bir yapım",
+        "kr_title": "Kore yapımı",
+        "jp_title": "Japon yapımı",
+        "fr_title": "Fransız yapımı",
+        "es_title": "İspanyolca bir yapım",
+        "in_title": "Hint yapımı",
+        "non_english_movie": "İngilizce olmayan bir film",
+        "pre1970_movie": "1970 öncesi bir film",
+        "y80s_movie": "80'lerden bir film",
+        "y90s_movie": "90'lardan bir film",
+        "this_year_movie": "Bu yıl çıkmış bir film",
+        "short_movie": "90 dakikadan kısa film",
+        "long_movie": "150 dakikadan uzun film",
+        "documentary": "Bir belgesel",
+        "animation": "Bir animasyon",
+        "horror_movie": "Bir korku filmi",
+        "romance_movie": "Romantik bir film",
+        "scifi": "Bilim kurgu",
+        "western_movie": "Bir western",
+        "music": "Müzik ya da müzikal",
+        "war": "Savaş temalı",
+        "crime": "Suç hikâyesi",
+        "comedy": "Bir komedi",
+        "thriller": "Bir gerilim",
+        "family": "Aile yapımı",
+        "fantasy": "Fantastik",
+        "mystery": "Bir gizem",
+        "history": "Tarihî yapım",
+        "adventure": "Bir macera",
+        "drama": "Bir dram",
+        "two_movies_day": "Bir günde iki film",
+        "five_episodes_day": "Bir günde 5 bölüm",
+        "pilot": "Yeni bir diziye başla",
+        "after_midnight": "Gece yarısından sonra izle",
+        "before_nine": "Sabah 9'dan önce izle",
+        "monday": "Pazartesi izle",
+        "weekend_three_hours": "Hafta sonu bir günde 3 saat",
+        "new_country": "Hiç izlemediğin bir ülke",
+        "new_language": "Hiç izlemediğin bir dil",
+        "rewatch": "Bir filmi yeniden izle",
+        "ten_days": "10 farklı gün izle",
+        "tr_series": "Yerli dizi bölümü",
+        "anime_episode": "Bir anime bölümü",
+    ]
+    static func questText(_ key: String, _ n: Int) -> String {
+        switch key {
+        case "q_hours_5": return "\(n) saat izle"
+        case "q_hours_10": return "\(n) saat izle"
+        case "q_movies_2": return "\(n) film izle"
+        case "q_movies_3": return "\(n) film izle"
+        case "q_episodes_6": return "\(n) bölüm izle"
+        case "q_episodes_10": return "\(n) bölüm izle"
+        case "q_countries_3": return "\(n) farklı ülkeden yapım izle"
+        case "q_genres_3": return "\(n) farklı türde film izle"
+        case "q_new_series": return "Yeni bir diziye başla"
+        case "q_days_4": return "\(n) farklı gün izle"
+        case "q_non_english": return "İngilizce olmayan \(n) yapım izle"
+        case "q_old_movie": return "1990 öncesinden bir film izle"
+        case "q_documentary": return "Bir belgesel izle"
+        case "q_weekend_movie": return "Hafta sonu bir film izle"
+        case "q_turkish": return "\(n) kez yerli yapım izle"
+        case "q_mix": return "Aynı hafta bir film ve 3 bölüm izle"
+        default: return "\(n)"
+        }
+    }
+    static let badgeUnknown = "Rozet"
+    static let achievementsTitle = "Başarılar"
+    static let achievementsWeeklyStreak = "haftalık seri"
+    static let achievementsNew = "Yeni"
+    static let achievementsAllTiers = "Tüm kademeler tamam"
+    static let questsTitle = "Bu haftanın görevleri"
+    static let bingoFull = "Tam kart! Bu ayın bütün karelerini doldurdun."
+    static let bingoFree = "Serbest"
+    static let tournamentTitle = "Eleme turnuvası"
+    static let tournamentIntro = "İzleyeceklerinden rastgele seçilenler ikişer karşılaşır; her eşleşmede izlemeyi daha çok istediğini seç. Kazanan bu akşamın seçimi olur. Sonuç hiçbir yere kaydedilmez."
+    static let tournamentStart = "Turnuvayı başlat"
+    static let tournamentNotEnough = "İzleyeceklerin az"
+    static let tournamentNotEnoughBody = "Turnuva için \"İzleyeceğim\" durumunda en az iki film ya da dizi olmalı."
+    static let tournamentFinal = "Final"
+    static let tournamentPick = "Hangisini izlemeyi daha çok istiyorsun?"
+    static let tournamentWinner = "Bu akşamın seçimi"
+    static let tournamentAgain = "Yeni turnuva"
+    static func achievementsScope(_ name: String, _ earned: Int, _ total: Int) -> String { "\(name) · \(earned)/\(total)" }
+    static let achievementsScopeMovies = "Filmler"
+    static let achievementsScopeSeries = "Diziler"
+    static let achievementsScopeBoth = "Ortak"
+    static func achievementsEarnedOn(_ date: String) -> String { "Kazanıldı: \(date)" }
+    static func achievementsEarned(_ total: Int) -> String { "/ \(total) rozet kazanıldı" }
+    static func questsNote(_ sunday: String) -> String { "Hafta \(sunday) Pazar biter. Üç görevden ikisini tamamlarsan haftalık serin sürer." }
+    static func bingoTitle(_ month: String) -> String { "\(month) bingosu" }
+    static func bingoProgress(_ lines: Int, _ marked: Int) -> String { "\(lines) çizgi · \(marked)/25 kare" }
+    static func tournamentRound(_ n: Int) -> String { "\(n). tur" }
+    static func tournamentAvailable(_ n: Int) -> String { "İzleyeceklerinde \(n) yapım var" }
+    static func tournamentSize(_ n: Int) -> String { "\(n) yapım" }
+    static let achievementsOpen = "Başarılar"
+    static let tournamentAll = "Tümü"
+    static let achievementsFilling = "Yapım bilgileri tamamlanıyor…"
 }
