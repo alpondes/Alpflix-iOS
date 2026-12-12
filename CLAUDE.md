@@ -37,6 +37,8 @@ oynatıcıda klavye: boşluk, ←/→ 10 sn, ↑/↓ ses, S atla, Esc kapat. Sim
 Mac'te açmak için App Store Connect → TestFlight → test grubu → "Test iPhone and iPad Apps on Apple Silicon Macs" açık olmalı.
 2.2.1 (Android 7.1.0 ile aynı): Wi-Fi eşitleme eklentileri de taşır (`SyncDoc.addons`, `SyncAddons.plan`; `syncAddonAt`,
 `syncAddonRemovals`); eklenecekler manifest ağdan alınarak `LanSyncEngine.handle` sonrası eklenir.
+2.3 (Aşama 1): Xcode 27 / iOS 27 SDK; CI sadeleşti (tek denetim işi, main'de yalnız TestFlight, belge değişikliği
+çalıştırmaz). Sahne yaşam döngüsü zaten SwiftUI `App` + `UIApplicationSceneManifest`.
 Hesap ve sunucu yok; veri cihazda tek JSON (`LibraryStore`).
 
 ## Kurallar (Android ile aynı)
@@ -51,9 +53,11 @@ Hesap ve sunucu yok; veri cihazda tek JSON (`LibraryStore`).
 
 ## Derleme
 - Mac yok; depo herkese açık, GitHub Actions'ın Mac makineleri ücretsiz:
-  - `.github/workflows/derleme-denetimi.yml`: XcodeGen → CocoaPods (MobileVLCKit 3.6) → imzasız derleme +
-    simülatörde her sekmenin açılışı (ekran görüntüleri günlükte base64).
-  - `.github/workflows/testflight.yml` (macos-26, Xcode 26 — Apple iOS 26 SDK istiyor): codemagic-cli-tools ile
+  - `.github/workflows/derleme-denetimi.yml` (`xcode-27` makinesi; main dışındaki dallarda, yalnız kod değişince, aynı
+    daldaki eski çalışma iptal): tek iş — XcodeGen → CocoaPods (MobileVLCKit 3.6) → simülatör derlemesi + her sekmenin
+    açılışı (ekran görüntüleri günlükte base64) → imzasız cihaz derlemesi.
+  - `.github/workflows/testflight.yml` (`xcode-27` makinesi: macOS 27, Xcode 27, iOS 27 SDK — App Store Nisan 2027'den
+    itibaren istiyor; dağıtım hedefi iOS 17 kalır): codemagic-cli-tools ile
     dağıtım sertifikası + App Store profili API anahtarından oluşturulur/alınır, imzalı IPA, `app-store-connect publish`.
     Sertifika özel anahtarı `Config/signing/dist-key.enc` (AES-256, şifre .p8'in SHA-256'sı; fastlane match gibi).
     Secret'lar: ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8, TMDB_API_TOKEN.

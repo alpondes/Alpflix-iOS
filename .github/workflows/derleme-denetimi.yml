@@ -1,53 +1,34 @@
-# Mac'te derleme denetimi (imzasız). Yalnız depo herkese açıkken çalışır (açık depolarda GitHub'ın Mac
-# makineleri ücretsiz); gizli depoda atlanır, kota harcamaz. TestFlight Codemagic'te.
+# Mac'te derleme denetimi (Xcode 27, iOS 27 SDK). Yalnız depo herkese açıkken çalışır (açık depolarda GitHub'ın
+# Mac makineleri ücretsiz); gizli depoda atlanır. TestFlight ayrı iş akışında (testflight.yml, main'de) derler ve
+# yükler; bu yüzden denetim main dışındaki dallarda çalışır. Tek iş: simülatör derlemesi + açılış ekran görüntüleri,
+# ardından imzasız cihaz derlemesi (aynı Pods ile, ikinci Mac beklenmez).
 name: Derleme denetimi
 
 on:
   push:
+    branches-ignore: [main]
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
   workflow_dispatch:
 
+concurrency:
+  group: denetim-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  build:
+  # Simülatörde açılış denetimi (uygulama açılıyor mu, çökmüyor mu; ekran görüntüleri günlükte), sonra cihaz derlemesi.
+  denetim:
     if: ${{ !github.event.repository.private }}
-    runs-on: macos-26
-    timeout-minutes: 60
-    steps:
-      - uses: actions/checkout@v5
-
-      - name: Araçlar
-        run: |
-          brew install xcodegen || true
-          xcodebuild -version
-
-      - name: Xcode projesini üret
-        run: xcodegen generate
-
-      - name: CocoaPods
-        run: pod install --repo-update
-
-      - name: Derle (imzasız, cihaz için)
-        run: |
-          set -o pipefail
-          xcodebuild -workspace Alpflix.xcworkspace -scheme Alpflix -configuration Release \
-            -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
-            build 2>&1 | tee build.log | grep -E "error:|BUILD (SUCCEEDED|FAILED)" || true
-          grep -q "BUILD SUCCEEDED" build.log
-
-      - name: Hataları özetle
-        if: failure()
-        run: grep -E "^/.*error:" build.log | sed 's|^.*/Alpflix/|Alpflix/|' | sort -u | head -80 || true
-
-  # Simülatörde açılış denetimi: uygulama açılıyor mu, çökmüyor mu; ekran görüntüleri yükte.
-  simulator:
-    if: ${{ !github.event.repository.private }}
-    runs-on: macos-26
-    timeout-minutes: 60
+    runs-on: xcode-27
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v5
 
       - name: Proje ve CocoaPods
         run: |
           brew install xcodegen || true
+          xcodebuild -version
           xcodegen generate
           pod install --repo-update
 
@@ -67,6 +48,10 @@ jobs:
             -destination 'generic/platform=iOS Simulator' -derivedDataPath build/sim \
             CODE_SIGNING_ALLOWED=NO build 2>&1 | tee sim.log | grep -E "error:|BUILD (SUCCEEDED|FAILED)" || true
           grep -q "BUILD SUCCEEDED" sim.log
+
+      - name: Simülatör hatalarını özetle
+        if: failure()
+        run: grep -E "^/.*error:" sim.log | sed 's|^.*/Alpflix/|Alpflix/|' | sort -u | head -80 || true
 
       - name: Aç ve ekran görüntüsü al
         run: |
@@ -116,3 +101,16 @@ jobs:
           path: shots/
           if-no-files-found: ignore
 
+      # Cihaz derlemesi (imzasız, Release): simülatörde görünmeyen hataları yakalar. Anahtar dosyası boşa döner.
+      - name: Derle (imzasız, cihaz için)
+        run: |
+          set -o pipefail
+          git checkout -- Alpflix/Core/BuildSecrets.swift
+          xcodebuild -workspace Alpflix.xcworkspace -scheme Alpflix -configuration Release \
+            -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
+            build 2>&1 | tee build.log | grep -E "error:|BUILD (SUCCEEDED|FAILED)" || true
+          grep -q "BUILD SUCCEEDED" build.log
+
+      - name: Cihaz hatalarını özetle
+        if: failure()
+        run: test -f build.log && grep -E "^/.*error:" build.log | sed 's|^.*/Alpflix/|Alpflix/|' | sort -u | head -80 || true

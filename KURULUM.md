@@ -1,7 +1,7 @@
 # Alpflix iOS — TestFlight kurulumu (bir kez, ~15 dk)
 
 Her şey GitHub'da: depo herkese açık olduğu için GitHub'ın Mac makineleri ücretsiz. `main`'e her push'ta
-"Derleme denetimi" (derleme + simülatör) ve "TestFlight" (Xcode 26, imzalı derleme + yükleme) çalışır. İmza için
+"Derleme denetimi" (main dışındaki dallarda; simülatör + cihaz derlemesi, Xcode 27) ve "TestFlight" (main'de; Xcode 27, imzalı derleme + yükleme) çalışır. İmza için
 profil/sertifika gerekmez: dağıtım sertifikası ve App Store profili API anahtarıyla kendiliğinden oluşturulur.
 
 ## 1. App Store Connect API anahtarı (Admin)
