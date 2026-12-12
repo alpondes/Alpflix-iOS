@@ -111,12 +111,41 @@ struct AgendaDay<T>: Identifiable {
     var id: Date { day }
 }
 
-/// Yeni bölüm bildirimleri: çıkış günü saat 10'da (en çok 40 bildirim; iOS sınırı 64).
+/// Yeni bölüm bildirimleri: çıkış günü seçilen saatte (varsayılan 10.00; 8.11), en çok 40 bildirim (iOS sınırı 64).
 enum EpisodeAlerts {
     private static let prefix = "ep:"
     private static let lastRefreshKey = SettingsKeys.episodeAlertsRefreshed
+    /// Varsayılan bildirim saati: gece yarısından dakika.
+    static let defaultMinutes = 10 * 60
 
     static var enabled: Bool { UserDefaults.standard.bool(forKey: SettingsKeys.episodeAlerts) }
+
+    /// Seçilen saat (gece yarısından dakika, 0...1439).
+    static var minutes: Int {
+        guard UserDefaults.standard.object(forKey: SettingsKeys.episodeAlertMinutes) != nil else { return defaultMinutes }
+        return clamp(UserDefaults.standard.integer(forKey: SettingsKeys.episodeAlertMinutes))
+    }
+
+    static func clamp(_ minutes: Int) -> Int { min(23 * 60 + 59, max(0, minutes)) }
+
+    /// Çıkış gününün seçilen saati (takvim tetikleyicisi için).
+    static func components(for date: Date, minutes: Int, calendar: Calendar) -> DateComponents {
+        var components = calendar.dateComponents([.year, .month, .day], from: date)
+        let m = clamp(minutes)
+        components.hour = m / 60
+        components.minute = m % 60
+        return components
+    }
+
+    /// Saat seçicisi için bugünün o saati; seçilen tarihten dakika.
+    static func date(minutes: Int, calendar: Calendar = .current) -> Date {
+        calendar.date(byAdding: .minute, value: clamp(minutes), to: calendar.startOfDay(for: Date())) ?? Date()
+    }
+
+    static func minuteOfDay(_ date: Date, calendar: Calendar = .current) -> Int {
+        let c = calendar.dateComponents([.hour, .minute], from: date)
+        return clamp((c.hour ?? 10) * 60 + (c.minute ?? 0))
+    }
 
     static func schedule(_ entries: [CalendarEntry]) async {
         let center = UNUserNotificationCenter.current()
@@ -125,8 +154,7 @@ enum EpisodeAlerts {
         guard enabled else { return }
         let today = Calendar.current.startOfDay(for: Date())
         for entry in entries.filter({ $0.date >= today }).prefix(40) {
-            var components = Calendar.current.dateComponents([.year, .month, .day], from: entry.date)
-            components.hour = 10
+            let components = Self.components(for: entry.date, minutes: Self.minutes, calendar: .current)
             let content = UNMutableNotificationContent()
             content.title = entry.ref.title
             content.body = L.episodeAlert(episodeCode(entry.season, entry.episode), entry.name)
@@ -167,6 +195,7 @@ struct CalendarView: View {
     @AppStorage(SettingsKeys.calendarMode) private var mode: CalendarMode = .week
     @State private var anchor = Calendar.current.startOfDay(for: Date())
     @AppStorage(SettingsKeys.episodeAlerts) private var alerts = false
+    @AppStorage(SettingsKeys.episodeAlertMinutes) private var alertMinutes = EpisodeAlerts.defaultMinutes
 
     private var calendar: Calendar { Calendar.current }
 
@@ -189,6 +218,14 @@ struct CalendarView: View {
                 Toggle(L.episodeAlertsToggle, isOn: $alerts)
                     .tint(Theme.accent)
                     .listRowBackground(Theme.surface)
+                if alerts {
+                    DatePicker(L.episodeAlertsTime, selection: Binding(
+                        get: { EpisodeAlerts.date(minutes: alertMinutes) },
+                        set: { alertMinutes = EpisodeAlerts.minuteOfDay($0) }
+                    ), displayedComponents: .hourAndMinute)
+                    .tint(Theme.accent)
+                    .listRowBackground(Theme.surface)
+                }
             } footer: {
                 Text(L.episodeAlertsHint)
             }
@@ -284,6 +321,10 @@ struct CalendarView: View {
                 if on { _ = await ReminderScheduler.requestPermission() }
                 await EpisodeAlerts.schedule(await EpisodeCalendar.load(store))
             }
+        }
+        // Saat değişince bildirimler yeniden kurulur (8.11).
+        .onChange(of: alertMinutes) { _, _ in
+            Task { await EpisodeAlerts.schedule(await EpisodeCalendar.load(store)) }
         }
     }
 
