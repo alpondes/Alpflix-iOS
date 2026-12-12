@@ -76,6 +76,11 @@ ilerleme çubuğu, "Kalanları listeye ekle" (çıkmış, listede olmayanlar İz
 öneriler, yapım sayfası adı; kütüphaneye de kuralla yazılır) ve başlık logoları (`TitleNames.pickLogo`: Türk yapımında
 Türkçe, yabancıda İngilizce, yoksa dilsiz; yalnız PNG; ayrıntı isteğine `images` eklendi) — yapım sayfasında ve öne çıkan
 alanda `TitleLogo`, logo yoksa yazı.
+3.0 (Android 8.0 ile aynı; kullanıcı kararı: Alptrack'in tasarımı ve Wrapped mantığı): nötr, neredeyse siyah zemin
+(`#0B0B0D`, yüzeyler `#131316`/`#1B1B1F`, kenar `#27272C`, metin `#EDEDEF`/`#9B9BA4`), vurgu turuncu kaldı; Geist ve
+Geist Mono (`Resources/Fonts`, OFL); afiş köşesi 14, ince ışık kenarı (beyaz %7), kutular 18. Wrapped
+(`Features/Wrapped/`: `Recaps.build` testli; hikâye slaytları, 6 sn'de geçer, basılı tutunca durur; paylaşılabilir 9:16 kart
+`ImageRenderer` + `ShareLink`): İstatistikler'de seçili dönemin kutusundan açılır.
 Hesap ve sunucu yok; veri cihazda tek JSON (`LibraryStore`).
 
 ## Kurallar (Android ile aynı)
@@ -86,8 +91,10 @@ Hesap ve sunucu yok; veri cihazda tek JSON (`LibraryStore`).
   Eklenti adresleri arayüzde maskelenir (`maskedUrl`), hata metnine ve log'a yazılmaz.
 - Türkçe arayüz; metinler `App/Strings.swift` (`L`) içinde, görünümlerde sabit metin yok.
 - Ayrıştırıcı, kural, istatistik ve eşitleme değişiklikleri `AlpflixTests`'te testle gelir (Aşama 5'ten itibaren).
-- Tasarım: `App/Theme.swift` (zemin #121014, metin #EDE8E3, vurgu #F2784B; Archivo / Atkinson Hyperlegible
-  Next / IBM Plex Mono, fontlar `Resources/Fonts`). Saf siyah/beyaz, mor-mavi gradyan yok. Cam yalnız görselin üstündeki düğmelerde ve sekme çubuğunda (kullanıcı kararı, 2.0).
+- Tasarım: `App/Theme.swift` (3.0: zemin #0B0B0D, metin #EDEDEF, vurgu #F2784B; Geist / Geist Mono, fontlar
+  `Resources/Fonts`). Saf siyah/beyaz, mor-mavi gradyan yok. Cam yalnız görselin üstündeki düğmelerde ve sekme çubuğunda
+  (kullanıcı kararı, 2.0). İstisna (kullanıcı kararı, 3.0): Wrapped hikâyesinde bulanık afiş zemini, renk geçişleri ve
+  sayma animasyonu serbest; Hareketi azalt açıksa animasyon yok.
 
 ## Derleme
 - Mac yok; depo herkese açık, GitHub Actions'ın Mac makineleri ücretsiz:

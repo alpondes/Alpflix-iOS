@@ -14,8 +14,8 @@ struct AlpflixApp: App {
         _store = State(initialValue: LibraryStore(fileName: profiles.active.fileName))
         // Sessiz düğmesi açıkken de ses gelsin; resim içinde resim ve arka planda ses için.
         try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .moviePlayback)
-        let background = UIColor(red: 0x12 / 255, green: 0x10 / 255, blue: 0x14 / 255, alpha: 1)
-        let text = UIColor(red: 0xED / 255, green: 0xE8 / 255, blue: 0xE3 / 255, alpha: 1)
+        let background = UIColor(red: 0x0B / 255, green: 0x0B / 255, blue: 0x0D / 255, alpha: 1)
+        let text = UIColor(red: 0xED / 255, green: 0xED / 255, blue: 0xEF / 255, alpha: 1)
         // iOS 26'da özel görünüm başlıkları hiç çizdirmiyordu (2.1): orada sistemin cam çubuğu, yalnız metin rengi.
         if #available(iOS 26.0, *) {
             UINavigationBar.appearance().largeTitleTextAttributes = [.foregroundColor: text]
@@ -25,8 +25,8 @@ struct AlpflixApp: App {
             nav.configureWithOpaqueBackground()
             nav.backgroundColor = background
             nav.shadowColor = .clear
-            nav.largeTitleTextAttributes = [.foregroundColor: text, .font: Self.archivo(size: 32, weight: 700)]
-            nav.titleTextAttributes = [.foregroundColor: text, .font: Self.archivo(size: 17, weight: 650)]
+            nav.largeTitleTextAttributes = [.foregroundColor: text, .font: Self.geist(size: 32, weight: .bold)]
+            nav.titleTextAttributes = [.foregroundColor: text, .font: Self.geist(size: 17, weight: .semibold)]
             UINavigationBar.appearance().standardAppearance = nav
             UINavigationBar.appearance().scrollEdgeAppearance = nav
         }
@@ -35,19 +35,23 @@ struct AlpflixApp: App {
             let tab = UITabBarAppearance()
             tab.configureWithDefaultBackground()
             tab.backgroundEffect = UIBlurEffect(style: .systemUltraThinMaterialDark)
-            tab.backgroundColor = UIColor(red: 0x19 / 255, green: 0x16 / 255, blue: 0x1B / 255, alpha: 0.72)
+            tab.backgroundColor = UIColor(red: 0x16 / 255, green: 0x16 / 255, blue: 0x1A / 255, alpha: 0.9)
             UITabBar.appearance().standardAppearance = tab
             UITabBar.appearance().scrollEdgeAppearance = tab
         }
     }
 
-    /// Archivo değişken yazı tipi, istenen kalınlıkta ("wght" ekseni); yoksa sistemin kalını.
-    private static func archivo(size: CGFloat, weight: CGFloat) -> UIFont {
-        guard let base = UIFont(name: "Archivo", size: size) else { return .boldSystemFont(ofSize: size) }
-        let wght = 0x77676874 // 'wght'
-        let variation = UIFontDescriptor.AttributeName(rawValue: kCTFontVariationAttribute as String)
-        let descriptor = base.fontDescriptor.addingAttributes([variation: [wght: weight]])
-        return UIFont(descriptor: descriptor, size: size)
+    /// Geist, istenen kalınlıkta; yoksa sistem yazı tipi.
+    private static func geist(size: CGFloat, weight: UIFont.Weight) -> UIFont {
+        let name: String
+        switch weight {
+        case .black, .heavy: name = "Geist-Black"
+        case .bold: name = "Geist-Bold"
+        case .semibold: name = "Geist-SemiBold"
+        case .medium: name = "Geist-Medium"
+        default: name = "Geist-Regular"
+        }
+        return UIFont(name: name, size: size) ?? .systemFont(ofSize: size, weight: weight)
     }
 
     var body: some Scene {

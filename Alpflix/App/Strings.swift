@@ -540,4 +540,61 @@ enum L {
         "Yayın sırasıyla \(films) film · \(watched)/\(released) izlendi"
     }
     static func seriesAddRest(_ n: Int) -> String { "Kalanları listeye ekle (\(n))" }
+
+    // 3.0: Wrapped (Alptrack'teki gibi; Android 8.0 ile aynı)
+    static let wrappedKicker = "Alpflix Wrapped"
+    static let wrappedAllTime = "Tüm zamanlar"
+    static let wrappedEmpty = "Bu dönemde izleme kaydı yok."
+    static let wrappedPause = "Duraklat"
+    static let wrappedResume = "Devam"
+    static let wrappedBack = "← Geri"
+    static let wrappedIntroMonth = "Bu ay ekran başında neler yaşadın, bir bakalım."
+    static let wrappedIntroYear = "Bir yılın hikâyesi. Hazırsan başlıyoruz."
+    static let wrappedIntroAll = "Ekran başındaki bütün zamanın. Hazırsan başlıyoruz."
+    static func wrappedTimeKicker(_ scope: String) -> String { "Bu \(scope) ekran başında" }
+    static let wrappedTimeKickerAll = "Bugüne kadar ekran başında"
+    static let wrappedScopeMonth = "ay"
+    static let wrappedScopeYear = "yıl"
+    static let wrappedUnitHours = "saat"
+    static let wrappedUnitMinutes = "dakika"
+    static func wrappedCmpDays(_ days: String) -> String { "Bu, aralıksız \(days) gün demek." }
+    static func wrappedCmpFlights(_ n: Int) -> String { "İstanbul'dan New York'a \(n) kez uçabilirdin." }
+    static func wrappedCmpTrains(_ n: Int) -> String { "Ankara–İstanbul hızlı treniyle \(n) sefer kadar." }
+    static func wrappedCmpHalves(_ n: Int) -> String { "Yaklaşık \(n) maç devresi kadar." }
+    static let wrappedCmpStart = "Küçük ama tatlı bir başlangıç."
+    static let wrappedPillEpisodes = "bölüm"
+    static let wrappedPillMovies = "film"
+    static let wrappedPillNewShows = "yeni dizi"
+    static let wrappedPillActiveDays = "aktif gün"
+    static let wrappedTopMonth = "Ayın dizisi"
+    static let wrappedTopYear = "Yılın dizisi"
+    static let wrappedTopAll = "Bir numaralı dizin"
+    static func wrappedEpisodes(_ n: Int) -> String { "\(n) bölüm" }
+    static let wrappedTop5Kicker = "Zirvedekiler"
+    static func wrappedTop5Title(_ n: Int) -> String { "Top \(n)" }
+    static let wrappedMarathonKicker = "En uzun maratonun"
+    static func wrappedMarathonBody(_ title: String) -> String { "bölüm, tek günde.\nÇoğu \(title)" }
+    static let wrappedRhythmKicker = "Ritmin"
+    static let wrappedRhythmBody = "en yoğun günün oldu."
+    static func wrappedStreak(_ n: Int) -> String { "En uzun serin: \(n) gün üst üste" }
+    static func wrappedActiveDays(_ n: Int) -> String { "\(n) gün ekran başındaydın" }
+    static let wrappedGenreKicker = "Ruh hâlin"
+    static let wrappedGenreBody = "en çok izlediğin tür oldu."
+    static let wrappedActorMonth = "Ayın yüzü"
+    static let wrappedActorYear = "Yılın yüzü"
+    static let wrappedActorAll = "En çok gördüğün yüz"
+    static let wrappedMoviesKicker = "Sinema köşesi"
+    static func wrappedMoviesCount(_ n: Int) -> String { "\(n) film" }
+    static let wrappedShareKicker = "Hepsi bu kadar"
+    static let wrappedShare = "Paylaş"
+    static let wrappedShareHeader = "ALPFLIX · WRAPPED"
+    static let wrappedShareYearLabel = "Yılın"
+    static let wrappedShareTopShows = "EN ÇOK İZLEDİKLERİN"
+    static let wrappedShareMovies = "FİLMLERİN"
+    static let wrappedShareFooter = "ALPFLIX"
+    static func wrappedFactMarathon(_ day: String, _ episodes: Int) -> String { "Maraton: \(day) · \(episodes) bölüm" }
+    static func wrappedFactGenre(_ name: String) -> String { "Favori tür: \(name)" }
+    static func wrappedFactFace(_ name: String) -> String { "Yüzün: \(name)" }
+    static func wrappedBannerTitle(_ label: String) -> String { "\(label) Wrapped" }
+    static let wrappedBannerBody = "Süren, zirvedekiler, maratonun, ritmin ve paylaşılabilir kartın."
 }

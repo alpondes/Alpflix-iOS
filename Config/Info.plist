@@ -43,11 +43,14 @@
 	<string>Alpflix mikrofonu kullanmaz; oynatıcı kütüphanesi (VLC) bu açıklamayı gerektirir.</string>
 	<key>UIAppFonts</key>
 	<array>
-		<string>archivo_variable.ttf</string>
-		<string>atkinson_hyperlegible_next_variable.ttf</string>
-		<string>ibm_plex_mono_regular.ttf</string>
-		<string>ibm_plex_mono_medium.ttf</string>
-		<string>ibm_plex_mono_semibold.ttf</string>
+		<string>Geist-Regular.ttf</string>
+		<string>Geist-Medium.ttf</string>
+		<string>Geist-SemiBold.ttf</string>
+		<string>Geist-Bold.ttf</string>
+		<string>Geist-Black.ttf</string>
+		<string>GeistMono-Regular.ttf</string>
+		<string>GeistMono-Medium.ttf</string>
+		<string>GeistMono-SemiBold.ttf</string>
 	</array>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
