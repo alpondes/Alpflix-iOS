@@ -105,6 +105,11 @@ struct PlatformsRoute: Hashable {
 struct DownloadsRoute: Hashable {}
 
 /// Kişi sayfası.
+/// Keşif araçları (3.6): zaman makinesi, dönem makinesi, dünya haritası.
+enum DiscoverTool: Hashable {
+    case timeMachine, eraMachine, worldMap
+}
+
 struct PersonRoute: Hashable, Identifiable {
     let id: Int
 }
@@ -209,6 +214,13 @@ struct RootView: View {
                 .navigationDestination(for: PlatformsRoute.self) { PlatformsView(initialTab: $0.tab) }
                 .navigationDestination(for: DownloadsRoute.self) { _ in DownloadsView() }
                 .navigationDestination(for: PersonRoute.self) { PersonView(personId: $0.id) }
+                .navigationDestination(for: DiscoverTool.self) { tool in
+                    switch tool {
+                    case .timeMachine: TimeMachineView()
+                    case .eraMachine: EraMachineView()
+                    case .worldMap: WorldMapView()
+                    }
+                }
                 .navigationDestination(for: LibraryRoute.self) { route in
                     switch route {
                     case .lists: ListsView()

@@ -98,6 +98,9 @@ aylık bingo (`Bingo`), haftalık görevler ve seri (`WeeklyQuests`), eleme turn
 Bingo ve görevler Kotlin `Random(seed).shuffled` ile aynı (`KotlinRandom`, XorWow; vektörler Android'de doğrulandı), yani iki cihazda
 aynı kart. `TitleFacts` tür kimliği, ülke, dil, yıl taşır (eskiler başarımlar ekranında tamamlanır). Metinler Android'den (`L.badgeTitles`).
 Giriş: Kütüphane ve İstatistikler araç çubuğu.
+3.6 (Aşama 7.11, Android ile aynı): Keşfet'te keşif araçları — zaman makinesi (`TimeMachine` testli; yıl, on yıl kısayolları, her ay
+çıkanlar, film/dizi süzgeci), dönem makinesi (`StoryEras`: 26 dönem, TMDB konu etiketleri VEYA), dünya haritası (MapKit: haritaya
+dokununca ülke `CLGeocoder` ile, ya da listeden; popüler/yeni film ve diziler `countryTitles`).
 Hesap ve sunucu yok; veri cihazda tek JSON (`LibraryStore`).
 
 ## Kurallar (Android ile aynı)

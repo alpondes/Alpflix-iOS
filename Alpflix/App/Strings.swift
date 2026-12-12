@@ -868,4 +868,52 @@ enum L {
     static let achievementsOpen = "Başarılar"
     static let tournamentAll = "Tümü"
     static let achievementsFilling = "Yapım bilgileri tamamlanıyor…"
+
+    // 3.6: zaman makinesi, dönem makinesi, dünya haritası (Aşama 7.11)
+    static let storyEraNames: [String: (name: String, span: String)] = [
+        "prehistory": (name: "Tarih öncesi", span: "Taş Devri"),
+        "ancient_egypt": (name: "Antik Mısır", span: "MÖ 3000–30"),
+        "ancient_greece": (name: "Antik Yunan", span: "MÖ 800–146"),
+        "ancient_rome": (name: "Antik Roma", span: "MÖ 753–MS 476"),
+        "vikings": (name: "Vikingler", span: "793–1066"),
+        "middle_ages": (name: "Orta Çağ", span: "476–1453"),
+        "feudal_japan": (name: "Feodal Japonya", span: "1185–1868"),
+        "ottoman": (name: "Osmanlı", span: "1299–1922"),
+        "renaissance": (name: "Rönesans", span: "1400–1600"),
+        "eighteenth": (name: "18. yüzyıl", span: "1700–1799"),
+        "victorian": (name: "Viktorya dönemi", span: "1837–1901"),
+        "wild_west": (name: "Vahşi Batı", span: "1865–1900"),
+        "civil_war": (name: "Amerikan İç Savaşı", span: "1861–1865"),
+        "ww1": (name: "1. Dünya Savaşı", span: "1914–1918"),
+        "twenties": (name: "1920'ler", span: "1920–1929"),
+        "thirties": (name: "1930'lar", span: "1930–1939"),
+        "ww2": (name: "2. Dünya Savaşı", span: "1939–1945"),
+        "fifties": (name: "1950'ler", span: "1950–1959"),
+        "sixties": (name: "1960'lar", span: "1960–1969"),
+        "cold_war": (name: "Soğuk Savaş", span: "1947–1991"),
+        "seventies": (name: "1970'ler", span: "1970–1979"),
+        "eighties": (name: "1980'ler", span: "1980–1989"),
+        "nineties": (name: "1990'lar", span: "1990–1999"),
+        "near_future": (name: "Yakın gelecek", span: "yarın"),
+        "dystopia": (name: "Distopya", span: "bir gün"),
+        "far_future": (name: "Uzak gelecek", span: "yüzyıllar sonra"),
+    ]
+    static let storyEraTitle = "Dönem makinesi"
+    static let storyEraHint = "Şeritte bir döneme dokun: hikâyesi o dönemde geçen film ve diziler."
+    static let timeMachineTitle = "Zaman makinesi"
+    static let timeMachinePrevious = "Önceki yıl"
+    static let timeMachineNext = "Sonraki yıl"
+    static let timeMachineEmptyMonth = "Bu ay için kayıtlı yapım yok."
+    static let worldMapTitle = "Dünya haritası"
+    static let worldMapDescription = "Dünya haritası; bir ülkeye dokununca o ülkenin film ve dizileri açılır. İki parmakla yakınlaştırılır."
+    static let worldMapHint = "Haritada bir ülkeye dokun ya da yukarıdan seç. İki parmakla yakınlaştırabilirsin."
+    static let worldMapPopularMovies = "Popüler filmler"
+    static let worldMapPopularSeries = "Popüler diziler"
+    static let worldMapNewMovies = "Yeni filmler"
+    static let worldMapNewSeries = "Yeni diziler"
+    static let worldMapEmpty = "Bu ülke için TMDB'de yapım bulunamadı."
+    static func timeMachineDecade(_ start: Int) -> String { "\(start)s" }
+    static let worldMapPick = "Ülke seç"
+    static let loadFailed = "Yüklenemedi. Bağlantını kontrol et."
+    static let discoverTools = "Keşif araçları"
 }

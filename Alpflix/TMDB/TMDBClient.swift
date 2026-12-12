@@ -78,6 +78,73 @@ actor TMDBClient {
         return try await get("discover/\(type.rawValue)", query)
     }
 
+    // MARK: Zaman makinesi, dönem makinesi, dünya haritası (3.6, Android ile aynı)
+
+    /// Tarih aralığında çıkan yapımlar (popülerliğe göre); geçmiş aylarda en az 5 oy (Android `releasedBetween`).
+    func releasedBetween(_ type: MediaType, from: String, to: String, today: String) async throws -> [MediaRef] {
+        let field = type == .movie ? "primary_release_date" : "first_air_date"
+        var query = ["sort_by": "popularity.desc", "\(field).gte": from, "\(field).lte": to, "include_adult": "false"]
+        if to < today { query["vote_count.gte"] = "5" }
+        let page: TMDBPage<TMDBItem> = try await get("discover/\(type.rawValue)", query)
+        return await names(page.results.filter { $0.posterPath != nil }, fallback: type)
+    }
+
+    private var keywordIds: [String: Int] = [:]
+
+    /// Konu etiketi adından kimlik: tam ad, yoksa adla başlayan ilk sonuç (bellekte).
+    private func keywordId(_ name: String) async -> Int? {
+        if let known = keywordIds[name] { return known }
+        struct Keyword: Decodable { let id: Int; let name: String }
+        guard let found: TMDBPage<Keyword> = try? await get("search/keyword", ["query": name]) else { return nil }
+        let q = name.lowercased()
+        guard let hit = found.results.first(where: { $0.name.lowercased() == q }) ?? found.results.first(where: { $0.name.lowercased().hasPrefix(q) }) else { return nil }
+        keywordIds[name] = hit.id
+        return hit.id
+    }
+
+    /// Konu etiketlerinden herhangi biri olan yapımlar (VEYA), popülerliğe göre; tür verilmezse film ve dizi karışık.
+    func keywordTitles(_ keywords: [String], type: MediaType?) async throws -> [MediaRef] {
+        var ids: [Int] = []
+        for k in keywords { if let id = await keywordId(k), !ids.contains(id) { ids.append(id) } }
+        guard !ids.isEmpty else { return [] }
+        let query = ["with_keywords": ids.map(String.init).joined(separator: "|"), "sort_by": "popularity.desc", "vote_count.gte": "10", "include_adult": "false"]
+        var lists: [[TMDBItem]] = []
+        for t in (type.map { [$0] } ?? [.movie, .tv]) {
+            var items: [TMDBItem] = []
+            for page in 1...2 {
+                var q = query
+                q["page"] = "\(page)"
+                let result: TMDBPage<TMDBItem> = try await get("discover/\(t.rawValue)", q)
+                items += result.results.map { item in
+                    var copy = item
+                    copy.mediaTypeHint = t
+                    return copy
+                }
+            }
+            lists.append(items)
+        }
+        let merged = lists.count == 2 ? TimeMachine.interleave(lists[0], lists[1]) : lists.first ?? []
+        var seen = Set<String>()
+        let unique = merged.filter { $0.posterPath != nil && seen.insert("\($0.mediaTypeHint?.rawValue ?? ""):\($0.id)").inserted }
+        return await unique.concurrentMap(limit: 6) { item in await TMDBClient.shared.named(item, fallback: item.mediaTypeHint) }.compactMap { $0 }
+    }
+
+    /// Ülkenin yapımları (köken ülke); `fromYear` verilirse o yıldan beri (dünya haritası "yeni").
+    func countryTitles(_ code: String, type: MediaType, fromYear: Int?) async throws -> [MediaRef] {
+        var query = ["with_origin_country": code, "sort_by": "popularity.desc", "include_adult": "false"]
+        if let fromYear { query[type == .movie ? "primary_release_date.gte" : "first_air_date.gte"] = "\(fromYear)-01-01" }
+        let page: TMDBPage<TMDBItem> = try await get("discover/\(type.rawValue)", query)
+        return await names(page.results.filter { $0.posterPath != nil }, fallback: type)
+    }
+
+    /// Ülkeler (kod → Türkçe ad).
+    func countries() async throws -> [(code: String, name: String)] {
+        struct Country: Decodable { let iso31661: String; let englishName: String?; let nativeName: String? }
+        let list: [Country] = try await get("configuration/countries")
+        return list.map { (code: $0.iso31661, name: $0.nativeName ?? $0.englishName ?? $0.iso31661) }
+            .sorted { $0.name.compare($1.name, locale: Locale(identifier: "tr_TR")) == .orderedAscending }
+    }
+
     func genres(_ type: MediaType) async throws -> [TMDBGenre] {
         let result: TMDBGenreList = try await get("genre/\(type.rawValue)/list")
         return result.genres

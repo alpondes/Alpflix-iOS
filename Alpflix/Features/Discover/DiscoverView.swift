@@ -60,6 +60,16 @@ struct DiscoverView: View {
                     }
                     .padding(.horizontal, Theme.gutter)
                 }
+                // Keşif araçları (3.6; Android'deki "Keşif araçları" menüsü).
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 8) {
+                        tool(L.timeMachineTitle, "clock.arrow.circlepath", .timeMachine)
+                        tool(L.storyEraTitle, "hourglass", .eraMachine)
+                        tool(L.worldMapTitle, "globe.europe.africa", .worldMap)
+                    }
+                    .padding(.horizontal, Theme.gutter)
+                }
+                .accessibilityLabel(L.discoverTools)
                 if let error = model.error, model.items.isEmpty {
                     MessageView(text: error) { Task { await model.reload() } }
                 }
@@ -81,6 +91,19 @@ struct DiscoverView: View {
             Task { await model.reload() }
         }
         .onChange(of: model.genre) { _, _ in Task { await model.reload() } }
+    }
+
+    private func tool(_ title: String, _ icon: String, _ value: DiscoverTool) -> some View {
+        NavigationLink(value: value) {
+            Label(title, systemImage: icon)
+                .font(Theme.body(14))
+                .padding(.horizontal, 14)
+                .padding(.vertical, 8)
+                .background(Theme.surface, in: Capsule())
+                .overlay(Capsule().strokeBorder(Theme.hairline, lineWidth: 1))
+                .foregroundStyle(Theme.text)
+        }
+        .buttonStyle(.plain)
     }
 
     private func chip(_ title: String, selected: Bool, action: @escaping () -> Void) -> some View {
