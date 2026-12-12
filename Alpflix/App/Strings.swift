@@ -317,6 +317,26 @@ enum L {
     // Oynatıcı: gece modu, ses gecikmesi, hâlâ izliyor musun, oynatma bilgisi, yakınlaştırma (0.8)
     static let nightMode = "Gece modu"
     static let nightModeDesc = "Bası kısar, konuşmaları öne çıkarır."
+    // Görüntü stüdyosu (7.16)
+    static let videoStudio = "Görüntü stüdyosu"
+    static let videoSharpen = "Keskinlik"
+    static let videoBrightness = "Parlaklık"
+    static let videoContrast = "Kontrast"
+    static let videoSaturation = "Doygunluk"
+    static let videoGrain = "Film greni"
+    static let videoApplyNow = "Keskinlik ve greni şimdi uygula"
+    static let videoStudioNote = "Klasik görüntü işleme (VLC filtreleri). Parlaklık, kontrast ve doygunluk hemen değişir; keskinlik ve gren video yeniden açılınca kurulur. Ayar bütün içeriklerde geçerlidir; sistem oynatıcısıyla açılan MP4 ve HLS kaynaklarda kullanılmaz."
+    static func videoPreset(_ preset: VideoPreset) -> String {
+        switch preset {
+        case .natural: return "Doğal"
+        case .cinema: return "Sinema"
+        case .vivid: return "Canlı"
+        case .yesilcam: return "Yeşilçam"
+        case .night: return "Gece"
+        case .sharp: return "Keskin"
+        case .custom: return "Özel"
+        }
+    }
     static let audioDelay = "Ses gecikmesi"
     static let audioDelayHint = "Artı değer sesi geciktirir; ses görüntüden önce geliyorsa artırın."
     static func audioDelayValue(_ seconds: Double) -> String { subtitleDelayValue(seconds) }

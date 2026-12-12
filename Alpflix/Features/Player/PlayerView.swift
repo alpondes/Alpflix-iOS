@@ -286,6 +286,10 @@ struct PlayerView: View {
             }
             audioMenu
             subtitleMenu
+            Button { openPanel(.video) } label: {
+                Image(systemName: "camera.filters").font(.system(size: 20))
+            }
+            .accessibilityLabel(L.videoStudio)
             speedMenu
             if !model.request.url.isFileURL {
                 ExternalPlayerMenu(stream: model.request.url, opened: { dismiss() }, failed: { externalError = $0 }) {
@@ -543,7 +547,7 @@ struct PlayerView: View {
 }
 
 enum PlayerPanel: String, Identifiable {
-    case audio, subtitles
+    case audio, subtitles, video
     var id: String { rawValue }
 }
 
@@ -564,15 +568,25 @@ struct TrackPanel: View {
                     }
                 case .subtitles:
                     subtitles
+                case .video:
+                    VideoStudioSections(model: model)
                 }
             }
             .listStyle(.insetGrouped)
             .scrollContentBackground(.hidden)
-            .navigationTitle(kind == .audio ? L.playerAudio : L.playerSubtitles)
+            .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) { Button(L.ok, action: close) }
             }
+        }
+    }
+
+    private var title: String {
+        switch kind {
+        case .audio: return L.playerAudio
+        case .subtitles: return L.playerSubtitles
+        case .video: return L.videoStudio
         }
     }
 

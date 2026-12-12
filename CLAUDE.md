@@ -116,6 +116,11 @@ haftanın paketi Kotlin tohumuyla aynı), haftalık gazete (`Gazette`). Hesaplar
 anahtarları, resmî YouTube IFrame gömme oynatıcısı `YouTubeEmbed` (WKWebView), akış ayıklama yok; dikey sayfalı akış, yalnız görünen oynar,
 sessiz başlar; Listeye ekle, İlgilenmiyorum, Detay; gömmesi kapalı video akıştan düşer). Platformlara yeni gelenler etiketi iPhone'da yok
 (iPhone'da seçili platform ayarı yok).
+3.11 (Aşama 7.16, Android görüntü stüdyosu ile): `Features/Player/VideoStudio.swift` (`VideoLook`, `VideoLooks` testli) ve
+`VideoStudioPanel.swift` — VLC oynatıcıda ön ayarlar (Doğal, Sinema, Canlı, Yeşilçam, Gece, Keskin), parlaklık/kontrast/doygunluk
+VLC adjust filtresiyle oynarken, keskinlik ve film greni VLC sharpen/grain filtreleri yüklemede ("Şimdi uygula" aynı konumdan yeniden
+açar, ses/altyazı seçimi korunur). Sıcaklık yok (VLCKit 3'te renk sıcaklığı filtresi yok; Gece ön ayarı sıcaklıksız). Kendi giriş/jenerik
+tespiti yapılmadı: VLCKit 3 çözülmüş ses örneklerini vermiyor (Android'deki `AudioTap` karşılığı yok); atlama TheIntroDB/introdb.app'ten.
 Hesap ve sunucu yok; veri cihazda tek JSON (`LibraryStore`).
 
 ## Kurallar (Android ile aynı)

@@ -62,6 +62,10 @@ final class PlayerModel: ObservableObject {
     private(set) var audioDelayMs: Int = 0
     /// Gece modu (konuşmalar öne çıkar, bas kısılır); kalıcı ayar.
     private(set) var nightMode = UserDefaults.standard.bool(forKey: SettingsKeys.nightMode)
+    /// Görüntü stüdyosu (7.16); kalıcı ayar, bütün içeriklerde geçerli.
+    private(set) var look = VideoLook.load()
+    /// Oynayan medyanın kurulu keskinlik/gren seçenekleri; farklıysa "Şimdi uygula" görünür.
+    private(set) var loadedLookOptions: [String] = []
     /// Dokunmadan art arda bölümler oynadı: sıradaki başlamadan sorulur.
     var stillWatching = false
     /// Açıksa oynatma bilgisi.
@@ -84,6 +88,10 @@ final class PlayerModel: ObservableObject {
     /// Zamanın ilerlemediği art arda yoklama sayısı (takılma göstergesi için).
     private var stallTicks = 0
     private var addedSubtitles: Set<String> = []
+    /// Eklenen altyazı dosyaları (görüntü ayarıyla yeniden açılışta tekrar eklenir).
+    private var slaveFiles: [URL] = []
+    /// Yeniden açılıştan sonra geri seçilecek ses ve altyazı izleri.
+    private var pendingTracks: (audio: Int32, subtitle: Int32)?
 
     init(request: PlayRequest) {
         self.request = request
@@ -132,18 +140,11 @@ final class PlayerModel: ObservableObject {
         cast = []
         stillWatching = false
         applySubtitleStyle()
-        let media = VLCMedia(url: request.url)
-        media.addOption(":network-caching=3000")
-        // Gece modu: VLC'nin sıkıştırıcısı (modül yoksa VLC filtreyi atlayıp oynatmaya devam eder).
-        if nightMode {
-            media.addOption(":audio-filter=compressor")
-            media.addOption(":compressor-threshold=-24")
-            media.addOption(":compressor-ratio=4")
-            media.addOption(":compressor-makeup-gain=9")
-        }
-        if request.startMs > 0 { media.addOption(":start-time=\(request.startMs / 1000)") }
-        player.media = media
+        slaveFiles = []
+        pendingTracks = nil
+        player.media = makeMedia(startMs: request.startMs)
         applyNightEqualizer()
+        applyAdjust()
         player.play()
         player.currentAudioPlaybackDelay = audioDelayMs * 1000
         Task { await loadExtras(request) }
@@ -207,6 +208,7 @@ final class PlayerModel: ObservableObject {
         timeMs = newTime
         lengthMs = Int64(player.media?.length.intValue ?? 0)
         refreshTracks()
+        restorePendingTracks()
         autoSelectSubtitle()
         if info != nil { refreshInfo() }
         saveProgress(force: false)
@@ -329,6 +331,76 @@ final class PlayerModel: ObservableObject {
     func setAudioDelay(_ ms: Int) {
         audioDelayMs = max(-3_000, min(3_000, ms))
         player.currentAudioPlaybackDelay = audioDelayMs * 1000
+    }
+
+    /// Oynayan adres için VLC medyası: önbellek, gece modu sıkıştırıcısı, görüntü stüdyosu filtreleri.
+    private func makeMedia(startMs: Int64) -> VLCMedia {
+        let media = VLCMedia(url: request.url)
+        media.addOption(":network-caching=3000")
+        // Gece modu: VLC'nin sıkıştırıcısı (modül yoksa VLC filtreyi atlayıp oynatmaya devam eder).
+        if nightMode {
+            media.addOption(":audio-filter=compressor")
+            media.addOption(":compressor-threshold=-24")
+            media.addOption(":compressor-ratio=4")
+            media.addOption(":compressor-makeup-gain=9")
+        }
+        // Görüntü stüdyosu: keskinlik ve gren (modül yoksa VLC filtreyi atlar).
+        loadedLookOptions = look.mediaOptions
+        for option in loadedLookOptions { media.addOption(option) }
+        if startMs > 0 { media.addOption(":start-time=\(startMs / 1000)") }
+        return media
+    }
+
+    // MARK: Görüntü stüdyosu (7.16)
+
+    /// Ayar kaydedilir; parlaklık/kontrast/doygunluk hemen, keskinlik ve gren "Şimdi uygula" ya da sıradaki açılışta.
+    func setLook(_ value: VideoLook) {
+        look = value.clamped()
+        look.save()
+        applyAdjust()
+    }
+
+    /// Keskinlik ya da gren oynayan medyada kurulu olandan farklı.
+    var lookNeedsReload: Bool { look.mediaOptions != loadedLookOptions }
+
+    /// VLC'nin adjust filtresi (VLCKit 3.6 `adjustFilter`); nötrse kapalı.
+    private func applyAdjust() {
+        let filter = player.adjustFilter
+        guard look.needsAdjust else {
+            if filter.isEnabled { filter.isEnabled = false }
+            return
+        }
+        filter.isEnabled = true
+        filter.brightness.value = NSNumber(value: look.vlcBrightness)
+        filter.contrast.value = NSNumber(value: look.vlcContrast)
+        filter.saturation.value = NSNumber(value: look.vlcSaturation)
+    }
+
+    /// Keskinlik/gren filtreleri yalnız yüklemede kurulur: aynı konumdan yeniden açılır; ses ve altyazı
+    /// seçimi, eklenen altyazı dosyaları ve gecikmeler korunur.
+    func applyLookNow() {
+        guard lookNeedsReload else { return }
+        let position = max(0, timeMs - 1_000)
+        let slaves = slaveFiles
+        pendingTracks = (currentAudio, currentSubtitle)
+        buffering = true
+        stallTicks = 0
+        player.media = makeMedia(startMs: position)
+        applyNightEqualizer()
+        applyAdjust()
+        player.play()
+        player.currentAudioPlaybackDelay = audioDelayMs * 1000
+        player.currentVideoSubTitleDelay = subtitleDelayMs * 1000
+        if rate != 1 { player.rate = rate }
+        for url in slaves { _ = player.addPlaybackSlave(url, type: .subtitle, enforce: false) }
+    }
+
+    /// Yeniden açılıştan sonra izler belirince eski seçim geri verilir (bir kez).
+    private func restorePendingTracks() {
+        guard let pending = pendingTracks, playing, !audioTracks.isEmpty else { return }
+        pendingTracks = nil
+        if pending.audio >= 0, audioTracks.contains(where: { $0.id == pending.audio }) { player.currentAudioTrackIndex = pending.audio }
+        if subtitleTracks.contains(where: { $0.id == pending.subtitle }) { player.currentVideoSubTitleIndex = pending.subtitle }
     }
 
     /// Gece modu: ekolayzer hemen, sıkıştırıcı sıradaki yüklemede (VLC filtresi oynatma başında kurulur).
@@ -462,6 +534,7 @@ final class PlayerModel: ObservableObject {
             let directory = FileManager.default.temporaryDirectory.appendingPathComponent("altyazi", isDirectory: true)
             let local = await SubtitleFiles.save(url, in: directory, name: UUID().uuidString) ?? url
             _ = player.addPlaybackSlave(local, type: .subtitle, enforce: true)
+            if local.isFileURL { slaveFiles.append(local) }
         }
     }
 
