@@ -532,7 +532,7 @@ struct PlatformsView: View {
                 .font(Theme.title(38))
                 .foregroundStyle(entry.row.rank == 1 ? Theme.accent : Theme.textSecondary)
                 .frame(width: 46)
-            PosterImage(path: match?.posterPath, title: entry.row.label).frame(width: 52)
+            PosterImage(path: match?.posterPath, title: entry.row.label).frame(width: PosterSize.mac(52))
             VStack(alignment: .leading, spacing: 4) {
                 Text(match?.title ?? entry.row.label).font(Theme.body(15).weight(.semibold)).foregroundStyle(Theme.text).lineLimit(2)
                 movement(entry)

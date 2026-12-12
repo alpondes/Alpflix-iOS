@@ -128,6 +128,9 @@ enum PosterSize {
     /// Seri bölümündeki numaralı afiş.
     static var series: CGFloat { Platform.isMac ? 150 : 112 }
 
+    /// Mac'te büyütülen sabit görsel ölçüsü (iPhone/iPad'de aynı).
+    static func mac(_ value: CGFloat) -> CGFloat { Platform.isMac ? value * 1.45 : value }
+
     /// Afiş ızgarası sütunları.
     static func grid(regular: Bool) -> [GridItem] {
         if Platform.isMac { return [GridItem(.adaptive(minimum: 180, maximum: 240), spacing: 16, alignment: .top)] }

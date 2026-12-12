@@ -296,7 +296,7 @@ struct TrueStorySection: View {
                             HStack(alignment: .top, spacing: 12) {
                                 if let thumb = item.summary?.thumbnail {
                                     RemoteImage(url: thumb) { $0.resizable().aspectRatio(contentMode: .fill) } placeholder: { Theme.surfaceHigh }
-                                        .frame(width: 56, height: 56)
+                                        .frame(width: PosterSize.mac(56), height: PosterSize.mac(56))
                                         .clipShape(RoundedRectangle(cornerRadius: 10))
                                 }
                                 VStack(alignment: .leading, spacing: 3) {

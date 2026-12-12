@@ -77,7 +77,7 @@ struct ExtrasSection: View {
                     .padding(10)
                     .background(Theme.background.opacity(0.7), in: Circle())
             }
-            .frame(width: 208, height: 117)
+            .frame(width: PosterSize.mac(208), height: PosterSize.mac(117))
             .clipShape(RoundedRectangle(cornerRadius: Theme.posterRadius, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: Theme.posterRadius, style: .continuous).strokeBorder(Theme.hairline, lineWidth: 1))
             Text(Extras.label(video).uppercaseTr).font(Theme.mono(10)).foregroundStyle(Theme.accent)

@@ -176,6 +176,10 @@ MobileVLCKit kamera/mikrofon yakalama API'lerini bağlar, açıklama yoksa App S
 3.26.1: Mac'te afişler büyük (`PosterSize` in `Components.swift`: satır 200, ızgara 180–240, liste 76, seri 150; iPhone/iPad aynı);
 `SectionTitle(inset:)` — boşluklu kabın içinde `inset: false` (yapım sayfası bölümleri, ödül sezonu: çift girinti kaldırıldı); arama kutusu
 hep görünür (`.navigationBarDrawer(displayMode: .always)`); kütüphane menüsünde uzun adlar küçülerek sığar.
+3.26.2: Mac'te ana sayfa dışındaki ekranlarda yazılar büyük — `Components/MacText.swift` (`.macText()`: Mac'te `dynamicTypeSize(.xxLarge)`;
+Geist `Font.custom` Dinamik Yazı'yla ölçeklenir; Keşfet/Ara/Kütüphane/Ayarlar kökleri ve `AppDestinations`'taki bütün sayfalar; ana sayfa kökü
+hariç; iPhone/iPad'de kullanıcı ayarı). Kalan sabit görseller Mac'te ×1,45 (`PosterSize.mac`: istatistik, gazete, galaksi, kartlar, kişi,
+oyuncu, bölüm görseli, müzik, ekstralar, Top 10). İstatistikte grafik/çubuklar Mac'te büyük; türler ve en çok izlenen diziler geniş ekranda yan yana.
 Hesap ve sunucu yok; veri cihazda tek JSON (`LibraryStore`).
 
 ## Kurallar (Android ile aynı)

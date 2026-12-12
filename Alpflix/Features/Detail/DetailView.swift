@@ -499,7 +499,7 @@ struct DetailView: View {
                                 } placeholder: {
                                     Theme.surfaceHigh
                                 }
-                                .frame(width: 72, height: 72)
+                                .frame(width: PosterSize.mac(72), height: PosterSize.mac(72))
                                 .clipShape(Circle())
                                 Text(person.name).font(Theme.body(12)).foregroundStyle(Theme.text).lineLimit(2).multilineTextAlignment(.center)
                                 if let role = person.character, !role.isEmpty {
@@ -535,7 +535,7 @@ struct EpisodeRow: View {
                     } placeholder: {
                         Theme.surfaceHigh
                     }
-                    .frame(width: 128, height: 72)
+                    .frame(width: PosterSize.mac(128), height: PosterSize.mac(72))
                     .clipShape(RoundedRectangle(cornerRadius: 8))
                     .opacity(watched ? 0.5 : 1)
                     VStack(alignment: .leading, spacing: 4) {

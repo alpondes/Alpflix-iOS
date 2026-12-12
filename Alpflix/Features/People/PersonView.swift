@@ -63,7 +63,7 @@ struct PersonView: View {
                 } placeholder: {
                     Theme.surfaceHigh
                 }
-                .frame(width: 110, height: 150)
+                .frame(width: PosterSize.mac(110), height: PosterSize.mac(150))
                 .clipShape(RoundedRectangle(cornerRadius: Theme.posterRadius))
                 VStack(alignment: .leading, spacing: 8) {
                     Text(p.name).font(Theme.title(24)).foregroundStyle(Theme.text)

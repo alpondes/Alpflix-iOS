@@ -142,59 +142,66 @@ struct StatsView: View {
                                 AxisValueLabel().font(Theme.mono(10)).foregroundStyle(Theme.textSecondary)
                             }
                         }
-                        .frame(height: 180)
+                        .frame(height: PosterSize.mac(180))
                     }
                     .padding(.horizontal, Theme.gutter)
                 }
-                if !summary.genres.isEmpty {
-                    BentoTile(padding: 18) {
-                        TileLabel(text: L.statsGenres)
-                        let maxMinutes = Double(max(1, summary.genres.first?.minutes ?? 1))
-                        VStack(spacing: 10) {
-                            ForEach(summary.genres) { share in
-                                let minutes = share.minutes
-                                HStack(spacing: 10) {
-                                    Text(share.name).font(Theme.body(14)).foregroundStyle(Theme.text).frame(width: 110, alignment: .leading)
-                                    GeometryReader { geo in
-                                        ZStack(alignment: .leading) {
-                                            Capsule().fill(Theme.surfaceHigh)
-                                            Capsule()
-                                                .fill(Theme.accent)
-                                                .frame(width: max(6, geo.size.width * Double(minutes) / maxMinutes))
+                // Türler ve en çok izlenen diziler: geniş ekranda (iPad, Mac) yan yana.
+                let pair = sizeClass == .regular
+                    ? AnyLayout(HStackLayout(alignment: .top, spacing: Theme.tileGap))
+                    : AnyLayout(VStackLayout(spacing: Theme.tileGap))
+                pair {
+                    if !summary.genres.isEmpty {
+                        BentoTile(padding: 18) {
+                            TileLabel(text: L.statsGenres)
+                            let maxMinutes = Double(max(1, summary.genres.first?.minutes ?? 1))
+                            VStack(spacing: 10) {
+                                ForEach(summary.genres) { share in
+                                    let minutes = share.minutes
+                                    HStack(spacing: 10) {
+                                        Text(share.name).font(Theme.body(14)).foregroundStyle(Theme.text).frame(width: PosterSize.mac(110), alignment: .leading)
+                                        GeometryReader { geo in
+                                            ZStack(alignment: .leading) {
+                                                Capsule().fill(Theme.surfaceHigh)
+                                                Capsule()
+                                                    .fill(Theme.accent)
+                                                    .frame(width: max(6, geo.size.width * Double(minutes) / maxMinutes))
+                                            }
                                         }
+                                        .frame(height: PosterSize.mac(6))
+                                        Text(hoursText(minutes)).font(Theme.mono(12)).foregroundStyle(Theme.textSecondary).frame(width: PosterSize.mac(64), alignment: .trailing)
                                     }
-                                    .frame(height: 6)
-                                    Text(hoursText(minutes)).font(Theme.mono(12)).foregroundStyle(Theme.textSecondary).frame(width: 64, alignment: .trailing)
                                 }
                             }
                         }
+                        .frame(maxWidth: .infinity, alignment: .top)
                     }
-                    .padding(.horizontal, Theme.gutter)
-                }
-                if !summary.topSeries.isEmpty {
-                    BentoTile(padding: 18) {
-                        TileLabel(text: L.statsTopSeries)
-                        VStack(spacing: 12) {
-                            ForEach(Array(summary.topSeries.enumerated()), id: \.element.id) { index, item in
-                                NavigationLink(value: item.ref) {
-                                    HStack(spacing: 12) {
-                                        Text("\(index + 1)")
-                                            .font(Theme.title(26))
-                                            .foregroundStyle(index == 0 ? Theme.accent : Theme.textSecondary)
-                                            .frame(width: 30)
-                                        PosterImage(path: item.ref.posterPath, title: item.ref.title, size: "w185").frame(width: 36)
-                                        Text(item.ref.title).font(Theme.body(15)).foregroundStyle(Theme.text).lineLimit(1)
-                                        Spacer()
-                                        Text(L.statsEpisodes(item.episodes)).font(Theme.mono(12)).foregroundStyle(Theme.textSecondary)
+                    if !summary.topSeries.isEmpty {
+                        BentoTile(padding: 18) {
+                            TileLabel(text: L.statsTopSeries)
+                            VStack(spacing: 12) {
+                                ForEach(Array(summary.topSeries.enumerated()), id: \.element.id) { index, item in
+                                    NavigationLink(value: item.ref) {
+                                        HStack(spacing: 12) {
+                                            Text("\(index + 1)")
+                                                .font(Theme.title(26))
+                                                .foregroundStyle(index == 0 ? Theme.accent : Theme.textSecondary)
+                                                .frame(width: PosterSize.mac(30))
+                                            PosterImage(path: item.ref.posterPath, title: item.ref.title, size: "w185").frame(width: PosterSize.mac(36))
+                                            Text(item.ref.title).font(Theme.body(15)).foregroundStyle(Theme.text).lineLimit(1)
+                                            Spacer()
+                                            Text(L.statsEpisodes(item.episodes)).font(Theme.mono(12)).foregroundStyle(Theme.textSecondary)
+                                        }
+                                        .contentShape(Rectangle())
                                     }
-                                    .contentShape(Rectangle())
+                                    .buttonStyle(.plain)
                                 }
-                                .buttonStyle(.plain)
                             }
                         }
+                        .frame(maxWidth: .infinity, alignment: .top)
                     }
-                    .padding(.horizontal, Theme.gutter)
                 }
+                .padding(.horizontal, Theme.gutter)
                 if let busiest = summary.busiestDay {
                     BentoTile {
                         TileLabel(text: L.dashBusiest)

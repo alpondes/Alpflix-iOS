@@ -52,7 +52,7 @@ struct GazetteView: View {
                         BentoTile(padding: 16) {
                             Text((h.mediaType == "tv" ? L.gazetteHeadlineSeries : L.gazetteHeadlineMovie).uppercaseTr).font(Theme.body(11).weight(.semibold)).tracking(1).foregroundStyle(Theme.accent)
                             HStack(alignment: .top, spacing: 14) {
-                                PosterImage(path: h.poster, title: h.title, size: "w342").frame(width: 110)
+                                PosterImage(path: h.poster, title: h.title, size: "w342").frame(width: PosterSize.mac(110))
                                 VStack(alignment: .leading, spacing: 6) {
                                     Text(h.title).font(Theme.title(24)).foregroundStyle(Theme.text)
                                     Text(h.episodes > 0 ? L.gazetteHeadlineEpisodes(h.episodes, h.minutes / 60) : L.gazetteHeadlineMinutes(h.minutes / 60, h.minutes % 60))
@@ -99,7 +99,7 @@ struct GazetteView: View {
                         BentoTile(padding: 16) {
                             Text(L.gazetteClassic).font(Theme.title(17)).foregroundStyle(Theme.text)
                             HStack(spacing: 12) {
-                                PosterImage(path: classic.poster, title: classic.title, size: "w185").frame(width: 60)
+                                PosterImage(path: classic.poster, title: classic.title, size: "w185").frame(width: PosterSize.mac(60))
                                 VStack(alignment: .leading, spacing: 4) {
                                     Text(classic.title).font(Theme.body(15).weight(.semibold)).foregroundStyle(Theme.text)
                                     if let y = classic.year { Text(String(y)).font(Theme.mono(12)).foregroundStyle(Theme.textSecondary) }

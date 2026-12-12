@@ -248,7 +248,7 @@ struct SoundtrackSection: View {
                         RemoteImage(url: album.artwork) { $0.resizable().aspectRatio(contentMode: .fill) } placeholder: {
                             ZStack { Theme.surfaceHigh; Image(systemName: "music.note").foregroundStyle(Theme.textSecondary) }
                         }
-                        .frame(width: 96, height: 96)
+                        .frame(width: PosterSize.mac(96), height: PosterSize.mac(96))
                         .clipShape(RoundedRectangle(cornerRadius: 10))
                         VStack(alignment: .leading, spacing: 4) {
                             Text(album.name).font(Theme.body(16).weight(.semibold)).foregroundStyle(Theme.text).lineLimit(2)

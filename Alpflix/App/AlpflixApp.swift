@@ -210,19 +210,19 @@ struct RootView: View {
         if #available(iOS 18.0, *) {
             TabView(selection: selection) {
                 Tab(L.tabHome, systemImage: "house", value: 0) { stack(HomeView(), path: homePath) }
-                Tab(L.tabDiscover, systemImage: "safari", value: 1) { stack(DiscoverView()) }
-                Tab(L.tabSearch, systemImage: "magnifyingglass", value: 2) { stack(SearchView()) }
-                Tab(L.tabLibrary, systemImage: "rectangle.stack", value: 3) { stack(LibraryView()) }
-                Tab(L.tabSettings, systemImage: "gearshape", value: 4) { stack(SettingsView()) }
+                Tab(L.tabDiscover, systemImage: "safari", value: 1) { stack(DiscoverView().macText()) }
+                Tab(L.tabSearch, systemImage: "magnifyingglass", value: 2) { stack(SearchView().macText()) }
+                Tab(L.tabLibrary, systemImage: "rectangle.stack", value: 3) { stack(LibraryView().macText()) }
+                Tab(L.tabSettings, systemImage: "gearshape", value: 4) { stack(SettingsView().macText()) }
             }
             .tabViewStyle(.sidebarAdaptable)
         } else {
             TabView(selection: selection) {
                 stack(HomeView(), path: homePath).tabItem { Label(L.tabHome, systemImage: "house") }.tag(0)
-                tab(DiscoverView(), L.tabDiscover, "safari").tag(1)
-                tab(SearchView(), L.tabSearch, "magnifyingglass").tag(2)
-                tab(LibraryView(), L.tabLibrary, "rectangle.stack").tag(3)
-                tab(SettingsView(), L.tabSettings, "gearshape").tag(4)
+                tab(DiscoverView().macText(), L.tabDiscover, "safari").tag(1)
+                tab(SearchView().macText(), L.tabSearch, "magnifyingglass").tag(2)
+                tab(LibraryView().macText(), L.tabLibrary, "rectangle.stack").tag(3)
+                tab(SettingsView().macText(), L.tabSettings, "gearshape").tag(4)
             }
         }
     }
@@ -246,13 +246,14 @@ struct RootView: View {
 struct AppDestinations: ViewModifier {
     func body(content: Content) -> some View {
         content
-            .navigationDestination(for: MediaRef.self) { DetailView(ref: $0) }
-            .navigationDestination(for: SourcesRoute.self) { SourcesView(route: $0) }
-            .navigationDestination(for: PlatformsRoute.self) { PlatformsView(initialTab: $0.tab) }
-            .navigationDestination(for: DownloadsRoute.self) { _ in DownloadsView() }
-            .navigationDestination(for: PersonRoute.self) { PersonView(personId: $0.id) }
-            .navigationDestination(for: AwardsRoute.self) { AwardsView(initial: $0.body) }
+            .navigationDestination(for: MediaRef.self) { DetailView(ref: $0).macText() }
+            .navigationDestination(for: SourcesRoute.self) { SourcesView(route: $0).macText() }
+            .navigationDestination(for: PlatformsRoute.self) { PlatformsView(initialTab: $0.tab).macText() }
+            .navigationDestination(for: DownloadsRoute.self) { _ in DownloadsView().macText() }
+            .navigationDestination(for: PersonRoute.self) { PersonView(personId: $0.id).macText() }
+            .navigationDestination(for: AwardsRoute.self) { AwardsView(initial: $0.body).macText() }
             .navigationDestination(for: DiscoverTool.self) { tool in
+                Group {
                 switch tool {
                 case .timeMachine: TimeMachineView()
                 case .eraMachine: EraMachineView()
@@ -260,8 +261,11 @@ struct AppDestinations: ViewModifier {
                 case .galaxy: GalaxyView()
                 case .shorts: ShortsView()
                 }
+                }
+                .macText()
             }
             .navigationDestination(for: LibraryRoute.self) { route in
+                Group {
                 switch route {
                 case .lists: ListsView()
                 case .list(let id): ListDetailView(listId: id)
@@ -279,6 +283,8 @@ struct AppDestinations: ViewModifier {
                 case .cards: CardsView()
                 case .gazette: GazetteView()
                 }
+                }
+                .macText()
             }
     }
 }

@@ -167,7 +167,7 @@ struct GalaxyView: View {
         NavigationStack {
             VStack(alignment: .leading, spacing: 14) {
                 HStack(alignment: .top, spacing: 14) {
-                    PosterImage(path: star.poster, title: star.title, size: "w185").frame(width: 90)
+                    PosterImage(path: star.poster, title: star.title, size: "w185").frame(width: PosterSize.mac(90))
                     VStack(alignment: .leading, spacing: 6) {
                         Text(star.title).font(Theme.title(20)).foregroundStyle(Theme.text)
                         if let y = star.year { Text(String(y)).font(Theme.mono(12)).foregroundStyle(Theme.textSecondary) }
@@ -299,7 +299,7 @@ struct CardsView: View {
                     switch tab {
                     case 0:
                         Text(L.cardsCount(cards.count)).font(Theme.mono(12)).foregroundStyle(Theme.textSecondary)
-                        LazyVGrid(columns: [GridItem(.adaptive(minimum: 104), spacing: 12)], spacing: 14) {
+                        LazyVGrid(columns: [GridItem(.adaptive(minimum: PosterSize.mac(104)), spacing: 12)], spacing: 14) {
                             ForEach(cards.reversed()) { card in
                                 NavigationLink(value: card.ref) { cardView(card) }.buttonStyle(.plain)
                             }
@@ -373,7 +373,7 @@ struct CardsView: View {
                             PosterImage(path: album.cards[i].poster, title: album.cards[i].title, size: "w185").frame(width: 44)
                         } else {
                             RoundedRectangle(cornerRadius: 8).strokeBorder(Theme.hairline, style: StrokeStyle(lineWidth: 1, dash: [3]))
-                                .frame(width: 44, height: 66)
+                                .frame(width: PosterSize.mac(44), height: PosterSize.mac(66))
                         }
                     }
                 }
@@ -392,7 +392,7 @@ struct CardsView: View {
         } else {
             let opened = pack.filter { keys.contains($0.key) }.count
             Text(L.cardsPackNote(opened, pack.count)).font(Theme.body(13)).foregroundStyle(Theme.textSecondary)
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 104), spacing: 12)], spacing: 14) {
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: PosterSize.mac(104)), spacing: 12)], spacing: 14) {
                 ForEach(pack, id: \.key) { rec in
                     NavigationLink(value: rec.ref) {
                         VStack(alignment: .leading, spacing: 5) {

@@ -52,7 +52,7 @@ struct LibraryView: View {
             (L.downloads, "arrow.down.circle", LibraryRoute.downloads),
             (L.hiddenTitle, "eye.slash", LibraryRoute.hidden),
         ]
-        return LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 10)], spacing: 10) {
+        return LazyVGrid(columns: [GridItem(.adaptive(minimum: PosterSize.mac(150)), spacing: 10)], spacing: 10) {
             ForEach(items.indices, id: \.self) { index in
                 let item = items[index]
                 NavigationLink(value: item.2) {
