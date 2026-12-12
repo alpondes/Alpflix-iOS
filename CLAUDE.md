@@ -168,6 +168,11 @@ dizi verilmezse en son izlenen, yarım kalan kaldığı yerden; `NextUp.route`, 
 `.backgroundTask(.appRefresh)`, en erken 6 saatte bir; arka plana geçerken istenir): yeni bölüm bildirimleri yeniden kurulur, hatırlatıcı
 bildirimleri eşitlenir (`ReminderScheduler.plan/resync` testli), widget özeti tazelenir. Info.plist `fetch` ve `BGTaskSchedulerPermittedIdentifiers`.
 Yedek işi değildir.
+3.26 (Aşama 9.4): ATS — genel `NSAllowsArbitraryLoads` kalır (herkese açık HTTP eklenti/altyazı adresleri önceden bilinemez;
+`...ForMedia`, `...InWebContent` ya da `NSAllowsLocalNetworking` eklenirse iOS genel izni yok sayar ve HTTP eklentiler bozulur), bilinen
+alanlarda (TMDB, Wikidata/Vikipedi, iTunes, YouTube, TheIntroDB, introdb.app, Wyzie, Trakt, Netflix, GitHub) `NSExceptionDomains` ile HTTPS ve
+TLS 1.2 zorunlu (`TransportSecurityTests`). VLC kendi ağ katmanını kullanır, ATS'den etkilenmez. Kamera/mikrofon izin metinleri kalır:
+MobileVLCKit kamera/mikrofon yakalama API'lerini bağlar, açıklama yoksa App Store yüklemeyi reddeder; uygulama ikisini de kullanmaz.
 Hesap ve sunucu yok; veri cihazda tek JSON (`LibraryStore`).
 
 ## Kurallar (Android ile aynı)
