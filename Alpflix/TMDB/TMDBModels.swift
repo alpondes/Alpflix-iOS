@@ -169,6 +169,12 @@ struct TMDBDetail: Codable {
     /// Başarımlar için ülke (3.5): dizide köken ülke, filmde yapım ülkeleri.
     var originCountry: [String]? = nil
     var productionCountries: [TMDBCountry]? = nil
+    /// Ödül sezonunda tanınırlık sırası (3.7).
+    var voteCount: Int? = nil
+    /// Konu etiketleri ("Gerçek hikâyesi"; 3.7): filmde `keywords`, dizide `results`.
+    var keywords: TMDBKeywords? = nil
+
+    var keywordNames: [String] { (keywords?.keywords ?? keywords?.results ?? []).map(\.name) }
 
     /// Ad kuralıyla seçilen PNG logo (Türk yapımında Türkçe, yabancıda İngilizce, yoksa dilsiz).
     var logoPath: String? {
@@ -326,4 +332,14 @@ struct TMDBLogo: Codable, Hashable {
 struct TMDBCountry: Codable, Hashable {
     /// JSON'da "iso_3166_1" (snake_case dönüşümüyle iso31661).
     let iso31661: String
+}
+
+struct TMDBKeywords: Codable, Hashable {
+    struct Keyword: Codable, Hashable {
+        let id: Int
+        let name: String
+    }
+
+    var keywords: [Keyword]? = nil
+    var results: [Keyword]? = nil
 }

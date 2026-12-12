@@ -175,6 +175,13 @@ struct DetailView: View {
             .padding(.horizontal, Theme.gutter)
             if ref.type == .tv { seasons(d, full) }
             cast(d)
+            // Ödüller ve gerçek hikâyesi (3.7, Android ile aynı).
+            VStack(alignment: .leading, spacing: 20) {
+                TitleAwardsSection(ref: full)
+                TrueStorySection(detail: d, type: ref.type)
+            }
+            .frame(maxWidth: sizeClass == .regular ? 860 : .infinity, alignment: .leading)
+            .padding(.horizontal, Theme.gutter)
             if ref.type == .movie, let collection = d.belongsToCollection {
                 SeriesSection(collectionId: collection.id, currentId: ref.tmdbId)
                     .frame(maxWidth: sizeClass == .regular ? 860 : .infinity, alignment: .leading)

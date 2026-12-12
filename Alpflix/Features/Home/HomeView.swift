@@ -169,6 +169,8 @@ struct HomeView: View {
                     if !network.online { offlineSection }
                     // Pano: her şey bir arada (2.0).
                     HomeDashboard()
+                    // Ödül sezonu (3.7): sezonu süren kurumların son töreni.
+                    AwardSeasonSection()
                     if let error = model.error, network.online {
                         MessageView(text: error) { Task { await model.load(force: true) } }
                     }

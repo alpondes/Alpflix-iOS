@@ -916,4 +916,46 @@ enum L {
     static let worldMapPick = "Ülke seç"
     static let loadFailed = "Yüklenemedi. Bağlantını kontrol et."
     static let discoverTools = "Keşif araçları"
+
+    // 3.7: ödül arşivi, ödül sezonu, gerçek hikâyesi (Aşama 7.12)
+    static let awardBodyNames: [String: String] = [
+        "OSCAR": "Oscar",
+        "GOLDEN_GLOBE": "Altın Küre",
+        "BAFTA": "BAFTA",
+        "BERLIN": "Berlin",
+        "CANNES": "Cannes",
+        "VENICE": "Venedik",
+        "EMMY": "Emmy",
+        "ALTIN_PORTAKAL": "Altın Portakal",
+    ]
+    static let awardsTitle = "Ödül arşivi"
+    static let awardsRefresh = "Ödülleri tazele"
+    static let awardsHunts = "Ödül avı"
+    static let awardsArchive = "Yıllara göre"
+    static let awardsHuntAll = "Tüm kazananlar"
+    static let awardsHuntRecent = "Son beş törenin adayları"
+    static let awardsShowList = "Listeyi göster"
+    static let awardsHideList = "Listeyi gizle"
+    static let awardsWon = "Kazandı"
+    static let awardsNominated = "Aday"
+    static let awardsWatched = "İzlendi"
+    static let awardsLoading = "Ödüller Wikidata'dan alınıyor; ilk seferde birkaç dakika sürebilir."
+    static let awardsUpdating = "Ödüller tazeleniyor…"
+    static let awardsFailed = "Ödüller alınamadı. Bağlantıyı denetleyip tazele."
+    static let awardsEmpty = "Bu kurum için kayıt bulunamadı."
+    static let awardSeasonCaption = "Ödül sezonu"
+    static let awardSeasonArchive = "Arşiv"
+    static let titleAwardsTitle = "Ödüller"
+    static let titleAwardsLess = "Daha az göster"
+    static let trueStoryTitle = "Gerçek hikâyesi"
+    static let trueStorySubtitle = "Yapımın anlattığı gerçek kişiler ve olaylar"
+    static let trueStoryPerson = "Gerçek kişi"
+    static let trueStoryEvent = "Gerçek olay"
+    static let trueStoryOrganization = "Kurum"
+    static func awardsHuntDecade(_ decade: String) -> String { "Kazananlar · \(decade)" }
+    static func awardSeasonTitle(_ body: String, _ year: Int) -> String { "\(body) \(year)" }
+    static func titleAwardsSummary(_ wins: Int, _ nominations: Int) -> String { "\(wins) ödül · \(nominations) adaylık" }
+    static func titleAwardsMore(_ n: Int) -> String { "\(n) tane daha" }
+    static let awardsSource = "Kaynak: Wikidata (CC0) ve Vikipedi (CC BY-SA)."
+    static let trueStoryWikipedia = "Vikipedi'de oku"
 }

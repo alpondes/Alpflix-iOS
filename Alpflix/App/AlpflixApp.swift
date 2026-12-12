@@ -214,6 +214,7 @@ struct RootView: View {
                 .navigationDestination(for: PlatformsRoute.self) { PlatformsView(initialTab: $0.tab) }
                 .navigationDestination(for: DownloadsRoute.self) { _ in DownloadsView() }
                 .navigationDestination(for: PersonRoute.self) { PersonView(personId: $0.id) }
+                .navigationDestination(for: AwardsRoute.self) { AwardsView(initial: $0.body) }
                 .navigationDestination(for: DiscoverTool.self) { tool in
                     switch tool {
                     case .timeMachine: TimeMachineView()
