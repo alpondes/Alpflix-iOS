@@ -161,6 +161,7 @@ struct RootView: View {
         } message: {
             Text(alerts.message ?? "")
         }
+        .onOpenURL { openLink($0) }
         .onChange(of: scenePhase, initial: true) { _, phase in
             LanSyncEngine.shared.setActive(phase == .active)
         }
@@ -178,12 +179,24 @@ struct RootView: View {
         Binding(get: { nav.selection }, set: { nav.selection = $0 })
     }
 
+    private var homePath: Binding<NavigationPath> {
+        Binding(get: { nav.homePath }, set: { nav.homePath = $0 })
+    }
+
+    /// Widget'a dokunuldu (8.1): yapım sayfası Ana Sayfa'da açılır.
+    private func openLink(_ url: URL) {
+        guard let link = WidgetLink.parse(url) else { return }
+        let ref = store.titles["\(link.type.rawValue):\(link.tmdbId)"]?.ref
+            ?? MediaRef(tmdbId: link.tmdbId, type: link.type, title: "", posterPath: nil, backdropPath: nil, year: nil)
+        nav.open(ref)
+    }
+
     /// iOS 18+: geniş pencerede (iPad, Mac) kenar çubuğuna dönüşebilen sekmeler; iPhone'da alt çubuk aynı kalır.
     @ViewBuilder
     private var tabs: some View {
         if #available(iOS 18.0, *) {
             TabView(selection: selection) {
-                Tab(L.tabHome, systemImage: "house", value: 0) { stack(HomeView()) }
+                Tab(L.tabHome, systemImage: "house", value: 0) { stack(HomeView(), path: homePath) }
                 Tab(L.tabDiscover, systemImage: "safari", value: 1) { stack(DiscoverView()) }
                 Tab(L.tabSearch, systemImage: "magnifyingglass", value: 2) { stack(SearchView()) }
                 Tab(L.tabLibrary, systemImage: "rectangle.stack", value: 3) { stack(LibraryView()) }
@@ -192,7 +205,7 @@ struct RootView: View {
             .tabViewStyle(.sidebarAdaptable)
         } else {
             TabView(selection: selection) {
-                tab(HomeView(), L.tabHome, "house").tag(0)
+                stack(HomeView(), path: homePath).tabItem { Label(L.tabHome, systemImage: "house") }.tag(0)
                 tab(DiscoverView(), L.tabDiscover, "safari").tag(1)
                 tab(SearchView(), L.tabSearch, "magnifyingglass").tag(2)
                 tab(LibraryView(), L.tabLibrary, "rectangle.stack").tag(3)
@@ -205,45 +218,55 @@ struct RootView: View {
         stack(content).tabItem { Label(title, systemImage: icon) }
     }
 
-    private func stack<V: View>(_ content: V) -> some View {
-        NavigationStack {
-            content
-                .background(Theme.background.ignoresSafeArea())
-                .navigationDestination(for: MediaRef.self) { DetailView(ref: $0) }
-                .navigationDestination(for: SourcesRoute.self) { SourcesView(route: $0) }
-                .navigationDestination(for: PlatformsRoute.self) { PlatformsView(initialTab: $0.tab) }
-                .navigationDestination(for: DownloadsRoute.self) { _ in DownloadsView() }
-                .navigationDestination(for: PersonRoute.self) { PersonView(personId: $0.id) }
-                .navigationDestination(for: AwardsRoute.self) { AwardsView(initial: $0.body) }
-                .navigationDestination(for: DiscoverTool.self) { tool in
-                    switch tool {
-                    case .timeMachine: TimeMachineView()
-                    case .eraMachine: EraMachineView()
-                    case .worldMap: WorldMapView()
-                    case .galaxy: GalaxyView()
-                    case .shorts: ShortsView()
-                    }
-                }
-                .navigationDestination(for: LibraryRoute.self) { route in
-                    switch route {
-                    case .lists: ListsView()
-                    case .list(let id): ListDetailView(listId: id)
-                    case .following: FollowingView()
-                    case .calendar: CalendarView()
-                    case .stats: StatsView()
-                    case .hidden: HiddenTitlesView()
-                    case .homeLayout: HomeLayoutView()
-                    case .traktImport: TraktImportView()
-                    case .downloads: DownloadsView()
-                    case .sync: SyncView()
-                    case .sourceRules: SourceRulesView()
-                    case .achievements: AchievementsView()
-                    case .tournament: TournamentView()
-                    case .cards: CardsView()
-                    case .gazette: GazetteView()
-                    }
-                }
+    /// Sekme yığını; Ana Sayfa'nınki widget bağlantıları için yol tutar (8.1).
+    @ViewBuilder
+    private func stack<V: View>(_ content: V, path: Binding<NavigationPath>? = nil) -> some View {
+        if let path {
+            NavigationStack(path: path) { content.background(Theme.background.ignoresSafeArea()).modifier(AppDestinations()) }
+        } else {
+            NavigationStack { content.background(Theme.background.ignoresSafeArea()).modifier(AppDestinations()) }
         }
+    }
+}
+
+/// Bütün sekmelerin ortak gezinme hedefleri.
+struct AppDestinations: ViewModifier {
+    func body(content: Content) -> some View {
+        content
+            .navigationDestination(for: MediaRef.self) { DetailView(ref: $0) }
+            .navigationDestination(for: SourcesRoute.self) { SourcesView(route: $0) }
+            .navigationDestination(for: PlatformsRoute.self) { PlatformsView(initialTab: $0.tab) }
+            .navigationDestination(for: DownloadsRoute.self) { _ in DownloadsView() }
+            .navigationDestination(for: PersonRoute.self) { PersonView(personId: $0.id) }
+            .navigationDestination(for: AwardsRoute.self) { AwardsView(initial: $0.body) }
+            .navigationDestination(for: DiscoverTool.self) { tool in
+                switch tool {
+                case .timeMachine: TimeMachineView()
+                case .eraMachine: EraMachineView()
+                case .worldMap: WorldMapView()
+                case .galaxy: GalaxyView()
+                case .shorts: ShortsView()
+                }
+            }
+            .navigationDestination(for: LibraryRoute.self) { route in
+                switch route {
+                case .lists: ListsView()
+                case .list(let id): ListDetailView(listId: id)
+                case .following: FollowingView()
+                case .calendar: CalendarView()
+                case .stats: StatsView()
+                case .hidden: HiddenTitlesView()
+                case .homeLayout: HomeLayoutView()
+                case .traktImport: TraktImportView()
+                case .downloads: DownloadsView()
+                case .sync: SyncView()
+                case .sourceRules: SourceRulesView()
+                case .achievements: AchievementsView()
+                case .tournament: TournamentView()
+                case .cards: CardsView()
+                case .gazette: GazetteView()
+                }
+            }
     }
 }
 

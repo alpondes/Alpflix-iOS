@@ -136,6 +136,7 @@ final class HomeModel {
             }
         }
         continueItems = items.sorted { $0.at > $1.at }
+        WidgetFeed.update(continue: continueItems)
     }
 }
 

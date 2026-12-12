@@ -14,6 +14,14 @@ final class AppNavigation {
         return 0
     }()
 
+    /// Ana Sayfa yığını (widget bağlantısıyla yapım sayfası açmak için; 8.1).
+    var homePath = NavigationPath()
+
+    func open(_ ref: MediaRef) {
+        selection = 0
+        homePath = NavigationPath([ref])
+    }
+
     /// ⌘F: arama sekmesine geçilir ve arama alanı odaklanır (her istekte artar).
     var searchRequest = 0
 

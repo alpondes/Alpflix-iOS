@@ -17,6 +17,7 @@ final class DashboardModel {
 
     func loadCalendar(_ store: LibraryStore) async {
         week = await EpisodeCalendar.load(store)
+        WidgetFeed.update(calendar: week ?? [])
     }
 
     func loadNetwork() async {

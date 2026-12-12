@@ -121,6 +121,12 @@ sessiz başlar; Listeye ekle, İlgilenmiyorum, Detay; gömmesi kapalı video ak�
 VLC adjust filtresiyle oynarken, keskinlik ve film greni VLC sharpen/grain filtreleri yüklemede ("Şimdi uygula" aynı konumdan yeniden
 açar, ses/altyazı seçimi korunur). Sıcaklık yok (VLCKit 3'te renk sıcaklığı filtresi yok; Gece ön ayarı sıcaklıksız). Kendi giriş/jenerik
 tespiti yapılmadı: VLCKit 3 çözülmüş ses örneklerini vermiyor (Android'deki `AudioTap` karşılığı yok); atlama TheIntroDB/introdb.app'ten.
+3.12 (Aşama 8.1): widget'lar — `AlpflixWidgets` eklentisi (`com.alpflix.ios.widgets`): Bu akşam, Sıradaki bölüm, Geri sayım; ana ekran
+(küçük/orta) ve kilit ekranı. Veri `Shared/WidgetSnapshot.swift` (testli) + `Shared/WidgetShare.swift`: App Group yerine (kullanıcı kararı)
+ortak anahtar zinciri grubu `$(AppIdentifierPrefix)com.alpflix.shared` (`Config/*.entitlements`; profillerde zaten izinli, kayıt gerekmez).
+Uygulama yazar: `Features/Widgets/WidgetFeed.swift` (ana sayfa takvimi ve İzlemeye devam et yüklenince). Dokununca `alpflix://title/<tür>/<id>`
+→ Ana Sayfa yığınında yapım sayfası (`AppNavigation.open`). Widget metinleri `AlpflixWidgets/WidgetStrings.swift` (`WL`; `L` eklentide
+derlenmez). TestFlight eklentinin kimliğini ve profilini kendisi oluşturur.
 Hesap ve sunucu yok; veri cihazda tek JSON (`LibraryStore`).
 
 ## Kurallar (Android ile aynı)
