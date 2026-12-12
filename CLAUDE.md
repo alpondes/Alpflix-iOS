@@ -140,6 +140,9 @@ görsel ve özet; menüde İzleyeceklerime ekle, İlgilenmiyorum).
 3.17 (Aşama 8.7): yapım sayfasında Ekstralar — `Features/Detail/ExtrasSection.swift` (`Extras.pick/label` testli: TMDB videolarından kamera
 arkası, yapım, hatalı çekimler, klipler/silinmiş sahneler, açılış; fragmanlar hariç, en çok 20), dokununca resmî YouTube gömme oynatıcısı
 denetimli ve döngüsüz (`YouTubeEmbed(controls:loop:)`), gömmesi kapalıysa YouTube'da aç.
+3.18 (Aşama 8.8): ana sayfada Sabitlenenler satırı — yapım sayfasında Daha fazla → "Ana sayfaya sabitle" (`LibraryStore.togglePin`,
+`AppData.pinned`, eski veride boş); satır `HomeRow.pinned`, ana sayfa düzeninden taşınır/gizlenir; sonradan eklenen satırlar kayıtlı sıraya
+varsayılan yerlerinde girer (`LibraryStore.homeRows(saved:)`, testli). Sabitlenenler Wi-Fi eşitlemesine girmez (Android'de yok).
 Hesap ve sunucu yok; veri cihazda tek JSON (`LibraryStore`).
 
 ## Kurallar (Android ile aynı)

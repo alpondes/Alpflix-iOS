@@ -79,12 +79,14 @@ struct AppData: Codable, Equatable {
     /// Eklentilerin eklenme zamanı (anahtar `SyncAddons.key`) ve kaldırılan eklentiler (2.2.1).
     var syncAddonAt: [String: Int64] = [:]
     var syncAddonRemovals: [SyncAddon] = []
+    /// Ana sayfaya sabitlenenler (8.8), son sabitlenen önce.
+    var pinned: [MediaRef] = []
 
     init() {}
 
     private enum CodingKeys: String, CodingKey {
         case titles, events, progress, addons, dismissedContinue, reminders, lists, hidden, following, homeOrder, homeHidden, facts
-        case syncStatusAt, syncDeletions, syncAddonAt, syncAddonRemovals
+        case syncStatusAt, syncDeletions, syncAddonAt, syncAddonRemovals, pinned
     }
 
     init(from decoder: Decoder) throws {
@@ -105,6 +107,7 @@ struct AppData: Codable, Equatable {
         syncDeletions = (try? c.decodeIfPresent([SyncDeletion].self, forKey: .syncDeletions)) ?? []
         syncAddonAt = (try? c.decodeIfPresent([String: Int64].self, forKey: .syncAddonAt)) ?? [:]
         syncAddonRemovals = (try? c.decodeIfPresent([SyncAddon].self, forKey: .syncAddonRemovals)) ?? []
+        pinned = (try? c.decodeIfPresent([MediaRef].self, forKey: .pinned)) ?? []
     }
 }
 
@@ -218,12 +221,13 @@ struct EpisodeRef: Hashable, Comparable, Codable {
 
 /// Ana sayfa satırları (sırası ve görünürlüğü Ayarlar'dan).
 enum HomeRow: String, CaseIterable, Identifiable {
-    case continueWatching, watchlist, seasonal, trending, turkeyPlatforms, turkishSeries, turkishMovies, popularMovies, popularSeries, following
+    case pinned, continueWatching, watchlist, seasonal, trending, turkeyPlatforms, turkishSeries, turkishMovies, popularMovies, popularSeries, following
 
     var id: String { rawValue }
 
     var label: String {
         switch self {
+        case .pinned: return L.homePinned
         case .continueWatching: return L.continueWatching
         case .watchlist: return L.watchlist
         case .seasonal: return L.homeSeasonal
