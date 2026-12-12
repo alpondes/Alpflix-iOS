@@ -340,6 +340,19 @@ actor TMDBClient {
         return page.results.compactMap { $0.ref(fallback: .movie) }
     }
 
+    // MARK: Seri (7.4, Alptrack'teki gibi)
+
+    /// Serinin filmleri: adlar kuralla, yayın sırasıyla (tarihsizler sonda); diske de yazılır (internetsiz açılış).
+    func collection(_ id: Int) async throws -> FilmSeries {
+        let raw: TMDBCollection = try await cached("collection-\(id)") { try await get("collection/\(id)") }
+        let parts = await raw.parts.concurrentMap(limit: 6) { item -> SeriesPart? in
+            guard let ref = await TMDBClient.shared.named(item, fallback: .movie) else { return nil }
+            let day = (item.releaseDate ?? "").count >= 10 ? String(item.releaseDate!.prefix(10)) : nil
+            return SeriesPart(ref: ref, releaseDate: day)
+        }
+        return FilmSeries(id: raw.id, name: raw.name, parts: FilmSeries.releaseOrder(parts.compactMap { $0 }))
+    }
+
     // MARK: Kişi
 
     func person(_ id: Int) async throws -> TMDBPerson {
