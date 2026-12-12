@@ -87,6 +87,22 @@ enum SkipSegments {
         [SkipKind.intro, .recap, .credits].contains { kind in !segments.contains { $0.kind == kind } }
     }
 
+    /// Oynatılan yapımın parçaları: önce TheIntroDB, eksik tür varsa introdb.app (VLC ve AVPlayer yolu ortak).
+    static func load(_ request: PlayRequest) async -> [SkipSegment] {
+        var found: [SkipSegment] = []
+        if let url = url(tmdbId: request.ref.tmdbId, season: request.season, episode: request.episode),
+           let data = try? await HTTP.data(url, timeout: 10) {
+            found = parse(data, season: request.season, episode: request.episode)
+        }
+        if incomplete(found),
+           let url = introDbURL(imdbId: request.imdbId, season: request.season, episode: request.episode),
+           let data = try? await HTTP.data(url, timeout: 10) {
+            let second = parseIntroDb(data)
+            if !second.isEmpty { found = merge(found, second) }
+        }
+        return found
+    }
+
     static func active(_ segments: [SkipSegment], position: Int64, duration: Int64) -> SkipSegment? {
         guard duration > 0 else { return nil }
         return segments.first { $0.contains(position, duration) }
