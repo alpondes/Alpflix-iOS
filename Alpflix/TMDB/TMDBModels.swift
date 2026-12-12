@@ -42,6 +42,8 @@ struct TMDBItem: Codable, Hashable {
     let originalName: String?
     /// Karışık listelerde (dönem makinesi) türü bilinmeyen kayıt için; TMDB yanıtında yok.
     var mediaTypeHint: MediaType? = nil
+    /// Tür kimlikleri (galaksi kümeleri; 3.9).
+    var genreIds: [Int]? = nil
 
     /// [fallback]: liste uç noktası türü bildirmiyorsa (movie/popular gibi).
     func ref(fallback: MediaType? = nil) -> MediaRef? {

@@ -29,4 +29,5 @@ enum SettingsKeys {
     static let externalPlayer = "external_player"
     static let finishedSeriesShown = "finished_series_shown"
     static let achievementsSeen = "achievements_seen"
+    static let expeditions = "galaxy_expeditions"
 }
