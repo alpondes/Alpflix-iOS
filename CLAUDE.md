@@ -164,6 +164,10 @@ dizi verilmezse en son izlenen, yarım kalan kaldığı yerden; `NextUp.route`, 
 `TitleEntity`/`TitleQuery` (kütüphanede Türkçe harf/aksan duyarsız arama `IntentSearch` testli), `AlpflixShortcuts`. Spotlight: iOS 18'de
 `IndexedEntity` + `indexAppEntities`, iOS 17'de Core Spotlight öğeleri (`onContinueUserActivity`); kütüphane değişince yenilenir.
 `LibraryStore.current` etkin kütüphane. App Intents başlıkları ve kestirme cümleleri derlemede okunduğu için bu dosyada sabit Türkçe metin.
+3.25 (Aşama 9.3): arka plan yenilemesi — `Core/BackgroundRefresh.swift` (BGAppRefreshTask `com.alpflix.ios.refresh`, SwiftUI
+`.backgroundTask(.appRefresh)`, en erken 6 saatte bir; arka plana geçerken istenir): yeni bölüm bildirimleri yeniden kurulur, hatırlatıcı
+bildirimleri eşitlenir (`ReminderScheduler.plan/resync` testli), widget özeti tazelenir. Info.plist `fetch` ve `BGTaskSchedulerPermittedIdentifiers`.
+Yedek işi değildir.
 Hesap ve sunucu yok; veri cihazda tek JSON (`LibraryStore`).
 
 ## Kurallar (Android ile aynı)
