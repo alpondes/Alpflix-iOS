@@ -53,7 +53,7 @@ struct PlaybackProgress: Codable, Hashable {
 
 /// Bütün kullanıcı verisi. Okuma esnektir: sonradan eklenen alanlar eski dosyada yoksa boş başlar
 /// (yeni sürüm eski veriyi asla silmez).
-struct AppData: Codable {
+struct AppData: Codable, Equatable {
     var titles: [String: TrackedTitle] = [:]
     var events: [WatchEvent] = []
     var progress: [String: PlaybackProgress] = [:]

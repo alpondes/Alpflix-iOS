@@ -35,18 +35,19 @@ struct SeasonalTheme {
 }
 
 @MainActor
-final class HomeModel: ObservableObject {
-    @Published var trending: [MediaRef] = []
-    @Published var movies: [MediaRef] = []
-    @Published var series: [MediaRef] = []
-    @Published var turkeyPlatforms: [MediaRef] = []
-    @Published var turkishSeries: [MediaRef] = []
-    @Published var turkishMovies: [MediaRef] = []
-    @Published var seasonal: [MediaRef] = []
-    @Published var seasonalTitle: String?
-    @Published var followingNew: [MediaRef] = []
-    @Published var continueItems: [ContinueItem] = []
-    @Published var error: String?
+@Observable
+final class HomeModel {
+    var trending: [MediaRef] = []
+    var movies: [MediaRef] = []
+    var series: [MediaRef] = []
+    var turkeyPlatforms: [MediaRef] = []
+    var turkishSeries: [MediaRef] = []
+    var turkishMovies: [MediaRef] = []
+    var seasonal: [MediaRef] = []
+    var seasonalTitle: String?
+    var followingNew: [MediaRef] = []
+    var continueItems: [ContinueItem] = []
+    var error: String?
     private var loaded = false
 
     func load(force: Bool = false) async {
@@ -139,17 +140,17 @@ final class HomeModel: ObservableObject {
 }
 
 struct HomeView: View {
-    @EnvironmentObject private var store: LibraryStore
-    @EnvironmentObject private var profiles: ProfileStore
-    @StateObject private var model = HomeModel()
+    @Environment(LibraryStore.self) private var store
+    @Environment(ProfileStore.self) private var profiles
+    @State private var model = HomeModel()
     /// "İzlemeye devam et"te basılı tutup Detaylar: yapımın sayfası.
     @State private var detailsRef: MediaRef?
-    @ObservedObject private var network = NetworkStatus.shared
-    @ObservedObject private var downloads = DownloadStore.shared
+    private var network = NetworkStatus.shared
+    private var downloads = DownloadStore.shared
     @State private var playingLocal: PlayRequest?
 
     private var continueKey: String {
-        "\(profiles.activeId)|\(store.data.events.count)|\(store.data.progress.count)|\(store.data.dismissedContinue.count)|\(store.data.progress.values.map(\.updatedAt).max()?.timeIntervalSince1970 ?? 0)"
+        "\(profiles.activeId)|\(store.events.count)|\(store.progress.count)|\(store.dismissedContinue.count)|\(store.progress.values.map(\.updatedAt).max()?.timeIntervalSince1970 ?? 0)"
     }
 
     var body: some View {
@@ -188,12 +189,12 @@ struct HomeView: View {
         }
         .task { await model.load() }
         .navigationDestination(item: $detailsRef) { DetailView(ref: $0) }
-        .fullScreenCover(item: $playingLocal) { request in PlaybackScreen(request: request).environmentObject(store) }
+        .fullScreenCover(item: $playingLocal) { request in PlaybackScreen(request: request).environment(store) }
         .onChange(of: network.online) { _, online in
             // Bağlantı gelince boş kalan satırlar yeniden yüklenir.
             if online { Task { await model.load(force: true) } }
         }
-        .task(id: store.data.following.count) { await model.loadFollowing(store.following) }
+        .task(id: store.followingPeople.count) { await model.loadFollowing(store.following) }
         .task { await EpisodeAlerts.refreshIfNeeded(store) }
         .task { await store.fillMissingPosters() }
         .task(id: continueKey) { await model.refreshContinue(store) }
@@ -312,7 +313,7 @@ struct ContinueRow: View {
 /// Ana sayfanın üst köşesindeki takvim ve profil düğmeleri; görselin üstündeyken cam daireler.
 struct HomeTopButtons: View {
     var glass: Bool
-    @EnvironmentObject private var profiles: ProfileStore
+    @Environment(ProfileStore.self) private var profiles
 
     var body: some View {
         HStack(spacing: 10) {

@@ -20,11 +20,12 @@ struct PlayRequest: Identifiable, Hashable {
 }
 
 @MainActor
-final class SourcesModel: ObservableObject {
-    @Published var items: [StreamCandidate] = []
-    @Published var loading = true
-    @Published var imdbId: String?
-    @Published var error: String?
+@Observable
+final class SourcesModel {
+    var items: [StreamCandidate] = []
+    var loading = true
+    var imdbId: String?
+    var error: String?
 
     func load(_ route: SourcesRoute, addons: [InstalledAddon]) async {
         loading = true
@@ -46,9 +47,9 @@ final class SourcesModel: ObservableObject {
 /// Eklentilerden gelen kaynaklar; hazır (debrid önbelleğinde) ve yüksek çözünürlüklüler önce.
 struct SourcesView: View {
     let route: SourcesRoute
-    @EnvironmentObject private var store: LibraryStore
-    @StateObject private var model = SourcesModel()
-    @ObservedObject private var downloads = DownloadStore.shared
+    @Environment(LibraryStore.self) private var store
+    @State private var model = SourcesModel()
+    private var downloads = DownloadStore.shared
     @State private var playing: PlayRequest?
     @State private var notice: String?
 
@@ -113,7 +114,7 @@ struct SourcesView: View {
         .task { await model.load(route, addons: store.addons) }
         .fullScreenCover(item: $playing) { request in
             PlaybackScreen(request: request)
-                .environmentObject(store)
+                .environment(store)
         }
     }
 

@@ -2,8 +2,8 @@ import SwiftUI
 
 /// Profiller: geçiş, ekleme, ad, PIN, silme.
 struct ProfilesView: View {
-    @EnvironmentObject private var profiles: ProfileStore
-    @EnvironmentObject private var store: LibraryStore
+    @Environment(ProfileStore.self) private var profiles
+    @Environment(LibraryStore.self) private var store
     @State private var newName = ""
     @State private var adding = false
     @State private var renaming: Profile?
@@ -115,8 +115,8 @@ struct ProfilesView: View {
 
 /// PIN'li profille açılışta kilit ekranı; başka profile de geçilebilir.
 struct ProfileGate: View {
-    @EnvironmentObject private var profiles: ProfileStore
-    @EnvironmentObject private var store: LibraryStore
+    @Environment(ProfileStore.self) private var profiles
+    @Environment(LibraryStore.self) private var store
     @State private var pin = ""
     @State private var wrong = false
 

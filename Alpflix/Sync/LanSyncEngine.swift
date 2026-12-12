@@ -1,4 +1,4 @@
-import Combine
+import Observation
 import CryptoKit
 import Foundation
 import Network
@@ -8,24 +8,35 @@ enum SyncError: Error {
     case closed, timeout, badFrame
 }
 
+/// Devamın bir kez sürdürülmesi (bağlantı durumu farklı iş parçacıklarından gelebilir).
+private final class ResumeOnce: @unchecked Sendable {
+    private let lock = NSLock()
+    private var done = false
+
+    /// İlk çağrıda true, sonrakilerde false.
+    func claim() -> Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        if done { return false }
+        done = true
+        return true
+    }
+}
+
 /// Uzunluk önekli çerçeveler (4 bayt big-endian + içerik) ve bağlantı yardımcıları.
 enum FrameIO {
     /// Durum dinleyicisi kurulup bağlantı başlatılır; hazır olunca döner.
     static func start(_ connection: NWConnection, queue: DispatchQueue) async throws {
         try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
-            var resumed = false
+            let once = ResumeOnce()
             connection.stateUpdateHandler = { state in
-                guard !resumed else { return }
                 switch state {
                 case .ready:
-                    resumed = true
-                    continuation.resume()
+                    if once.claim() { continuation.resume() }
                 case .failed(let error), .waiting(let error):
-                    resumed = true
-                    continuation.resume(throwing: error)
+                    if once.claim() { continuation.resume(throwing: error) }
                 case .cancelled:
-                    resumed = true
-                    continuation.resume(throwing: SyncError.closed)
+                    if once.claim() { continuation.resume(throwing: SyncError.closed) }
                 default:
                     break
                 }
@@ -89,7 +100,8 @@ enum FrameIO {
 /// duyurulur, aynı eşleştirme kodlu cihazları arar ve kaldığın yerleri, izlemeleri, silmeleri, durumları ve
 /// "İzlemeye devam et"ten kaldırmaları karşılıklı birleştirir. Bulut/hesap yok; trafik AES-GCM şifreli.
 @MainActor
-final class LanSyncEngine: ObservableObject {
+@Observable
+final class LanSyncEngine {
     static let shared = LanSyncEngine()
     static let serviceType = "_alpflix._tcp"
 
@@ -104,20 +116,21 @@ final class LanSyncEngine: ObservableObject {
         case profileMismatch, locked, connection
     }
 
-    @Published private(set) var paired = false
-    @Published private(set) var running = false
-    @Published private(set) var peers: [Peer] = []
-    @Published private(set) var lastSync: Date?
-    @Published private(set) var lastPeerName: String?
-    @Published private(set) var lastChanges = 0
-    @Published private(set) var problem: Problem?
+    private(set) var paired = false
+    private(set) var running = false
+    private(set) var peers: [Peer] = []
+    private(set) var lastSync: Date?
+    private(set) var lastPeerName: String?
+    private(set) var lastChanges = 0
+    private(set) var problem: Problem?
 
-    private weak var store: LibraryStore?
-    private weak var profiles: ProfileStore?
+    @ObservationIgnored private weak var store: LibraryStore?
+    @ObservationIgnored private weak var profiles: ProfileStore?
     private var listener: NWListener?
     private var browser: NWBrowser?
     private var timer: Timer?
-    private var changes: AnyCancellable?
+    /// Yerel değişiklikleri 4 sn biriktirip öbür cihazlara gönderen bekleme.
+    @ObservationIgnored private var changeTask: Task<Void, Never>?
     private var lastFingerprint = ""
     private var busy = false
     private var active = false
@@ -131,10 +144,10 @@ final class LanSyncEngine: ObservableObject {
     }
 
     private enum Keys {
-        static let code = "local_sync_code"
-        static let device = "local_sync_device"
-        static let last = "sync_last"
-        static let peerPrefix = "sync_peer_"
+        static let code = SettingsKeys.syncCode
+        static let device = SettingsKeys.syncDevice
+        static let last = SettingsKeys.syncLast
+        static let peerPrefix = SettingsKeys.syncPeerPrefix
     }
 
     var deviceId: String {
@@ -156,9 +169,15 @@ final class LanSyncEngine: ObservableObject {
         self.store = store
         self.profiles = profiles
         // Yerel değişiklik: 4 sn birikmeyle öbür cihazlara.
-        changes = store.$data
-            .debounce(for: .seconds(4), scheduler: RunLoop.main)
-            .sink { [weak self] _ in self?.localChanged() }
+        store.onChange = { [weak self] in
+            guard let self else { return }
+            self.changeTask?.cancel()
+            self.changeTask = Task { @MainActor [weak self] in
+                try? await Task.sleep(nanoseconds: 4_000_000_000)
+                guard !Task.isCancelled else { return }
+                self?.localChanged()
+            }
+        }
     }
 
     func setActive(_ on: Bool) {
@@ -282,7 +301,12 @@ final class LanSyncEngine: ObservableObject {
 
     private func decode(_ frame: Data, key: SymmetricKey) -> SyncDoc? {
         guard let plain = SyncCrypto.open(frame, key: key) else { return nil }
-        return try? JSONDecoder().decode(SyncDoc.self, from: plain)
+        do {
+            return try JSONDecoder().decode(SyncDoc.self, from: plain)
+        } catch {
+            Log.sync.error("Eşitleme belgesi çözülemedi: \(error.localizedDescription, privacy: .public)")
+            return nil
+        }
     }
 
     /// Bu cihaz başlatır: belgesini gönderir, karşının (birleştirilmiş) belgesini alıp uygular.

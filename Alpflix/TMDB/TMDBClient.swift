@@ -103,7 +103,7 @@ actor TMDBClient {
     // MARK: Ad kuralı (Android ile aynı)
 
     /// en-US adları; kalıcı (yapım adı değişmez).
-    private var englishNames: [String: String] = UserDefaults.standard.dictionary(forKey: "english_titles") as? [String: String] ?? [:]
+    private var englishNames: [String: String] = UserDefaults.standard.dictionary(forKey: SettingsKeys.englishTitles) as? [String: String] ?? [:]
 
     /// Türk yapımı özgün (Türkçe) adıyla, İngilizce yapım özgün adıyla, diğerleri İngilizce adıyla;
     /// İngilizce ad alınamazsa Latin harfli özgün ad, o da yoksa TMDB'nin Türkçe adı.
@@ -136,7 +136,7 @@ actor TMDBClient {
               let english = (names.title ?? names.name)?.trimmingCharacters(in: .whitespaces),
               !english.isEmpty, Self.isLatin(english) else { return nil }
         englishNames[ref.id] = english
-        UserDefaults.standard.set(englishNames, forKey: "english_titles")
+        UserDefaults.standard.set(englishNames, forKey: SettingsKeys.englishTitles)
         return english
     }
 
@@ -454,18 +454,3 @@ struct TMDBReleaseDates: Decodable {
     let results: [Country]
 }
 
-enum SettingsKeys {
-    static let tmdbToken = "tmdb_token"
-    static let subtitleLanguage = "subtitle_language"
-    static let autoPlayNext = "auto_play_next"
-    static let nightMode = "night_mode"
-    static let stillWatchingEpisodes = "still_watching_episodes"
-    static let episodeAlerts = "episode_alerts"
-    static let wyzieKey = "local_wyzie_key"
-    static let subtitleSize = "subtitle_size"
-    static let subtitleColor = "subtitle_color"
-    static let subtitleBold = "subtitle_bold"
-    static let traktClientId = "local_trakt_client_id"
-    static let traktUser = "trakt_user"
-    static let downloadQuality = "download_quality"
-}

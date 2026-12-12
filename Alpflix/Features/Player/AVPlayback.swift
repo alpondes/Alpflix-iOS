@@ -45,13 +45,15 @@ struct PlaybackScreen: View {
 /// AVPlayer yolu: kaldığın yer 10 sn'de bir kaydedilir, %90'da (ya da jeneriğin başında) izlendi sayılır, giriş/özet/
 /// jenerik atlanabilir. Now Playing bilgisini AVPlayerViewController kendisi yazar.
 @MainActor
+@Observable
+/// `ObservableObject` yalnız `@StateObject`'in tek seferlik (gecikmeli) oluşturması için; izleme @Observable ile.
 final class AVPlaybackModel: ObservableObject {
     let player: AVPlayer
     let request: PlayRequest
-    @Published var skip: SkipSegment?
-    @Published private(set) var timeMs: Int64 = 0
+    var skip: SkipSegment?
+    private(set) var timeMs: Int64 = 0
 
-    private weak var store: LibraryStore?
+    @ObservationIgnored private weak var store: LibraryStore?
     private var timeObserver: Any?
     private var endObserver: NSObjectProtocol?
     private var segments: [SkipSegment] = []
@@ -161,7 +163,6 @@ struct AVPlayerControllerView: UIViewControllerRepresentable {
 
     func updateUIViewController(_ controller: AVPlayerViewController, context: Context) {}
 
-    @MainActor
     final class Coordinator: NSObject, AVPlayerViewControllerDelegate {
         /// PiP'ten dönünce oynatıcı ekranı zaten açık: yalnız onay verilir.
         func playerViewController(_ playerViewController: AVPlayerViewController,
@@ -175,7 +176,7 @@ struct AVPlayerControllerView: UIViewControllerRepresentable {
 /// altta atlama düğmesi.
 struct AVPlaybackView: View {
     @Environment(\.dismiss) private var dismiss
-    @EnvironmentObject private var store: LibraryStore
+    @Environment(LibraryStore.self) private var store
     @StateObject private var model: AVPlaybackModel
     let onOpenInVLC: (Int64) -> Void
 

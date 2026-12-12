@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Ayarlar > Wi-Fi eşitleme: eşleştirme kodu, bulunan cihazlar, son eşitleme (Android ile aynı).
 struct SyncView: View {
-    @ObservedObject private var engine = LanSyncEngine.shared
+    private var engine = LanSyncEngine.shared
     @State private var shownCode: String?
     @State private var entering = false
     @State private var input = ""

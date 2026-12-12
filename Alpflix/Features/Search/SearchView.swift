@@ -1,11 +1,12 @@
 import SwiftUI
 
 @MainActor
-final class SearchModel: ObservableObject {
-    @Published var query = ""
-    @Published var results: [MediaRef] = []
-    @Published var searching = false
-    @Published var error: String?
+@Observable
+final class SearchModel {
+    var query = ""
+    var results: [MediaRef] = []
+    var searching = false
+    var error: String?
 
     func search() async {
         let text = query.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -28,7 +29,7 @@ final class SearchModel: ObservableObject {
 }
 
 struct SearchView: View {
-    @StateObject private var model = SearchModel()
+    @State private var model = SearchModel()
 
     var body: some View {
         ScrollView {

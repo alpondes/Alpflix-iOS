@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Ayarlar > Ana sayfa düzeni: satırların sırası (sürükle) ve görünürlüğü.
 struct HomeLayoutView: View {
-    @EnvironmentObject private var store: LibraryStore
+    @Environment(LibraryStore.self) private var store
     @State private var order: [HomeRow] = []
     @State private var hidden: Set<HomeRow> = []
 

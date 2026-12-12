@@ -49,6 +49,15 @@ jobs:
             CODE_SIGNING_ALLOWED=NO build 2>&1 | tee sim.log | grep -E "error:|BUILD (SUCCEEDED|FAILED)" || true
           grep -q "BUILD SUCCEEDED" sim.log
 
+      # Uygulamanın kendi kodundaki derleme uyarıları (Pods hariç): sayısı ve tekil liste.
+      - name: Derleme uyarıları
+        if: always()
+        run: |
+          test -f sim.log || exit 0
+          grep -E "warning:" sim.log | grep "/Alpflix/" | grep -v "/Pods/" | sed 's|^.*/Alpflix/|Alpflix/|' | sort -u > warnings.txt || true
+          echo "Uyarı sayısı: $(wc -l < warnings.txt | tr -d ' ')"
+          head -150 warnings.txt
+
       - name: Simülatör hatalarını özetle
         if: failure()
         run: grep -E "^/.*error:" sim.log | sed 's|^.*/Alpflix/|Alpflix/|' | sort -u | head -80 || true

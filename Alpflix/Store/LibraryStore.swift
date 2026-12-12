@@ -3,12 +3,75 @@ import SwiftUI
 
 /// Bütün kullanıcı verisi: cihazda tek JSON dosyası (Application Support/alpflix.json). Hesap yok, sunucu yok.
 @MainActor
-final class LibraryStore: ObservableObject {
-    @Published private(set) var data = AppData()
+@Observable
+final class LibraryStore {
+    // Veri alanları ayrı ayrı izlenir (@Observable): bir alan değişince yalnız onu okuyan ekranlar yenilenir.
+    // Diskteki biçim değişmedi: hepsi birlikte `AppData` olarak yazılır ve okunur.
+    private(set) var titles: [String: TrackedTitle] = [:]
+    private(set) var events: [WatchEvent] = []
+    private(set) var progress: [String: PlaybackProgress] = [:]
+    private(set) var addons: [InstalledAddon] = []
+    private(set) var dismissedContinue: [String: Date] = [:]
+    private(set) var reminderItems: [Reminder] = []
+    private(set) var lists: [UserList] = []
+    private(set) var hidden: [String: MediaRef] = [:]
+    private(set) var followingPeople: [FollowedPerson] = []
+    private(set) var homeOrder: [String] = []
+    private(set) var homeHidden: [String] = []
+    private(set) var facts: [String: TitleFacts] = [:]
+    private(set) var syncStatusAt: [String: Int64] = [:]
+    private(set) var syncDeletions: [SyncDeletion] = []
+    private(set) var syncAddonAt: [String: Int64] = [:]
+    private(set) var syncAddonRemovals: [SyncAddon] = []
 
-    private var fileURL: URL
+    /// Diske yazılan bütün veri (anlık görüntü).
+    var data: AppData {
+        var d = AppData()
+        d.titles = titles
+        d.events = events
+        d.progress = progress
+        d.addons = addons
+        d.dismissedContinue = dismissedContinue
+        d.reminders = reminderItems
+        d.lists = lists
+        d.hidden = hidden
+        d.following = followingPeople
+        d.homeOrder = homeOrder
+        d.homeHidden = homeHidden
+        d.facts = facts
+        d.syncStatusAt = syncStatusAt
+        d.syncDeletions = syncDeletions
+        d.syncAddonAt = syncAddonAt
+        d.syncAddonRemovals = syncAddonRemovals
+        return d
+    }
 
-    private var saveTask: Task<Void, Never>?
+    /// Yalnız değişen alanlar atanır (değişmeyen alanı okuyan ekran yenilenmez).
+    private func assign(_ d: AppData) {
+        if d.titles != titles { titles = d.titles }
+        if d.events != events { events = d.events }
+        if d.progress != progress { progress = d.progress }
+        if d.addons != addons { addons = d.addons }
+        if d.dismissedContinue != dismissedContinue { dismissedContinue = d.dismissedContinue }
+        if d.reminders != reminderItems { reminderItems = d.reminders }
+        if d.lists != lists { lists = d.lists }
+        if d.hidden != hidden { hidden = d.hidden }
+        if d.following != followingPeople { followingPeople = d.following }
+        if d.homeOrder != homeOrder { homeOrder = d.homeOrder }
+        if d.homeHidden != homeHidden { homeHidden = d.homeHidden }
+        if d.facts != facts { facts = d.facts }
+        if d.syncStatusAt != syncStatusAt { syncStatusAt = d.syncStatusAt }
+        if d.syncDeletions != syncDeletions { syncDeletions = d.syncDeletions }
+        if d.syncAddonAt != syncAddonAt { syncAddonAt = d.syncAddonAt }
+        if d.syncAddonRemovals != syncAddonRemovals { syncAddonRemovals = d.syncAddonRemovals }
+    }
+
+    /// Her yerel değişiklikte (Wi-Fi eşitlemesi dinler).
+    @ObservationIgnored var onChange: (() -> Void)?
+
+    @ObservationIgnored private var fileURL: URL
+
+    @ObservationIgnored private var saveTask: Task<Void, Never>?
 
     /// Profilin veri dosyası (Application Support).
     nonisolated static func fileURL(_ name: String) -> URL {
@@ -25,25 +88,44 @@ final class LibraryStore: ObservableObject {
     /// Başka profilin dosyasına geçer: bekleyen yazma hemen yapılır, yeni dosya okunur.
     func load(fileName: String) {
         saveTask?.cancel()
-        if let bytes = try? JSONEncoder().encode(data) { try? bytes.write(to: fileURL, options: .atomic) }
+        Self.write(data, to: fileURL)
         fileURL = Self.fileURL(fileName)
-        data = AppData()
+        assign(AppData())
         read()
     }
 
     private func read() {
         guard let bytes = try? Data(contentsOf: fileURL) else { return }
-        if let decoded = try? JSONDecoder().decode(AppData.self, from: bytes) {
-            data = decoded
-        } else {
-            // Okunamayan dosya üzerine yazılmasın: kenara alınır.
-            try? bytes.write(to: fileURL.deletingLastPathComponent().appendingPathComponent("alpflix-okunamayan-\(Int(Date().timeIntervalSince1970)).json"))
+        do {
+            assign(try JSONDecoder().decode(AppData.self, from: bytes))
+        } catch {
+            // Okunamayan dosya üzerine yazılmasın: kenara alınır, kullanıcıya söylenir.
+            Log.store.error("Veri dosyası okunamadı: \(error.localizedDescription, privacy: .public)")
+            let aside = fileURL.deletingLastPathComponent().appendingPathComponent("alpflix-okunamayan-\(Int(Date().timeIntervalSince1970)).json")
+            do { try bytes.write(to: aside) } catch { Log.store.error("Okunamayan dosya kenara alınamadı: \(error.localizedDescription, privacy: .public)") }
+            AppAlert.shared.show(L.dataReadFailed)
         }
     }
 
     private func mutate(_ change: (inout AppData) -> Void) {
-        change(&data)
+        var d = data
+        change(&d)
+        assign(d)
         scheduleSave()
+        onChange?()
+    }
+
+    /// JSON olarak yazar; başarısızsa kaydeder ve false döner.
+    @discardableResult
+    nonisolated static func write(_ snapshot: AppData, to url: URL) -> Bool {
+        do {
+            let bytes = try JSONEncoder().encode(snapshot)
+            try bytes.write(to: url, options: .atomic)
+            return true
+        } catch {
+            Log.store.error("Veri yazılamadı: \(error.localizedDescription, privacy: .public)")
+            return false
+        }
     }
 
     /// Kısa bekleyip diske yazar (art arda değişikliklerde tek yazma).
@@ -54,15 +136,17 @@ final class LibraryStore: ObservableObject {
         saveTask = Task.detached(priority: .utility) {
             try? await Task.sleep(nanoseconds: 400_000_000)
             if Task.isCancelled { return }
-            if let bytes = try? JSONEncoder().encode(snapshot) { try? bytes.write(to: url, options: .atomic) }
+            if !Self.write(snapshot, to: url) {
+                await MainActor.run { AppAlert.shared.show(L.dataSaveFailed) }
+            }
         }
     }
 
     // MARK: Kütüphane
 
-    func tracked(_ ref: MediaRef) -> TrackedTitle? { data.titles[ref.id] }
+    func tracked(_ ref: MediaRef) -> TrackedTitle? { titles[ref.id] }
 
-    func status(_ ref: MediaRef) -> TitleStatus? { data.titles[ref.id]?.status }
+    func status(_ ref: MediaRef) -> TitleStatus? { titles[ref.id]?.status }
 
     func setStatus(_ ref: MediaRef, _ status: TitleStatus?, imdbId: String? = nil) {
         mutate { d in
@@ -80,15 +164,15 @@ final class LibraryStore: ObservableObject {
     }
 
     func titles(with status: TitleStatus) -> [TrackedTitle] {
-        data.titles.values.filter { $0.status == status }.sorted { $0.addedAt > $1.addedAt }
+        titles.values.filter { $0.status == status }.sorted { $0.addedAt > $1.addedAt }
     }
 
     /// Kart bilgisi eksikse (yedekten gelen) TMDB'den gelenle tamamlar.
     /// Kart bilgisi eksikse (yedekten/Trakt'tan gelen) TMDB'den gelenle tamamlar: kütüphane, listeler ve kaldığın yerler.
     func updateRef(_ ref: MediaRef) {
-        let titleChange = data.titles[ref.id].map { merged($0.ref, ref) }.flatMap { $0 != data.titles[ref.id]?.ref ? $0 : nil }
-        let listChange = data.lists.contains { $0.items.contains { $0.ref.id == ref.id && merged($0.ref, ref) != $0.ref } }
-        let progressChange = data.progress.values.contains { $0.ref.id == ref.id && merged($0.ref, ref) != $0.ref }
+        let titleChange = titles[ref.id].map { merged($0.ref, ref) }.flatMap { $0 != titles[ref.id]?.ref ? $0 : nil }
+        let listChange = lists.contains { $0.items.contains { $0.ref.id == ref.id && merged($0.ref, ref) != $0.ref } }
+        let progressChange = progress.values.contains { $0.ref.id == ref.id && merged($0.ref, ref) != $0.ref }
         guard titleChange != nil || listChange || progressChange else { return }
         mutate { d in
             if let titleChange { d.titles[ref.id]?.ref = titleChange }
@@ -107,7 +191,7 @@ final class LibraryStore: ObservableObject {
     func refsMissingPoster(limit: Int = 40) -> [MediaRef] {
         var seen = Set<String>()
         var result: [MediaRef] = []
-        let all = data.titles.values.map(\.ref) + data.lists.flatMap { $0.items.map(\.ref) } + data.progress.values.map(\.ref)
+        let all = titles.values.map(\.ref) + lists.flatMap { $0.items.map(\.ref) } + progress.values.map(\.ref)
         for ref in all where ref.posterPath == nil && seen.insert(ref.id).inserted {
             result.append(ref)
             if result.count >= limit { break }
@@ -138,11 +222,11 @@ final class LibraryStore: ObservableObject {
     // MARK: İzleme geçmişi
 
     func isMovieWatched(_ id: Int) -> Bool {
-        data.events.contains { $0.type == .movie && $0.tmdbId == id }
+        events.contains { $0.type == .movie && $0.tmdbId == id }
     }
 
     func watchedEpisodes(_ tvId: Int) -> Set<EpisodeRef> {
-        Set(data.events.compactMap { (e: WatchEvent) -> EpisodeRef? in
+        Set(events.compactMap { (e: WatchEvent) -> EpisodeRef? in
             guard e.type == .tv, e.tmdbId == tvId, let s = e.season, let n = e.episode else { return nil }
             return EpisodeRef(season: s, episode: n)
         })
@@ -215,26 +299,26 @@ final class LibraryStore: ObservableObject {
     func syncDoc(device: String, deviceName: String, profile: String) -> SyncDoc {
         var doc = SyncDoc(device: device, deviceName: deviceName, profile: profile)
         let now = Date().ms
-        doc.progress = data.progress.values.map { p in
+        doc.progress = progress.values.map { p in
             SyncProgress(tmdbId: p.ref.tmdbId, type: p.ref.type.rawValue, season: p.season, episode: p.episode,
                          positionMs: p.positionMs, durationMs: p.durationMs, updatedAt: p.updatedAt.ms,
                          title: p.ref.title, poster: p.ref.posterPath, year: p.ref.year, imdbId: p.imdbId)
         }
-        doc.events = data.events.map { SyncEvent(tmdbId: $0.tmdbId, type: $0.type.rawValue, season: $0.season, episode: $0.episode, watchedAt: $0.watchedAt.ms) }
-        doc.eventDeletions = data.syncDeletions.filter { now - $0.at <= SyncMerge.keepMs }
-        doc.statuses = data.titles.values.map { t in
-            SyncStatus(tmdbId: t.ref.tmdbId, type: t.ref.type.rawValue, status: t.status?.rawValue, at: data.syncStatusAt[t.ref.id] ?? 0,
+        doc.events = events.map { SyncEvent(tmdbId: $0.tmdbId, type: $0.type.rawValue, season: $0.season, episode: $0.episode, watchedAt: $0.watchedAt.ms) }
+        doc.eventDeletions = syncDeletions.filter { now - $0.at <= SyncMerge.keepMs }
+        doc.statuses = titles.values.map { t in
+            SyncStatus(tmdbId: t.ref.tmdbId, type: t.ref.type.rawValue, status: t.status?.rawValue, at: syncStatusAt[t.ref.id] ?? 0,
                        title: t.ref.title, poster: t.ref.posterPath, year: t.ref.year, imdbId: t.imdbId)
         }
         // Kütüphaneden çıkarılanlar (durum kaldırıldı): öbür cihazda da kalksın.
-        for (key, at) in data.syncStatusAt where data.titles[key] == nil {
+        for (key, at) in syncStatusAt where titles[key] == nil {
             let parts = key.split(separator: ":")
             guard parts.count == 2, let id = Int(parts[1]) else { continue }
             doc.statuses.append(SyncStatus(tmdbId: id, type: String(parts[0]), status: nil, at: at))
         }
-        doc.dismissed = data.dismissedContinue.map { SyncDismissal(key: $0.key, at: $0.value.ms) }
-        doc.addons = data.addons.map { SyncAddon(url: $0.manifestUrl, at: data.syncAddonAt[SyncAddons.key($0.manifestUrl)] ?? 0) }
-            + data.syncAddonRemovals.filter { now - $0.at <= SyncMerge.keepMs }
+        doc.dismissed = dismissedContinue.map { SyncDismissal(key: $0.key, at: $0.value.ms) }
+        doc.addons = addons.map { SyncAddon(url: $0.manifestUrl, at: syncAddonAt[SyncAddons.key($0.manifestUrl)] ?? 0) }
+            + syncAddonRemovals.filter { now - $0.at <= SyncMerge.keepMs }
         return doc
     }
 
@@ -243,8 +327,8 @@ final class LibraryStore: ObservableObject {
     func applySync(_ incoming: SyncDoc, local: SyncDoc) -> Int {
         let plan = SyncMerge.plan(local: local, incoming: incoming, now: Date().ms)
         let dismissed = Dictionary(plan.dismissed.map { ($0.key, Date(ms: $0.at)) }, uniquingKeysWith: { a, b in max(a, b) })
-        let dismissedChanged = dismissed.mapValues(\.ms) != data.dismissedContinue.mapValues(\.ms)
-        let deletionsChanged = Set(plan.deletions) != Set(data.syncDeletions)
+        let dismissedChanged = dismissed.mapValues(\.ms) != dismissedContinue.mapValues(\.ms)
+        let deletionsChanged = Set(plan.deletions) != Set(syncDeletions)
         guard plan.changes > 0 || dismissedChanged || deletionsChanged else { return 0 }
         mutate { d in
             for p in plan.progressToUpsert {
@@ -287,11 +371,11 @@ final class LibraryStore: ObservableObject {
 
     /// Eşitlemeyi tetikleyen özet: yerel değişiklik olunca değişir.
     var syncFingerprint: String {
-        let progress = data.progress.values.map(\.updatedAt).max()?.timeIntervalSince1970 ?? 0
-        let events = data.events.map(\.watchedAt).max()?.timeIntervalSince1970 ?? 0
-        let statuses = data.syncStatusAt.values.max() ?? 0
-        let dismissed = data.dismissedContinue.values.max()?.timeIntervalSince1970 ?? 0
-        return "\(data.progress.count)|\(progress)|\(data.events.count)|\(events)|\(statuses)|\(data.syncDeletions.count)|\(data.dismissedContinue.count)|\(dismissed)|\(data.addons.count)|\(data.syncAddonRemovals.count)"
+        let progressAt = progress.values.map(\.updatedAt).max()?.timeIntervalSince1970 ?? 0
+        let eventsAt = events.map(\.watchedAt).max()?.timeIntervalSince1970 ?? 0
+        let statusesAt = syncStatusAt.values.max() ?? 0
+        let dismissedAt = dismissedContinue.values.max()?.timeIntervalSince1970 ?? 0
+        return "\(progress.count)|\(progressAt)|\(events.count)|\(eventsAt)|\(statusesAt)|\(syncDeletions.count)|\(dismissedContinue.count)|\(dismissedAt)|\(addons.count)|\(syncAddonRemovals.count)"
     }
 
     /// Dizinin bütün yayınlanmış bölümleri izlendiyse "Bitti".
@@ -303,13 +387,13 @@ final class LibraryStore: ObservableObject {
     }
 
     func lastWatched(_ tvId: Int) -> Date? {
-        data.events.filter { $0.type == .tv && $0.tmdbId == tvId }.map(\.watchedAt).max()
+        events.filter { $0.type == .tv && $0.tmdbId == tvId }.map(\.watchedAt).max()
     }
 
     // MARK: Kaldığın yer
 
     func progress(_ ref: MediaRef, season: Int?, episode: Int?) -> PlaybackProgress? {
-        data.progress[PlaybackProgress.key(ref.tmdbId, ref.type, season, episode)]
+        progress[PlaybackProgress.key(ref.tmdbId, ref.type, season, episode)]
     }
 
     func saveProgress(_ ref: MediaRef, imdbId: String?, season: Int?, episode: Int?, positionMs: Int64, durationMs: Int64) {
@@ -328,11 +412,11 @@ final class LibraryStore: ObservableObject {
 
     /// Yarım kalanlar (son kayıt yarımdan yeniyse eskimiş sayılır).
     func resumeItems() -> [PlaybackProgress] {
-        data.progress.values.filter { p in
+        progress.values.filter { p in
             guard p.fraction > 0.02, p.fraction < 0.95 else { return false }
-            let lastEvent = data.events.filter { $0.tmdbId == p.ref.tmdbId && $0.type == p.ref.type }.map(\.watchedAt).max()
+            let lastEvent = events.filter { $0.tmdbId == p.ref.tmdbId && $0.type == p.ref.type }.map(\.watchedAt).max()
             if let lastEvent, lastEvent >= p.updatedAt { return false }
-            if let dismissed = data.dismissedContinue[p.ref.id], dismissed >= p.updatedAt { return false }
+            if let dismissed = dismissedContinue[p.ref.id], dismissed >= p.updatedAt { return false }
             return true
         }.sorted { $0.updatedAt > $1.updatedAt }
     }
@@ -341,16 +425,16 @@ final class LibraryStore: ObservableObject {
     func recentSeries() -> [(MediaRef, Date)] {
         let since = Date().addingTimeInterval(-30 * 24 * 3600)
         var latest: [Int: Date] = [:]
-        for e in data.events where e.type == .tv && e.watchedAt >= since {
+        for e in events where e.type == .tv && e.watchedAt >= since {
             latest[e.tmdbId] = max(latest[e.tmdbId] ?? .distantPast, e.watchedAt)
         }
         return latest.compactMap { (entry: (key: Int, value: Date)) -> (MediaRef, Date)? in
             let id = entry.key
             let at = entry.value
             let key = "tv:\(id)"
-            if data.titles[key]?.status == .DROPPED { return nil }
-            if let dismissed = data.dismissedContinue[key], dismissed >= at { return nil }
-            let ref = data.titles[key]?.ref ?? MediaRef(tmdbId: id, type: .tv, title: "", posterPath: nil, backdropPath: nil, year: nil)
+            if titles[key]?.status == .DROPPED { return nil }
+            if let dismissed = dismissedContinue[key], dismissed >= at { return nil }
+            let ref = titles[key]?.ref ?? MediaRef(tmdbId: id, type: .tv, title: "", posterPath: nil, backdropPath: nil, year: nil)
             return (ref, at)
         }.sorted { $0.1 > $1.1 }
     }
@@ -360,10 +444,10 @@ final class LibraryStore: ObservableObject {
     /// Günü geçmemiş hatırlatıcılar, tarihe göre.
     var reminders: [Reminder] {
         let start = Calendar.current.startOfDay(for: Date())
-        return data.reminders.filter { $0.date >= start }.sorted { $0.date < $1.date }
+        return reminderItems.filter { $0.date >= start }.sorted { $0.date < $1.date }
     }
 
-    func hasReminder(_ id: String) -> Bool { data.reminders.contains { $0.id == id } }
+    func hasReminder(_ id: String) -> Bool { reminderItems.contains { $0.id == id } }
 
     /// Varsa kaldırır, yoksa kurar (bildirim izni ilk seferde istenir). Kurulduysa true.
     @discardableResult
@@ -385,7 +469,6 @@ final class LibraryStore: ObservableObject {
 
     // MARK: Listeler
 
-    var lists: [UserList] { data.lists }
 
     @discardableResult
     func createList(name: String, rule: SmartRule?) -> UUID {
@@ -407,7 +490,7 @@ final class LibraryStore: ObservableObject {
     func moveLists(from: IndexSet, to: Int) { mutate { $0.lists.move(fromOffsets: from, toOffset: to) } }
 
     func isInList(_ id: UUID, _ ref: MediaRef) -> Bool {
-        data.lists.first { $0.id == id }?.items.contains { $0.ref.id == ref.id } ?? false
+        lists.first { $0.id == id }?.items.contains { $0.ref.id == ref.id } ?? false
     }
 
     func toggleInList(_ id: UUID, _ ref: MediaRef) {
@@ -430,27 +513,27 @@ final class LibraryStore: ObservableObject {
 
     // MARK: İlgilenmiyorum
 
-    func isHidden(_ ref: MediaRef) -> Bool { data.hidden[ref.id] != nil }
+    func isHidden(_ ref: MediaRef) -> Bool { hidden[ref.id] != nil }
 
     func setHidden(_ ref: MediaRef, _ hidden: Bool) { mutate { $0.hidden[ref.id] = hidden ? ref : nil } }
 
-    var hiddenTitles: [MediaRef] { data.hidden.values.sorted { $0.title < $1.title } }
+    var hiddenTitles: [MediaRef] { hidden.values.sorted { $0.title < $1.title } }
 
     /// Satır ve ızgaralarda gizlenenler çıkarılır.
     func visible(_ items: [MediaRef]) -> [MediaRef] {
-        data.hidden.isEmpty ? items : items.filter { data.hidden[$0.id] == nil }
+        hidden.isEmpty ? items : items.filter { hidden[$0.id] == nil }
     }
 
     /// İzlenmiş ya da kütüphanede olan yapım (akıllı listede "bildiklerimi gizle").
     func isKnown(_ ref: MediaRef) -> Bool {
-        data.titles[ref.id] != nil || data.events.contains { $0.tmdbId == ref.tmdbId && $0.type == ref.type }
+        titles[ref.id] != nil || events.contains { $0.tmdbId == ref.tmdbId && $0.type == ref.type }
     }
 
     // MARK: Kişi takibi
 
-    var following: [FollowedPerson] { data.following.sorted { $0.name < $1.name } }
+    var following: [FollowedPerson] { followingPeople.sorted { $0.name < $1.name } }
 
-    func isFollowing(_ id: Int) -> Bool { data.following.contains { $0.id == id } }
+    func isFollowing(_ id: Int) -> Bool { followingPeople.contains { $0.id == id } }
 
     func toggleFollow(_ person: FollowedPerson) {
         mutate { d in
@@ -465,11 +548,11 @@ final class LibraryStore: ObservableObject {
     // MARK: Ana sayfa düzeni
 
     var homeRows: [HomeRow] {
-        let saved = data.homeOrder.compactMap(HomeRow.init(rawValue:))
+        let saved = homeOrder.compactMap(HomeRow.init(rawValue:))
         return saved + HomeRow.allCases.filter { !saved.contains($0) }
     }
 
-    func isHomeRowHidden(_ row: HomeRow) -> Bool { data.homeHidden.contains(row.rawValue) }
+    func isHomeRowHidden(_ row: HomeRow) -> Bool { homeHidden.contains(row.rawValue) }
 
     func setHomeLayout(_ order: [HomeRow], hidden: Set<HomeRow>) {
         mutate { d in
@@ -480,7 +563,7 @@ final class LibraryStore: ObservableObject {
 
     // MARK: İstatistik bilgisi
 
-    func facts(_ key: String) -> TitleFacts? { data.facts[key] }
+    func facts(_ key: String) -> TitleFacts? { facts[key] }
 
     func setFacts(_ key: String, _ facts: TitleFacts) { mutate { $0.facts[key] = facts } }
 
@@ -526,7 +609,6 @@ final class LibraryStore: ObservableObject {
 
     // MARK: Eklentiler
 
-    var addons: [InstalledAddon] { data.addons }
 
     func addAddon(_ addon: InstalledAddon) {
         mutate { d in
@@ -551,7 +633,7 @@ final class LibraryStore: ObservableObject {
     func applyAddonSync(_ incoming: SyncDoc, local: SyncDoc) -> [SyncAddon] {
         let plan = SyncAddons.plan(local: local.addons, incoming: incoming.addons, now: Date().ms)
         let removeKeys = Set(plan.toRemove.map(\.key))
-        if !removeKeys.isEmpty || Set(plan.removals) != Set(data.syncAddonRemovals) {
+        if !removeKeys.isEmpty || Set(plan.removals) != Set(syncAddonRemovals) {
             mutate { d in
                 d.addons.removeAll { removeKeys.contains(SyncAddons.key($0.manifestUrl)) }
                 for key in removeKeys { d.syncAddonAt[key] = nil }

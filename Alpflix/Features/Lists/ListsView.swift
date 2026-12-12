@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Kütüphane > Listeler: kendi listeleri ve akıllı listeler.
 struct ListsView: View {
-    @EnvironmentObject private var store: LibraryStore
+    @Environment(LibraryStore.self) private var store
     @State private var editing: ListEditorTarget?
 
     var body: some View {
@@ -48,7 +48,7 @@ struct ListsView: View {
             ToolbarItem(placement: .topBarLeading) { EditButton() }
         }
         .sheet(item: $editing) { target in
-            ListEditorView(target: target).environmentObject(store)
+            ListEditorView(target: target).environment(store)
         }
     }
 }
@@ -60,10 +60,11 @@ struct ListEditorTarget: Identifiable {
 }
 
 @MainActor
-final class SmartListModel: ObservableObject {
-    @Published var items: [MediaRef] = []
-    @Published var loading = false
-    @Published var error: String?
+@Observable
+final class SmartListModel {
+    var items: [MediaRef] = []
+    var loading = false
+    var error: String?
     private var page = 0
     private var totalPages = 1
     private var rule: SmartRule?
@@ -96,8 +97,8 @@ final class SmartListModel: ObservableObject {
 /// Bir liste: elle listede öğeler (basılı tutunca çıkar), akıllı listede kurala uyan TMDB yapımları.
 struct ListDetailView: View {
     let listId: UUID
-    @EnvironmentObject private var store: LibraryStore
-    @StateObject private var smart = SmartListModel()
+    @Environment(LibraryStore.self) private var store
+    @State private var smart = SmartListModel()
     @State private var editing: ListEditorTarget?
 
     private var list: UserList? { store.lists.first { $0.id == listId } }
@@ -133,7 +134,7 @@ struct ListDetailView: View {
             }
         }
         .sheet(item: $editing) { target in
-            ListEditorView(target: target).environmentObject(store)
+            ListEditorView(target: target).environment(store)
         }
         .task(id: list?.rule) {
             if let rule = list?.rule { await smart.reset(rule) }
@@ -162,7 +163,7 @@ struct ListDetailView: View {
 /// Liste oluşturma/düzenleme; akıllı listede kural alanları.
 struct ListEditorView: View {
     let target: ListEditorTarget
-    @EnvironmentObject private var store: LibraryStore
+    @Environment(LibraryStore.self) private var store
     @Environment(\.dismiss) private var dismiss
     @State private var name = ""
     @State private var rule = SmartRule()
@@ -276,7 +277,7 @@ struct AddToListMenu: View {
     let ref: MediaRef
     /// Varsa simgenin altında yazı (yapım sayfasının alt satırı).
     var caption: String? = nil
-    @EnvironmentObject private var store: LibraryStore
+    @Environment(LibraryStore.self) private var store
     @State private var creating = false
     @State private var newName = ""
 

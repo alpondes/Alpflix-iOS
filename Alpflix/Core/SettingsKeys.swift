@@ -1,0 +1,27 @@
+import Foundation
+
+/// Bütün UserDefaults / @AppStorage anahtarları tek yerde (Aşama 4). "local_" ile başlayanlar cihaza özeldir
+/// (yedeğe ve eşitlemeye girmez). Değerler değişmez: eski kurulumlardaki ayarlar aynen okunur.
+enum SettingsKeys {
+    static let tmdbToken = "tmdb_token"
+    static let subtitleLanguage = "subtitle_language"
+    static let autoPlayNext = "auto_play_next"
+    static let nightMode = "night_mode"
+    static let stillWatchingEpisodes = "still_watching_episodes"
+    static let episodeAlerts = "episode_alerts"
+    static let wyzieKey = "local_wyzie_key"
+    static let subtitleSize = "subtitle_size"
+    static let subtitleColor = "subtitle_color"
+    static let subtitleBold = "subtitle_bold"
+    static let traktClientId = "local_trakt_client_id"
+    static let traktUser = "trakt_user"
+    static let downloadQuality = "download_quality"
+    static let englishTitles = "english_titles"
+    static let profiles = "profiles_v1"
+    static let activeProfile = "profile_active"
+    static let syncCode = "local_sync_code"
+    static let syncDevice = "local_sync_device"
+    static let syncLast = "sync_last"
+    static let syncPeerPrefix = "sync_peer_"
+    static let episodeAlertsRefreshed = "episode_alerts_refreshed"
+}

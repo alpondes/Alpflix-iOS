@@ -42,16 +42,17 @@ struct DownloadItem: Codable, Identifiable, Hashable {
 /// Arka plan indirmeleri (URLSession background): uygulama kapansa da sürer, yalnız Wi-Fi'de çalışır
 /// (hücresel ve kısıtlı ağ kapalı; Wi-Fi gelene kadar bekler). Sezon indirmede kaynak kendiliğinden seçilir.
 @MainActor
-final class DownloadStore: ObservableObject {
+@Observable
+final class DownloadStore {
     static let shared = DownloadStore()
     static let sessionIdentifier = "com.alpflix.ios.downloads"
     /// iOS uygulamayı arka planda indirme olayları için uyandırınca verdiği tamamlama.
     static var backgroundCompletion: (() -> Void)?
 
-    @Published private(set) var items: [DownloadItem] = []
-    @Published private(set) var wifi = true
+    private(set) var items: [DownloadItem] = []
+    private(set) var wifi = true
     /// Sezon indirmede kaynak seçimi ilerlemesi (bitti, toplam).
-    @Published private(set) var seasonJob: (done: Int, total: Int)?
+    private(set) var seasonJob: (done: Int, total: Int)?
 
     nonisolated static let directory: URL = {
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
@@ -65,7 +66,7 @@ final class DownloadStore: ObservableObject {
 
     private let listFile = DownloadStore.directory.appendingPathComponent("downloads.json")
     private let delegate = DownloadDelegate()
-    private lazy var session: URLSession = {
+    @ObservationIgnored private lazy var session: URLSession = {
         let config = URLSessionConfiguration.background(withIdentifier: Self.sessionIdentifier)
         config.allowsCellularAccess = false
         config.allowsExpensiveNetworkAccess = false

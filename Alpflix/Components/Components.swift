@@ -185,7 +185,7 @@ struct HeroBanner<TopBar: View>: View {
     let ref: MediaRef
     var topInset: CGFloat = 0
     @ViewBuilder var topBar: () -> TopBar
-    @EnvironmentObject private var store: LibraryStore
+    @Environment(LibraryStore.self) private var store
     @Environment(\.horizontalSizeClass) private var sizeClass
 
     var body: some View {

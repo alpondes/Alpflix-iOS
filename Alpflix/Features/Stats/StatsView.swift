@@ -55,7 +55,7 @@ struct StatsSummary {
     @MainActor
     static func make(_ store: LibraryStore, period: StatsPeriod, now: Date = Date()) -> StatsSummary {
         var s = StatsSummary()
-        let events = store.data.events.filter { period.contains($0.watchedAt, now: now) }
+        let events = store.events.filter { period.contains($0.watchedAt, now: now) }
         var genreMinutes: [String: Int] = [:]
         var seriesEpisodes: [Int: Int] = [:]
         var perDay: [Date: Int] = [:]
@@ -78,7 +78,7 @@ struct StatsSummary {
         s.series = seriesEpisodes.count
         s.genres = genreMinutes.sorted { $0.value > $1.value }.prefix(6).map { GenreShare(name: $0.key, minutes: $0.value) }
         s.topSeries = seriesEpisodes.sorted { $0.value > $1.value }.prefix(5).compactMap { entry -> SeriesCount? in
-            guard let ref = store.data.titles["tv:\(entry.key)"]?.ref, !ref.title.isEmpty else { return nil }
+            guard let ref = store.titles["tv:\(entry.key)"]?.ref, !ref.title.isEmpty else { return nil }
             return SeriesCount(ref: ref, episodes: entry.value)
         }
         if let best = perDay.max(by: { $0.value < $1.value }) { s.busiestDay = (best.key, best.value) }
@@ -99,7 +99,7 @@ struct StatsSummary {
 }
 
 struct StatsView: View {
-    @EnvironmentObject private var store: LibraryStore
+    @Environment(LibraryStore.self) private var store
     @State private var period: StatsPeriod = .year
     @State private var filling = false
     @Environment(\.horizontalSizeClass) private var sizeClass
@@ -238,7 +238,7 @@ struct StatsView: View {
     private func fillFacts() async {
         var keys: [(MediaType, Int)] = []
         var seen = Set<String>()
-        for e in store.data.events.reversed() {
+        for e in store.events.reversed() {
             let key = "\(e.type.rawValue):\(e.tmdbId)"
             if store.facts(key) == nil, seen.insert(key).inserted { keys.append((e.type, e.tmdbId)) }
         }

@@ -5,13 +5,13 @@ import SwiftUI
 @main
 struct AlpflixApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
-    @StateObject private var profiles: ProfileStore
-    @StateObject private var store: LibraryStore
+    @State private var profiles: ProfileStore
+    @State private var store: LibraryStore
 
     init() {
         let profiles = ProfileStore()
-        _profiles = StateObject(wrappedValue: profiles)
-        _store = StateObject(wrappedValue: LibraryStore(fileName: profiles.active.fileName))
+        _profiles = State(initialValue: profiles)
+        _store = State(initialValue: LibraryStore(fileName: profiles.active.fileName))
         // Sessiz düğmesi açıkken de ses gelsin; resim içinde resim ve arka planda ses için.
         try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .moviePlayback)
         let background = UIColor(red: 0x12 / 255, green: 0x10 / 255, blue: 0x14 / 255, alpha: 1)
@@ -53,8 +53,8 @@ struct AlpflixApp: App {
     var body: some Scene {
         WindowGroup {
             RootView()
-                .environmentObject(store)
-                .environmentObject(profiles)
+                .environment(store)
+                .environment(profiles)
                 .preferredColorScheme(.dark)
                 .tint(Theme.accent)
         }
@@ -119,8 +119,9 @@ struct SourcesRoute: Hashable {
 }
 
 struct RootView: View {
-    @EnvironmentObject private var profiles: ProfileStore
-    @EnvironmentObject private var store: LibraryStore
+    private var alerts = AppAlert.shared
+    @Environment(ProfileStore.self) private var profiles
+    @Environment(LibraryStore.self) private var store
     @Environment(\.scenePhase) private var scenePhase
     /// Simülatör denetimi açılışta bir sekmeyle başlatabilir ("-alpflixTab 2").
     @State private var selection: Int = {
@@ -139,6 +140,12 @@ struct RootView: View {
         }
         // Wi-Fi eşitlemesi yalnız uygulama ön plandayken çalışır.
         .onAppear { LanSyncEngine.shared.configure(store: store, profiles: profiles) }
+        // Veri kaybına yol açabilecek hatalar (Aşama 4).
+        .alert(L.errorTitle, isPresented: Binding(get: { alerts.message != nil }, set: { if !$0 { alerts.message = nil } })) {
+            Button(L.ok, role: .cancel) {}
+        } message: {
+            Text(alerts.message ?? "")
+        }
         .onChange(of: scenePhase, initial: true) { _, phase in
             LanSyncEngine.shared.setActive(phase == .active)
         }

@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Kütüphane: duruma göre yapımlar.
 struct LibraryView: View {
-    @EnvironmentObject private var store: LibraryStore
+    @Environment(LibraryStore.self) private var store
     @State private var status: TitleStatus = .WATCHING
 
     var body: some View {

@@ -43,14 +43,15 @@ enum ProfilePin {
 
 /// Profil listesi ve etkin profil (UserDefaults; profil verisine dahil değil).
 @MainActor
-final class ProfileStore: ObservableObject {
-    @Published private(set) var profiles: [Profile]
-    @Published private(set) var activeId: Int
+@Observable
+final class ProfileStore {
+    private(set) var profiles: [Profile]
+    private(set) var activeId: Int
     /// Bu açılışta etkin profilin kilidi açıldı mı (PIN'siz profil hep açık).
-    @Published var unlocked: Bool
+    var unlocked: Bool
 
-    private let key = "profiles_v1"
-    private let activeKey = "profile_active"
+    private let key = SettingsKeys.profiles
+    private let activeKey = SettingsKeys.activeProfile
 
     init() {
         let stored = UserDefaults.standard.data(forKey: key).flatMap { try? JSONDecoder().decode([Profile].self, from: $0) }

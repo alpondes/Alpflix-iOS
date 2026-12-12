@@ -18,7 +18,7 @@ struct VLCVideoView: UIViewRepresentable {
 /// Tam ekran oynatıcı: dokununca denetimler; yatay kilit; ekran kararmaz.
 struct PlayerView: View {
     @Environment(\.dismiss) private var dismiss
-    @EnvironmentObject private var store: LibraryStore
+    @Environment(LibraryStore.self) private var store
     @StateObject private var model: PlayerModel
     @State private var controls = true
     /// Açık seçim paneli (ses / altyazı). Açıkken denetimler gizlenmez; panel denetimlerden bağımsızdır.
@@ -480,7 +480,7 @@ enum PlayerPanel: String, Identifiable {
 /// Ses ve altyazı seçimi: kaydırılabilir liste; seçince kapanır. Tercih edilen dildekiler önce.
 struct TrackPanel: View {
     let kind: PlayerPanel
-    @ObservedObject var model: PlayerModel
+    @Bindable var model: PlayerModel
     let close: () -> Void
 
     var body: some View {

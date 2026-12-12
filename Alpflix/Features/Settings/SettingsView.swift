@@ -2,7 +2,7 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 struct SettingsView: View {
-    @EnvironmentObject private var store: LibraryStore
+    @Environment(LibraryStore.self) private var store
     @AppStorage(SettingsKeys.tmdbToken) private var savedToken = ""
     @AppStorage(SettingsKeys.subtitleLanguage) private var subtitleLanguage = "tr"
     @AppStorage(SettingsKeys.autoPlayNext) private var autoPlayNext = true
