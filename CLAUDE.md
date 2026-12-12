@@ -132,6 +132,8 @@ dili (VLC iz adından ya da eklenti dil kodundan iki harfli koda; tanınmazsa iz
 bölümlerde izler belirince bir kez seçilir; gömülü izde yoksa eklenti altyazısından. Filmlerde yok.
 3.14 (Aşama 8.3): altyazı gecikmesi 100 ms adımla; oynatıcıda görüntü ölçeği menüsü (`Features/Player/VideoScale.swift`, testli:
 Sığdır / Doldur (kırp) / Uzat; VLC'nin sığdırdığı görüntüye ölçek, iki parmakla yakınlaştırmayla çarpılır; kalıcı `video_scale`).
+3.15 (Aşama 8.5; 8.4 sarma önizlemesi 7.3'te yapıldı): takvimde Ajanda görünümü (`CalendarMode.agenda`, `CalendarMath.agenda` testli):
+seçili günden 14 gün, yalnız bölümü olan günler, Bugün/Yarın başlıkları; görünüm seçimi kalıcı (`calendar_mode`).
 Hesap ve sunucu yok; veri cihazda tek JSON (`LibraryStore`).
 
 ## Kurallar (Android ile aynı)
