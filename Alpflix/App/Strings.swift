@@ -237,6 +237,12 @@ enum L {
     static let trailerNone = "Bu yapımın fragmanı yok."
     // Sabitlenenler (8.8)
     static let homePinned = "Sabitlenenler"
+    // Gruplama (8.9)
+    static let sourcesTorrentGroup = "Yalnız torrent"
+    static func sourcesMore(_ n: Int) -> String { "\(n) kaynak daha" }
+    static func sourcesCount(_ n: Int) -> String { "\(n) kaynak" }
+    static let searchSeries = "Diziler"
+    static let searchMovies = "Filmler"
     static let pinToHome = "Ana sayfaya sabitle"
     static let unpinFromHome = "Sabitlemeyi kaldır"
     // Ekstralar (8.7)

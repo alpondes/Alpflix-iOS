@@ -41,7 +41,19 @@ struct SearchView: View {
                 } else if model.results.isEmpty && !model.searching {
                     MessageView(text: L.searchEmpty)
                 }
-                PosterGrid(items: model.results)
+                // Gruplu sonuç (8.9): diziler ve filmler ayrı.
+                ForEach(SearchGroups.make(model.results)) { group in
+                    VStack(alignment: .leading, spacing: 10) {
+                        HStack(alignment: .firstTextBaseline, spacing: 8) {
+                            Text(group.type == .tv ? L.searchSeries : L.searchMovies)
+                                .font(Theme.title(22)).tracking(-0.2).foregroundStyle(Theme.text)
+                            Text("\(group.items.count)").font(Theme.mono(12)).foregroundStyle(Theme.textSecondary)
+                            Spacer(minLength: 0)
+                        }
+                        .padding(.horizontal, Theme.gutter)
+                        PosterGrid(items: group.items)
+                    }
+                }
             }
             .padding(.vertical, 12)
         }

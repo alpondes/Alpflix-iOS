@@ -53,6 +53,8 @@ struct SourcesView: View {
     @State private var playing: PlayRequest?
     @State private var notice: String?
     @State private var autoTried = false
+    /// Açılan sürüm grupları (8.9).
+    @State private var expanded: Set<String> = []
 
     var body: some View {
         List {
@@ -77,27 +79,28 @@ struct SourcesView: View {
                 }
                 .listRowBackground(Theme.background)
             }
-            ForEach(model.items) { candidate in
-                Button {
-                    play(candidate)
-                } label: {
-                    SourceRow(candidate: candidate)
-                }
-                .disabled(candidate.playableURL == nil)
-                .listRowBackground(Theme.background)
-                .swipeActions(edge: .trailing) {
-                    if downloadable(candidate) {
-                        Button { download(candidate) } label: { Label(L.download, systemImage: "arrow.down.circle") }
-                            .tint(Theme.accent)
+            // Sürümlere göre gruplar (8.9); tek sürüm varsa düz liste.
+            let groups = SourceGroups.make(model.items)
+            ForEach(groups) { group in
+                let open = groups.count == 1 || expanded.contains(group.key)
+                Section {
+                    ForEach(open ? group.items : Array(group.items.prefix(sourceGroupPreview))) { candidate in
+                        sourceRow(candidate)
                     }
-                }
-                .contextMenu {
-                    if downloadable(candidate) {
-                        Button { download(candidate) } label: { Label(L.download, systemImage: "arrow.down.circle") }
-                        if let url = candidate.playableURL {
-                            ExternalPlayerMenu(stream: url, opened: {}, failed: { notice = $0 }) {
-                                Label(L.openExternal, systemImage: "arrow.up.forward.app")
-                            }
+                    if !open && group.items.count > sourceGroupPreview {
+                        Button { expanded.insert(group.key) } label: {
+                            Label(L.sourcesMore(group.items.count - sourceGroupPreview), systemImage: "chevron.down")
+                                .font(Theme.body(13).weight(.semibold))
+                                .foregroundStyle(Theme.accent)
+                        }
+                        .listRowBackground(Theme.background)
+                    }
+                } header: {
+                    if groups.count > 1 {
+                        HStack {
+                            Text(group.title).font(Theme.mono(12).weight(.semibold)).foregroundStyle(Theme.text)
+                            Spacer()
+                            Text(L.sourcesCount(group.items.count)).font(Theme.mono(11)).foregroundStyle(Theme.textSecondary)
                         }
                     }
                 }
@@ -124,6 +127,32 @@ struct SourcesView: View {
         .fullScreenCover(item: $playing) { request in
             PlaybackScreen(request: request)
                 .environment(store)
+        }
+    }
+
+    private func sourceRow(_ candidate: StreamCandidate) -> some View {
+        Button {
+            play(candidate)
+        } label: {
+            SourceRow(candidate: candidate)
+        }
+        .disabled(candidate.playableURL == nil)
+        .listRowBackground(Theme.background)
+        .swipeActions(edge: .trailing) {
+            if downloadable(candidate) {
+                Button { download(candidate) } label: { Label(L.download, systemImage: "arrow.down.circle") }
+                    .tint(Theme.accent)
+            }
+        }
+        .contextMenu {
+            if downloadable(candidate) {
+                Button { download(candidate) } label: { Label(L.download, systemImage: "arrow.down.circle") }
+                if let url = candidate.playableURL {
+                    ExternalPlayerMenu(stream: url, opened: {}, failed: { notice = $0 }) {
+                        Label(L.openExternal, systemImage: "arrow.up.forward.app")
+                    }
+                }
+            }
         }
     }
 
