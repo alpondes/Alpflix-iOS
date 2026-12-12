@@ -15,6 +15,8 @@ enum SettingsKeys {
     static let videoScale = "video_scale"
     /// Takvim görünümü (8.5; `CalendarMode`).
     static let calendarMode = "calendar_mode"
+    /// Eklenti uyarıları (8.10; adres özeti → son denemeler).
+    static let addonHealth = "addon_health"
     static let stillWatchingEpisodes = "still_watching_episodes"
     static let episodeAlerts = "episode_alerts"
     static let wyzieKey = "local_wyzie_key"

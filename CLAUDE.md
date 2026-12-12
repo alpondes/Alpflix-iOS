@@ -146,6 +146,10 @@ varsayılan yerlerinde girer (`LibraryStore.homeRows(saved:)`, testli). Sabitlen
 3.19 (Aşama 8.9): kaynaklar sürümlere göre gruplu — `Addons/SourceGroups.swift` (`SourceGroups.make` testli: çözünürlük + DV/HDR/REMUX/HEVC/AV1;
 genel sıra korunur, yalnız torrent sonda; grupta 2 kaynak, "N kaynak daha" açar; tek sürümde düz liste); aramada Diziler ve Filmler ayrı
 bölümler (`SearchGroups`, ilk sonucun türü önce).
+3.20 (Aşama 8.10): eklenti uyarıları — `Addons/AddonHealth.swift` (`AddonHealthRules` testli): her kaynak isteği ölçülür
+(`AddonClient.streamsChecked/allStreamsReport`), son 10 deneme adres özetiyle (SHA-256, adres ikinci kez saklanmaz) `addon_health`'te;
+son iki deneme başarısızsa "yanıt vermedi", başarılı yanıtların ortancası 8 sn'den uzunsa "yavaş" (Ayarlar'daki eklenti satırında);
+kaynaklar ekranında bu yüklemede yanıt vermeyen ya da 10 sn'yi aşan eklenti adıyla uyarı. Metinlerde adres yok.
 Hesap ve sunucu yok; veri cihazda tek JSON (`LibraryStore`).
 
 ## Kurallar (Android ile aynı)

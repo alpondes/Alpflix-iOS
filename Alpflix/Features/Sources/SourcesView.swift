@@ -26,6 +26,8 @@ final class SourcesModel {
     var loading = true
     var imdbId: String?
     var error: String?
+    /// Yanıt vermeyen ya da yavaş eklentiler (8.10; yalnız ad).
+    var warnings: [String] = []
 
     func load(_ route: SourcesRoute, addons: [InstalledAddon]) async {
         loading = true
@@ -40,7 +42,9 @@ final class SourcesModel {
             return
         }
         let id = AddonClient.stremioId(imdb: imdb, season: route.season, episode: route.episode)
-        items = await AddonClient.allStreams(addons, type: route.ref.type.addonType, id: id)
+        let result = await AddonClient.allStreamsReport(addons, type: route.ref.type.addonType, id: id)
+        items = result.items
+        warnings = result.reports.compactMap(\.warning)
     }
 }
 
@@ -70,6 +74,12 @@ struct SourcesView: View {
                 Text(error).font(Theme.body(15)).foregroundStyle(Theme.textSecondary).listRowBackground(Theme.background)
             } else if model.items.isEmpty {
                 Text(L.sourcesEmpty).font(Theme.body(15)).foregroundStyle(Theme.textSecondary).listRowBackground(Theme.background)
+            }
+            ForEach(model.warnings, id: \.self) { warning in
+                Label(warning, systemImage: "exclamationmark.triangle")
+                    .font(Theme.body(13))
+                    .foregroundStyle(Theme.textSecondary)
+                    .listRowBackground(Theme.background)
             }
             if let local = downloads.playRequest(ref: route.ref, season: route.season, episode: route.episode, startMs: route.startMs) {
                 Button { playing = local } label: {

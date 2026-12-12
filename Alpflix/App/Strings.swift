@@ -239,6 +239,11 @@ enum L {
     static let homePinned = "Sabitlenenler"
     // Gruplama (8.9)
     static let sourcesTorrentGroup = "Yalnız torrent"
+    // Eklenti uyarıları (8.10)
+    static func addonNoResponse(_ name: String, _ problem: String) -> String { "\(name) yanıt vermedi: \(problem)" }
+    static func addonSlowNow(_ name: String, _ seconds: Int) -> String { "\(name) yavaş yanıt verdi (\(seconds) sn)" }
+    static func addonFailing(_ problem: String) -> String { "Son iki denemede yanıt vermedi: \(problem)" }
+    static func addonSlow(_ seconds: Int) -> String { "Yavaş: yanıtlar ortalama \(seconds) sn" }
     static func sourcesMore(_ n: Int) -> String { "\(n) kaynak daha" }
     static func sourcesCount(_ n: Int) -> String { "\(n) kaynak" }
     static let searchSeries = "Diziler"

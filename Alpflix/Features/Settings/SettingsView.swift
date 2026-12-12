@@ -3,6 +3,7 @@ import UniformTypeIdentifiers
 
 struct SettingsView: View {
     @Environment(LibraryStore.self) private var store
+    private var health = AddonHealth.shared
     @AppStorage(SettingsKeys.tmdbToken) private var savedToken = ""
     @AppStorage(SettingsKeys.subtitleLanguage) private var subtitleLanguage = "tr"
     @AppStorage(SettingsKeys.autoPlayNext) private var autoPlayNext = true
@@ -21,6 +22,15 @@ struct SettingsView: View {
     @State private var exporting = false
 
     /// Eklentinin sunduğu kaynak türleri ("Kaynak · Altyazı"): altyazı eklentisinin tanınıp tanınmadığı görülsün.
+    /// Eklenti uyarısı (8.10); sorun yoksa nil.
+    static func healthText(_ status: AddonStatus) -> String? {
+        switch status {
+        case .unknown, .ok: return nil
+        case .slow(let seconds): return L.addonSlow(seconds)
+        case .failing(let problem): return L.addonFailing(problem)
+        }
+    }
+
     static func resourceLabels(_ manifest: AddonManifest) -> String {
         manifest.resources.map { resource -> String in
             switch resource.name {
@@ -50,6 +60,11 @@ struct SettingsView: View {
                             Text(addon.manifest.name).font(Theme.body(16))
                             Text(addon.maskedUrl).font(Theme.mono(11)).foregroundStyle(Theme.textSecondary)
                             Text(Self.resourceLabels(addon.manifest)).font(Theme.body(12)).foregroundStyle(Theme.textSecondary)
+                            if let warning = Self.healthText(health.status(addon)) {
+                                Label(warning, systemImage: "exclamationmark.triangle")
+                                    .font(Theme.body(12))
+                                    .foregroundStyle(Theme.accent)
+                            }
                         }
                     }
                     .tint(Theme.accent)
