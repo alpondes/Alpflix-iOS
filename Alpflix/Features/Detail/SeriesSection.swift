@@ -163,7 +163,7 @@ struct SeriesSection: View {
             } placeholder: {
                 Theme.surfaceHigh
             }
-            .frame(width: 112, height: 168)
+            .frame(width: PosterSize.series, height: PosterSize.series * 1.5)
             .clipShape(RoundedRectangle(cornerRadius: 10))
             .overlay(alignment: .topLeading) {
                 Text("\(number)")
@@ -207,7 +207,7 @@ struct SeriesSection: View {
                 .font(Theme.mono(11))
                 .foregroundStyle(Theme.textSecondary)
         }
-        .frame(width: 112, alignment: .leading)
+        .frame(width: PosterSize.series, alignment: .leading)
         .opacity(released ? 1 : 0.6)
     }
 }

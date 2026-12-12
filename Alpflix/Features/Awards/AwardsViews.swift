@@ -41,11 +41,11 @@ struct AwardsView: View {
                 status(records)
                 let hunts = Awards.hunts(records, selectedBody, watched: watched)
                 if !hunts.isEmpty {
-                    SectionTitle(text: L.awardsHunts).padding(.horizontal, Theme.gutter)
+                    SectionTitle(text: L.awardsHunts)
                     ForEach(hunts) { hunt in huntCard(hunt, watched: watched).padding(.horizontal, Theme.gutter) }
                 }
                 if !categories.isEmpty {
-                    SectionTitle(text: L.awardsArchive).padding(.horizontal, Theme.gutter)
+                    SectionTitle(text: L.awardsArchive)
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 8) {
                             ForEach(categories) { c in chip(c.label, selected: c.awardId == chosen) { category = c.awardId } }
@@ -179,7 +179,7 @@ struct AwardSeasonSection: View {
                     HStack(alignment: .lastTextBaseline) {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(L.awardSeasonCaption.uppercaseTr).font(Theme.body(11).weight(.semibold)).tracking(1).foregroundStyle(Theme.accent)
-                            SectionTitle(text: L.awardSeasonTitle(row.body.name, row.year))
+                            SectionTitle(text: L.awardSeasonTitle(row.body.name, row.year), inset: false)
                         }
                         Spacer()
                         NavigationLink(value: AwardsRoute(body: row.body)) {
@@ -248,7 +248,7 @@ struct TitleAwardsSection: View {
         if !list.isEmpty {
             let wins = list.filter(\.won).count
             VStack(alignment: .leading, spacing: 8) {
-                SectionTitle(text: L.titleAwardsTitle)
+                SectionTitle(text: L.titleAwardsTitle, inset: false)
                 Text(L.titleAwardsSummary(wins, list.count - wins)).font(Theme.mono(12)).foregroundStyle(Theme.textSecondary)
                 ForEach(Array((all ? list : Array(list.prefix(Self.collapsed))).enumerated()), id: \.offset) { _, r in
                     NavigationLink(value: AwardsRoute(body: r.body)) {
@@ -289,7 +289,7 @@ struct TrueStorySection: View {
         Group {
             if confirmed && !subjects.isEmpty {
                 VStack(alignment: .leading, spacing: 10) {
-                    SectionTitle(text: L.trueStoryTitle)
+                    SectionTitle(text: L.trueStoryTitle, inset: false)
                     Text(L.trueStorySubtitle).font(Theme.body(12)).foregroundStyle(Theme.textSecondary)
                     ForEach(Array(subjects.enumerated()), id: \.offset) { _, item in
                         BentoTile(padding: 14) {

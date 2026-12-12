@@ -142,7 +142,7 @@ struct ListDetailView: View {
     }
 
     private func manualGrid(_ list: UserList) -> some View {
-        LazyVGrid(columns: [GridItem(.adaptive(minimum: 110, maximum: 160), spacing: 12, alignment: .top)], alignment: .leading, spacing: 18) {
+        LazyVGrid(columns: PosterSize.grid(regular: false), alignment: .leading, spacing: 18) {
             ForEach(list.items, id: \.ref.id) { entry in
                 NavigationLink(value: entry.ref) {
                     PosterCard(ref: entry.ref, subtitle: entry.ref.year.map { String($0) }, width: nil)

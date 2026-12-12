@@ -58,7 +58,7 @@ struct LibraryView: View {
                 NavigationLink(value: item.2) {
                     HStack(spacing: 10) {
                         Image(systemName: item.1).foregroundStyle(Theme.accent).frame(width: 22)
-                        Text(item.0).font(Theme.body(15)).foregroundStyle(Theme.text).lineLimit(1)
+                        Text(item.0).font(Theme.body(15)).foregroundStyle(Theme.text).lineLimit(1).minimumScaleFactor(0.8)
                         Spacer(minLength: 0)
                     }
                     .padding(.horizontal, 14)

@@ -228,7 +228,7 @@ struct SoundtrackSection: View {
             if albums.indices.contains(selected) {
                 let album = albums[selected].album
                 VStack(alignment: .leading, spacing: 12) {
-                    SectionTitle(text: L.soundtrackTitle)
+                    SectionTitle(text: L.soundtrackTitle, inset: false)
                     if albums.count > 1 {
                         ScrollView(.horizontal, showsIndicators: false) {
                             HStack(spacing: 8) {

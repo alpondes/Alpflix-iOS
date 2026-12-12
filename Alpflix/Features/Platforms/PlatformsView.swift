@@ -431,7 +431,7 @@ struct PlatformsView: View {
         NavigationLink(value: drop.ref) {
             HStack(spacing: 12) {
                 PosterImage(path: drop.ref.posterPath, title: drop.ref.title)
-                    .frame(width: 56)
+                    .frame(width: PosterSize.thumb)
                 VStack(alignment: .leading, spacing: 3) {
                     Text(drop.ref.title).font(Theme.body(15).weight(.semibold)).foregroundStyle(Theme.text).lineLimit(2)
                     Text(L.dropsTheatrical(shortDate(drop.window.theatrical))).font(Theme.body(12)).foregroundStyle(Theme.textSecondary)
@@ -490,7 +490,7 @@ struct PlatformsView: View {
             NavigationLink(value: ref) {
                 HStack(spacing: 12) {
                     PosterImage(path: ref.posterPath, title: ref.title)
-                        .frame(width: 56)
+                        .frame(width: PosterSize.thumb)
                     VStack(alignment: .leading, spacing: 3) {
                         Text(ref.title).font(Theme.body(15).weight(.semibold)).foregroundStyle(Theme.text).lineLimit(2)
                         Text([ref.type == .tv ? L.typeSeries : L.typeMovie, ref.year.map(String.init)].compactMap { $0 }.joined(separator: " · "))

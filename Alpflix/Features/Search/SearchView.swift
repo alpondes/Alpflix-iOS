@@ -58,7 +58,7 @@ struct SearchView: View {
             .padding(.vertical, 12)
         }
         .navigationTitle(L.tabSearch)
-        .searchable(text: $model.query, prompt: L.searchPrompt)
+        .searchable(text: $model.query, placement: .navigationBarDrawer(displayMode: .always), prompt: L.searchPrompt)
         .modifier(SearchFocusOnRequest())
         .autocorrectionDisabled()
         .task(id: model.query) { await model.search() }

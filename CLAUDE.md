@@ -173,6 +173,9 @@ Yedek işi değildir.
 alanlarda (TMDB, Wikidata/Vikipedi, iTunes, YouTube, TheIntroDB, introdb.app, Wyzie, Trakt, Netflix, GitHub) `NSExceptionDomains` ile HTTPS ve
 TLS 1.2 zorunlu (`TransportSecurityTests`). VLC kendi ağ katmanını kullanır, ATS'den etkilenmez. Kamera/mikrofon izin metinleri kalır:
 MobileVLCKit kamera/mikrofon yakalama API'lerini bağlar, açıklama yoksa App Store yüklemeyi reddeder; uygulama ikisini de kullanmaz.
+3.26.1: Mac'te afişler büyük (`PosterSize` in `Components.swift`: satır 200, ızgara 180–240, liste 76, seri 150; iPhone/iPad aynı);
+`SectionTitle(inset:)` — boşluklu kabın içinde `inset: false` (yapım sayfası bölümleri, ödül sezonu: çift girinti kaldırıldı); arama kutusu
+hep görünür (`.navigationBarDrawer(displayMode: .always)`); kütüphane menüsünde uzun adlar küçülerek sığar.
 Hesap ve sunucu yok; veri cihazda tek JSON (`LibraryStore`).
 
 ## Kurallar (Android ile aynı)

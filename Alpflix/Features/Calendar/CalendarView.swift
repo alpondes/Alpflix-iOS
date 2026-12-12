@@ -427,7 +427,7 @@ struct CalendarView: View {
         let watched = store.watchedEpisodes(entry.ref.tmdbId).contains(EpisodeRef(season: entry.season, episode: entry.episode))
         return HStack(spacing: 12) {
             PosterImage(path: entry.ref.posterPath, title: entry.ref.title, size: "w154")
-                .frame(width: 44, height: 66)
+                .frame(width: PosterSize.thumb * 0.8, height: PosterSize.thumb * 1.2)
             VStack(alignment: .leading, spacing: 3) {
                 Text(entry.ref.title).font(Theme.body(15).weight(.semibold)).foregroundStyle(Theme.text).lineLimit(1)
                 Text([episodeCode(entry.season, entry.episode), entry.name].compactMap { $0 }.joined(separator: " · "))

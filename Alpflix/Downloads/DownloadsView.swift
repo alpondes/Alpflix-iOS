@@ -71,7 +71,7 @@ struct DownloadRow: View {
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
             PosterImage(path: item.ref.posterPath, title: item.ref.title)
-                .frame(width: 54, height: 81)
+                .frame(width: PosterSize.thumb, height: PosterSize.thumb * 1.5)
             VStack(alignment: .leading, spacing: 6) {
                 Text(item.ref.title).font(Theme.body(16).weight(.semibold)).foregroundStyle(Theme.text).lineLimit(2)
                 if let s = item.season, let e = item.episode {
