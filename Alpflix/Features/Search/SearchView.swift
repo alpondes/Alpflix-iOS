@@ -47,7 +47,24 @@ struct SearchView: View {
         }
         .navigationTitle(L.tabSearch)
         .searchable(text: $model.query, prompt: L.searchPrompt)
+        .modifier(SearchFocusOnRequest())
         .autocorrectionDisabled()
         .task(id: model.query) { await model.search() }
+    }
+}
+
+/// ⌘F (Mac menüsü): arama alanını odaklar (iOS 18+; öncesinde yalnız sekme açılır).
+private struct SearchFocusOnRequest: ViewModifier {
+    private var nav = AppNavigation.shared
+    @FocusState private var focused: Bool
+
+    func body(content: Content) -> some View {
+        if #available(iOS 18.0, *) {
+            content
+                .searchFocused($focused)
+                .onChange(of: nav.searchRequest) { _, _ in focused = true }
+        } else {
+            content
+        }
     }
 }

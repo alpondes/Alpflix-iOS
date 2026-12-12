@@ -484,4 +484,9 @@ enum L {
     static let dataReadFailed = "Veri dosyası okunamadı. Bozuk dosya kenara alındı; yedekten geri yükleyebilirsin."
     static let dataSaveFailed = "Son değişiklikler kaydedilemedi. Cihazda yer olup olmadığına bak."
     static let backupFailed = "Yedek oluşturulamadı."
+
+    // 2.8: Mac menüleri
+    static let menuGo = "Git"
+    static let menuFind = "Ara…"
+    static let menuSettings = "Ayarlar…"
 }
