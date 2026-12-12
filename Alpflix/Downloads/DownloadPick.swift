@@ -43,12 +43,10 @@ enum DownloadPick {
     /// İndirilebilir (http) kaynaklardan, kaliteye uyanlar içinde: hazır olan, aynı sürüm grubu, yüksek
     /// çözünürlük, verimli codec, küçük dosya. Hiçbiri uymazsa en küçük hazır kaynak.
     static func choose(_ candidates: [StreamCandidate], quality: DownloadQuality, isEpisode: Bool, group: String?) -> StreamCandidate? {
-        let usable = candidates.filter { $0.playableURL?.scheme?.hasPrefix("http") == true && !$0.info.torrentOnly }
+        let usable = SourcePicking.playable(candidates)
         guard !usable.isEmpty else { return nil }
         let cap = isEpisode ? quality.caps.episode : quality.caps.movie
-        let fits = usable.filter { c in
-            c.info.resolution <= quality.maxResolution && (cap == nil || c.info.sizeGB == nil || c.info.sizeGB! <= cap!)
-        }
+        let fits = usable.filter(SourceFilter(maxResolution: quality.maxResolution, maxSizeGB: cap).matches)
         func better(_ a: StreamCandidate, _ b: StreamCandidate) -> Bool {
             if a.info.cached != b.info.cached { return a.info.cached }
             let ga = group != nil && a.stream.behaviorHints?.bingeGroup == group

@@ -58,6 +58,10 @@ testler geçmezse TestFlight'a yüklenmez.
 2.8 (Aşama 6): Mac menüleri — `Core/AppNavigation.swift` (`AppNavigation.selection`, `AlpflixCommands`: Git menüsü,
 ⌘1–5 sekmeler, ⌘F arama ve odak, ⌘, ayarlar); iOS 18+'da sekmeler `Tab` + `.sidebarAdaptable` (iPad/Mac'te kenar çubuğu,
 iPhone'da aynı alt çubuk); afiş kartları ve pano kutularında `.hoverEffect`.
+2.9 (Aşama 7.1, Android kaynak kuralları): Oynat / İzlemeye devam kaynakları `SourcesRoute(auto: true)` ile açar; Ayarlar >
+Kaynak seçimi'ndeki kurallara (`Addons/SourceRules.swift`: `SourceRule`, ör. "1080p, hazır, 15 GB altı") ilk uyan kaynak
+kendiliğinden oynar, uyan yoksa liste; yapım sayfasında "Kaynak seç" listeyi açar. Süzgeç `SourceFilter` / `SourcePicking`
+indirme seçimiyle (`DownloadPick`) ortak.
 Hesap ve sunucu yok; veri cihazda tek JSON (`LibraryStore`).
 
 ## Kurallar (Android ile aynı)

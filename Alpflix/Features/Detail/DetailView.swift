@@ -55,6 +55,7 @@ struct DetailView: View {
     /// Rastgele bölüm: sayfa her göründüğünde yeniden seçilir; son açılan üst üste gelmez.
     @State private var randomEpisode: EpisodeRef?
     @State private var lastRandom: EpisodeRef?
+    @AppStorage(SettingsKeys.sourceAutoPick) private var sourceAutoPick = true
 
     var body: some View {
         ScrollView {
@@ -228,14 +229,24 @@ struct DetailView: View {
                         .foregroundStyle(Theme.text)
                 }
             }
-            // Rastgele bölüm: her dönüşte yeni bir bölüm seçilir (onAppear).
-            if ref.type == .tv, let random = randomEpisode {
-                NavigationLink(value: SourcesRoute(ref: full, imdbId: d.imdb, season: random.season, episode: random.episode)) {
-                    Label(L.randomEpisode, systemImage: "shuffle")
-                        .font(Theme.body(14))
-                        .foregroundStyle(Theme.accent)
+            HStack(spacing: 24) {
+                // Kaynak seç: Oynat kurallara göre kendiliğinden seçer; bu, aynı yeri listeyle açar (Aşama 7.1).
+                if sourceAutoPick, let manual = playRoute(d, full)?.manual {
+                    NavigationLink(value: manual) {
+                        Label(L.chooseSource, systemImage: "list.bullet")
+                            .font(Theme.body(14))
+                            .foregroundStyle(Theme.accent)
+                    }
                 }
-                .simultaneousGesture(TapGesture().onEnded { lastRandom = random })
+                // Rastgele bölüm: her dönüşte yeni bir bölüm seçilir (onAppear).
+                if ref.type == .tv, let random = randomEpisode {
+                    NavigationLink(value: SourcesRoute(ref: full, imdbId: d.imdb, season: random.season, episode: random.episode)) {
+                        Label(L.randomEpisode, systemImage: "shuffle")
+                            .font(Theme.body(14))
+                            .foregroundStyle(Theme.accent)
+                    }
+                    .simultaneousGesture(TapGesture().onEnded { lastRandom = random })
+                }
             }
             // Alt satır: yazılı simgeler, eşit aralıklı.
             HStack(spacing: 0) {
@@ -313,15 +324,15 @@ struct DetailView: View {
         if ref.type == .movie {
             let p = store.progress(full, season: nil, episode: nil)
             let start = (p.map { $0.fraction < 0.95 } ?? false) ? (p?.positionMs ?? 0) : 0
-            return SourcesRoute(ref: full, imdbId: d.imdb, season: nil, episode: nil, startMs: start)
+            return SourcesRoute(ref: full, imdbId: d.imdb, season: nil, episode: nil, startMs: start, auto: true)
         }
         if let resume = store.resumeItems().first(where: { $0.ref.tmdbId == ref.tmdbId && $0.ref.type == .tv }),
            let s = resume.season, let e = resume.episode {
-            return SourcesRoute(ref: full, imdbId: d.imdb, season: s, episode: e, startMs: resume.positionMs)
+            return SourcesRoute(ref: full, imdbId: d.imdb, season: s, episode: e, startMs: resume.positionMs, auto: true)
         }
         let aired = model.aired()
         guard let next = NextEpisode.target(aired: aired, watched: store.watchedEpisodes(ref.tmdbId)) else { return nil }
-        return SourcesRoute(ref: full, imdbId: d.imdb, season: next.season, episode: next.episode)
+        return SourcesRoute(ref: full, imdbId: d.imdb, season: next.season, episode: next.episode, auto: true)
     }
 
     @ViewBuilder

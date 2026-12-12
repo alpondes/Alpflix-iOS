@@ -218,7 +218,7 @@ struct HeroBanner<TopBar: View>: View {
                     .foregroundStyle(Theme.textSecondary)
                 HStack(spacing: 10) {
                     if ref.type == .movie {
-                        NavigationLink(value: SourcesRoute(ref: ref, imdbId: nil, season: nil, episode: nil)) {
+                        NavigationLink(value: SourcesRoute(ref: ref, imdbId: nil, season: nil, episode: nil, auto: true)) {
                             heroButton(L.heroWatch, "play.fill", primary: true)
                         }
                     } else {

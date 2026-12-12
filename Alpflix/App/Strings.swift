@@ -489,4 +489,33 @@ enum L {
     static let menuGo = "Git"
     static let menuFind = "Ara…"
     static let menuSettings = "Ayarlar…"
+
+    // 2.9: kaynak seçim kuralları
+    static let chooseSource = "Kaynak seç"
+    static let sourceRulesTitle = "Kaynak seçimi"
+    static let sourceAutoPick = "Kaynağı kendiliğinden seç"
+    static let sourceAutoPickHint = "Oynat ya da İzlemeye devam ile açınca kurallara uyan ilk kaynak hemen oynar. Uyan yoksa liste gösterilir; listeyi görmek için yapım sayfasında Kaynak seç'e dokun."
+    static let sourceRulesOrder = "Kurallar (sırayla denenir)"
+    static let sourceRulesHint = "Her kuralda uyan kaynakların en kalitelisi seçilir. Yalnız torrent olan kaynaklar oynatılamadığı için hiç seçilmez. Sıradaki bölümde önce aynı sürüm aranır."
+    static let sourceRuleAdd = "Kural ekle"
+    static let sourceRulesReset = "Önerilen kurallara dön"
+    static let sourceRuleResolution = "Çözünürlük"
+    static let sourceRuleMaxSize = "En çok"
+    static let sourceRuleCachedOnly = "Yalnız hazır (önbellekte)"
+    static let sourceRulesNoMatch = "Kurallara uyan kaynak yok; listeden seç."
+    static func sourceRuleResolutionLabel(_ value: Int?) -> String {
+        guard let value else { return "Herhangi" }
+        return value >= 2160 ? "4K" : "\(value)p"
+    }
+    static func sourceRuleSizeLabel(_ value: Double?) -> String {
+        guard let value else { return "Sınırsız" }
+        return "\(Int(value)) GB"
+    }
+    /// "1080p, hazır, 15 GB altı"
+    static func sourceRuleSummary(_ rule: SourceRule) -> String {
+        var parts = [sourceRuleResolutionLabel(rule.resolution)]
+        if rule.cachedOnly { parts.append("hazır") }
+        if let size = rule.maxSizeGB { parts.append("\(Int(size)) GB altı") }
+        return parts.joined(separator: ", ")
+    }
 }
