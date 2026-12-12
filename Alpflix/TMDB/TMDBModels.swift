@@ -206,6 +206,7 @@ struct TMDBVideo: Codable, Hashable {
     let type: String?
     let iso6391: String?
     let official: Bool?
+    var name: String? = nil
 }
 
 extension TMDBDetail {

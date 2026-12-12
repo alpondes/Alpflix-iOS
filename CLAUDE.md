@@ -112,6 +112,10 @@ API'si, önce TR sonra US mağazası; `Soundtracks.match` testli: ad kelime olar
 `Application Support/facts/titles.json`), sinema galaksisi (`Galaxy`: türler kümeler, izlenenler yıldız, önerilenler sis, yönetmen/oyuncu
 takımyıldızları; Canvas, sürükle/yakınlaştır, seferler `Expeditions`), sinema kartları (`Cards`: nadirlik oy sayısından, albümler,
 haftanın paketi Kotlin tohumuyla aynı), haftalık gazete (`Gazette`). Hesaplar testli. Giriş: Keşfet araçları, Kütüphane.
+3.10 (Aşama 7.15, Android ile aynı): kısa videolar — `Features/Shorts/Shorts.swift` (`Shorts.pick/interleave` testli; TMDB video
+anahtarları, resmî YouTube IFrame gömme oynatıcısı `YouTubeEmbed` (WKWebView), akış ayıklama yok; dikey sayfalı akış, yalnız görünen oynar,
+sessiz başlar; Listeye ekle, İlgilenmiyorum, Detay; gömmesi kapalı video akıştan düşer). Platformlara yeni gelenler etiketi iPhone'da yok
+(iPhone'da seçili platform ayarı yok).
 Hesap ve sunucu yok; veri cihazda tek JSON (`LibraryStore`).
 
 ## Kurallar (Android ile aynı)
