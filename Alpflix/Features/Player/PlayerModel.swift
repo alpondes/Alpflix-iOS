@@ -85,6 +85,9 @@ final class PlayerModel: ObservableObject {
     private var lastSaveAt = Date.distantPast
     private var watchedRecorded = false
     private var autoSubtitleDone = false
+    /// Bu dizide hatırlanan ses/altyazı dili (8.2) ve bu bölümde uygulandı mı.
+    private var trackMemory: TrackChoiceMemory?
+    private var memoryApplied = false
     /// Zamanın ilerlemediği art arda yoklama sayısı (takılma göstergesi için).
     private var stallTicks = 0
     private var addedSubtitles: Set<String> = []
@@ -125,6 +128,8 @@ final class PlayerModel: ObservableObject {
         stallTicks = 0
         watchedRecorded = false
         autoSubtitleDone = false
+        memoryApplied = false
+        trackMemory = request.ref.type == .tv ? TrackMemory.load(request.ref.tmdbId) : nil
         addedSubtitles = []
         externalSubtitles = []
         subtitleResults = nil
@@ -209,6 +214,7 @@ final class PlayerModel: ObservableObject {
         lengthMs = Int64(player.media?.length.intValue ?? 0)
         refreshTracks()
         restorePendingTracks()
+        applyTrackMemory()
         autoSelectSubtitle()
         if info != nil { refreshInfo() }
         saveProgress(force: false)
@@ -282,11 +288,42 @@ final class PlayerModel: ObservableObject {
     /// Videoda tercih edilen dilde altyazı yoksa eklentiden gelen ilk uygun altyazı açılır (bir kez).
     private func autoSelectSubtitle() {
         guard !autoSubtitleDone, playing, !externalSubtitles.isEmpty else { return }
+        // Hatırlanan dil gömülü izlerde yoksa eklenti altyazısından (8.2).
+        if let key = trackMemory?.subtitle, key != TrackMemory.off, !key.hasPrefix("name:") {
+            autoSubtitleDone = true
+            if let match = externalSubtitles.first(where: { TrackMemory.languageKey($0.lang) == key }) { selectExternal(match, byUser: false) }
+            return
+        }
         let preferred = UserDefaults.standard.string(forKey: SettingsKeys.subtitleLanguage) ?? "tr"
         autoSubtitleDone = true
         guard preferred != "none" else { return }
         if subtitleTracks.contains(where: { $0.id >= 0 && Self.matches($0.name, preferred) }) { return }
-        if let match = externalSubtitles.first(where: { Self.matches($0.lang, preferred) }) { selectExternal(match) }
+        if let match = externalSubtitles.first(where: { Self.matches($0.lang, preferred) }) { selectExternal(match, byUser: false) }
+    }
+
+    /// Dizinin önceki bölümlerinde seçilen ses ve altyazı dili, izler belirince bir kez seçilir (8.2).
+    private func applyTrackMemory() {
+        guard !memoryApplied, pendingTracks == nil, playing, !audioTracks.isEmpty else { return }
+        memoryApplied = true
+        guard let memory = trackMemory else { return }
+        if let key = memory.audio, let track = TrackMemory.track(for: key, in: audioTracks), track.id != currentAudio {
+            player.currentAudioTrackIndex = track.id
+        }
+        guard let key = memory.subtitle else { return }
+        if key == TrackMemory.off {
+            autoSubtitleDone = true
+            if currentSubtitle >= 0 { player.currentVideoSubTitleIndex = -1 }
+        } else if let track = TrackMemory.track(for: key, in: subtitleTracks) {
+            autoSubtitleDone = true
+            if track.id != currentSubtitle { player.currentVideoSubTitleIndex = track.id }
+        }
+    }
+
+    /// Kullanıcının seçimi dizi için hatırlanır (filmde yok).
+    private func rememberTracks(_ change: (inout TrackChoiceMemory) -> Void) {
+        guard request.ref.type == .tv else { return }
+        TrackMemory.remember(request.ref.tmdbId, change: change)
+        trackMemory = TrackMemory.load(request.ref.tmdbId)
     }
 
     // MARK: Denetimler
@@ -320,7 +357,13 @@ final class PlayerModel: ObservableObject {
         player.rate = value
     }
 
-    func selectAudio(_ id: Int32) { player.currentAudioTrackIndex = id }
+    func selectAudio(_ id: Int32) {
+        player.currentAudioTrackIndex = id
+        if let track = audioTracks.first(where: { $0.id == id }), id >= 0 {
+            let key = TrackMemory.memoryKey(track.name)
+            rememberTracks { $0.audio = key }
+        }
+    }
 
     func setSubtitleDelay(_ ms: Int) {
         subtitleDelayMs = max(-10_000, min(10_000, ms))
@@ -523,10 +566,17 @@ final class PlayerModel: ObservableObject {
     func selectSubtitle(_ id: Int32) {
         autoSubtitleDone = true
         player.currentVideoSubTitleIndex = id
+        if id < 0 {
+            rememberTracks { $0.subtitle = TrackMemory.off }
+        } else if let track = subtitleTracks.first(where: { $0.id == id }) {
+            let key = TrackMemory.memoryKey(track.name)
+            rememberTracks { $0.subtitle = key }
+        }
     }
 
-    func selectExternal(_ subtitle: AddonSubtitle) {
+    func selectExternal(_ subtitle: AddonSubtitle, byUser: Bool = true) {
         autoSubtitleDone = true
+        if byUser, let key = TrackMemory.languageKey(subtitle.lang) { rememberTracks { $0.subtitle = key } }
         guard let url = URL(string: subtitle.url), !addedSubtitles.contains(subtitle.url) else { return }
         addedSubtitles.insert(subtitle.url)
         Task {
