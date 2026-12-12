@@ -69,6 +69,9 @@ final class LibraryStore {
         if d.pinned != pinned { pinned = d.pinned }
     }
 
+    /// Uygulamanın etkin kütüphanesi (Kestirmeler ve Spotlight için; 9.2).
+    static weak var current: LibraryStore?
+
     /// Her yerel değişiklikte (Wi-Fi eşitlemesi dinler).
     @ObservationIgnored var onChange: (() -> Void)?
 

@@ -1,4 +1,5 @@
 import AVFoundation
+import CoreSpotlight
 import CoreText
 import SwiftUI
 
@@ -11,7 +12,9 @@ struct AlpflixApp: App {
     init() {
         let profiles = ProfileStore()
         _profiles = State(initialValue: profiles)
-        _store = State(initialValue: LibraryStore(fileName: profiles.active.fileName))
+        let store = LibraryStore(fileName: profiles.active.fileName)
+        _store = State(initialValue: store)
+        LibraryStore.current = store
         // Sessiz düğmesi açıkken de ses gelsin; resim içinde resim ve arka planda ses için.
         try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .moviePlayback)
         let background = UIColor(red: 0x0B / 255, green: 0x0B / 255, blue: 0x0D / 255, alpha: 1)
@@ -162,6 +165,11 @@ struct RootView: View {
             Text(alerts.message ?? "")
         }
         .onOpenURL { openLink($0) }
+        // Spotlight (9.2): iOS 17'de Core Spotlight sonucu; kütüphane değişince dizin yenilenir.
+        .onContinueUserActivity(CSSearchableItemActionType) { activity in
+            if let id = activity.userInfo?[CSSearchableItemActivityIdentifier] as? String, let ref = store.titles[id]?.ref { nav.open(ref) }
+        }
+        .task(id: store.titles.count) { await SpotlightIndex.update(store) }
         .onChange(of: scenePhase, initial: true) { _, phase in
             LanSyncEngine.shared.setActive(phase == .active)
         }
