@@ -39,6 +39,9 @@ Mac'te açmak için App Store Connect → TestFlight → test grubu → "Test iP
 `syncAddonRemovals`); eklenecekler manifest ağdan alınarak `LanSyncEngine.handle` sonrası eklenir.
 2.3 (Aşama 1): Xcode 27 / iOS 27 SDK; CI sadeleşti (tek denetim işi, main'de yalnız TestFlight, belge değişikliği
 çalıştırmaz). Sahne yaşam döngüsü zaten SwiftUI `App` + `UIApplicationSceneManifest`.
+2.4 (Aşama 2): kilit ekranı, Denetim Merkezi, kulaklık ve Mac medya tuşları — `Features/Player/NowPlaying.swift`
+(`NowPlayingCenter`: MPNowPlayingInfoCenter + MPRemoteCommandCenter; oynat/duraklat, ±10 sn, sarma, sonraki bölüm;
+oynatıcı kapanınca temizlenir).
 Hesap ve sunucu yok; veri cihazda tek JSON (`LibraryStore`).
 
 ## Kurallar (Android ile aynı)

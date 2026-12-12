@@ -91,6 +91,8 @@ final class PlayerModel: ObservableObject {
         timer = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { [weak self] _ in
             Task { @MainActor in self?.tick() }
         }
+        // Kilit ekranı, Denetim Merkezi ve medya tuşları (Aşama 2).
+        NowPlayingCenter.shared.attach(self)
     }
 
     func stop() {
@@ -99,6 +101,7 @@ final class PlayerModel: ObservableObject {
         timer?.invalidate()
         timer = nil
         player.stop()
+        NowPlayingCenter.shared.detach()
     }
 
     private func load(_ request: PlayRequest) {
@@ -219,6 +222,7 @@ final class PlayerModel: ObservableObject {
         let active = SkipSegments.active(segments, position: timeMs, duration: lengthMs)
         let shown = active.flatMap { dismissedSkips.contains($0.kind) ? nil : $0 }
         if shown != skip { skip = shown }
+        NowPlayingCenter.shared.update()
     }
 
     /// Parçayı atla: jenerik/önizlemede sıradaki bölüm varsa ona geçilir, yoksa parçanın sonuna.
