@@ -56,6 +56,8 @@ final class PlayerModel: ObservableObject {
     private(set) var boosting = false
     /// Duraklatınca gösterilen oyuncular (bölümde önce konuklar).
     var cast: [TMDBCastMember] = []
+    /// Bölüm konukları (oyuncu listesinde "Konuk"; 7.9).
+    var guestIds: Set<Int> = []
     /// Ses gecikmesi (ms; pozitif: ses geç gelir).
     private(set) var audioDelayMs: Int = 0
     /// Gece modu (konuşmalar öne çıkar, bas kısılır); kalıcı ayar.
@@ -431,14 +433,19 @@ final class PlayerModel: ObservableObject {
     }
 
     private func loadCast(_ request: PlayRequest) async {
-        let found: [TMDBCastMember]
+        var found: [TMDBCastMember] = []
+        var guests = Set<Int>()
         if let s = request.season, let e = request.episode {
-            found = (try? await TMDBClient.shared.episodeCast(request.ref.tmdbId, season: s, episode: e)) ?? []
+            if let people = try? await TMDBClient.shared.episodeCast(request.ref.tmdbId, season: s, episode: e) {
+                found = people.cast
+                guests = people.guests
+            }
         } else {
             found = (try? await TMDBClient.shared.detail(request.ref.type, request.ref.tmdbId).credits?.cast) ?? []
         }
         guard self.request == request else { return }
         cast = Array(found.prefix(12))
+        guestIds = guests
     }
 
     func selectSubtitle(_ id: Int32) {

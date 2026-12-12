@@ -33,6 +33,8 @@ struct PlayerView: View {
     /// İki parmakla yakınlaştırma (1x–3x).
     @State private var zoom: CGFloat = 1
     @State private var externalError: String?
+    /// Duraklatınca oyuncuya dokununca kişi sayfası (7.9); video duraklı kalır.
+    @State private var openPerson: PersonRoute?
     @State private var preview: SeekPreview?
     @GestureState private var pinch: CGFloat = 1
 
@@ -187,6 +189,18 @@ struct PlayerView: View {
         }
         .alert(externalError ?? "", isPresented: Binding(get: { externalError != nil }, set: { if !$0 { externalError = nil } })) {
             Button(L.ok, role: .cancel) {}
+        }
+        .sheet(item: $openPerson) { route in
+            NavigationStack {
+                PersonView(personId: route.id)
+                    .navigationDestination(for: MediaRef.self) { DetailView(ref: $0) }
+                    .navigationDestination(for: PersonRoute.self) { PersonView(personId: $0.id) }
+                    .toolbar {
+                        ToolbarItem(placement: .topBarTrailing) { Button(L.playerClose) { openPerson = nil } }
+                    }
+            }
+            .environment(store)
+            .preferredColorScheme(.dark)
         }
         .sheet(item: $panel, onDismiss: scheduleHide) { kind in
             TrackPanel(kind: kind, model: model) { panel = nil }
@@ -445,6 +459,7 @@ struct PlayerView: View {
                 ScrollView(showsIndicators: false) {
                     VStack(alignment: .leading, spacing: 10) {
                         ForEach(model.cast) { person in
+                            Button { openPerson = PersonRoute(id: person.id) } label: {
                             HStack(spacing: 10) {
                                 RemoteImage(url: TMDBImage.profile(person.profilePath)) { image in
                                     image.resizable().aspectRatio(contentMode: .fill)
@@ -455,11 +470,18 @@ struct PlayerView: View {
                                 .clipShape(Circle())
                                 VStack(alignment: .leading, spacing: 1) {
                                     Text(person.name).font(Theme.body(13).weight(.semibold)).foregroundStyle(Theme.text).lineLimit(1)
-                                    if let role = person.character, !role.isEmpty {
+                                    let role = [person.character, model.guestIds.contains(person.id) ? L.castGuest : nil]
+                                        .compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")
+                                    if !role.isEmpty {
                                         Text(role).font(Theme.body(11)).foregroundStyle(Theme.textSecondary).lineLimit(1)
                                     }
                                 }
+                                Spacer(minLength: 0)
                             }
+                            .contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityHint(L.castOpenPerson)
                         }
                     }
                 }

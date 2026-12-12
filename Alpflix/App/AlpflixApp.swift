@@ -105,7 +105,7 @@ struct PlatformsRoute: Hashable {
 struct DownloadsRoute: Hashable {}
 
 /// Kişi sayfası.
-struct PersonRoute: Hashable {
+struct PersonRoute: Hashable, Identifiable {
     let id: Int
 }
 
