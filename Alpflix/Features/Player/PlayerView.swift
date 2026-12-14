@@ -269,7 +269,7 @@ struct PlayerView: View {
             Button {
                 dismiss()
             } label: {
-                Image(systemName: "xmark").font(.system(size: 20, weight: .semibold))
+                Image(systemName: "xmark").font(.system(size: Theme.s(20), weight: .semibold))
             }
             .accessibilityLabel(L.playerClose)
             VStack(alignment: .leading, spacing: 2) {
@@ -281,12 +281,12 @@ struct PlayerView: View {
             }
             Spacer()
             Button { model.setInfoVisible(model.info == nil) } label: {
-                Image(systemName: model.info == nil ? "info.circle" : "info.circle.fill").font(.system(size: 20))
+                Image(systemName: model.info == nil ? "info.circle" : "info.circle.fill").font(.system(size: Theme.s(20)))
             }
             .accessibilityLabel(L.playbackInfo)
             if zoom > 1 {
                 Button { withAnimation(.easeOut(duration: 0.2)) { zoom = 1 } } label: {
-                    Image(systemName: "arrow.down.right.and.arrow.up.left").font(.system(size: 20))
+                    Image(systemName: "arrow.down.right.and.arrow.up.left").font(.system(size: Theme.s(20)))
                 }
                 .accessibilityLabel(L.zoomReset)
             }
@@ -294,13 +294,13 @@ struct PlayerView: View {
             subtitleMenu
             scaleMenu
             Button { openPanel(.video) } label: {
-                Image(systemName: "camera.filters").font(.system(size: 20))
+                Image(systemName: "camera.filters").font(.system(size: Theme.s(20)))
             }
             .accessibilityLabel(L.videoStudio)
             speedMenu
             if !model.request.url.isFileURL {
                 ExternalPlayerMenu(stream: model.request.url, opened: { dismiss() }, failed: { externalError = $0 }) {
-                    Image(systemName: "arrow.up.forward.app").font(.system(size: 20))
+                    Image(systemName: "arrow.up.forward.app").font(.system(size: Theme.s(20)))
                 }
                 .accessibilityLabel(L.openExternal)
             }
@@ -310,14 +310,14 @@ struct PlayerView: View {
 
     private var audioMenu: some View {
         Button { openPanel(.audio) } label: {
-            Image(systemName: "speaker.wave.2").font(.system(size: 20))
+            Image(systemName: "speaker.wave.2").font(.system(size: Theme.s(20)))
         }
         .accessibilityLabel(L.playerAudio)
     }
 
     private var subtitleMenu: some View {
         Button { openPanel(.subtitles) } label: {
-            Image(systemName: "captions.bubble").font(.system(size: 20))
+            Image(systemName: "captions.bubble").font(.system(size: Theme.s(20)))
         }
         .accessibilityLabel(L.playerSubtitles)
     }
@@ -340,7 +340,7 @@ struct PlayerView: View {
                 }
             }
         } label: {
-            Image(systemName: "aspectratio").font(.system(size: 20))
+            Image(systemName: "aspectratio").font(.system(size: Theme.s(20)))
         }
         .accessibilityLabel(L.videoScale)
     }
@@ -354,7 +354,7 @@ struct PlayerView: View {
                 }
             }
         } label: {
-            Image(systemName: "gauge.with.dots.needle.67percent").font(.system(size: 20))
+            Image(systemName: "gauge.with.dots.needle.67percent").font(.system(size: Theme.s(20)))
         }
         .accessibilityLabel(L.playerSpeed)
     }
@@ -362,13 +362,13 @@ struct PlayerView: View {
     private var centerButtons: some View {
         HStack(spacing: 56) {
             Button { model.jump(seconds: -10); scheduleHide() } label: {
-                Image(systemName: "gobackward.10").font(.system(size: 34))
+                Image(systemName: "gobackward.10").font(.system(size: Theme.s(34)))
             }
             Button { model.togglePlay(); scheduleHide() } label: {
-                Image(systemName: model.playing ? "pause.fill" : "play.fill").font(.system(size: 48))
+                Image(systemName: model.playing ? "pause.fill" : "play.fill").font(.system(size: Theme.s(48)))
             }
             Button { model.jump(seconds: 10); scheduleHide() } label: {
-                Image(systemName: "goforward.10").font(.system(size: 34))
+                Image(systemName: "goforward.10").font(.system(size: Theme.s(34)))
             }
         }
         .foregroundStyle(Theme.text)
@@ -631,7 +631,7 @@ struct TrackPanel: View {
         Section(L.audioDelay) {
             HStack(spacing: 12) {
                 Button { model.setAudioDelay(model.audioDelayMs - 50) } label: {
-                    Image(systemName: "minus.circle").font(.system(size: 24))
+                    Image(systemName: "minus.circle").font(.system(size: Theme.s(24)))
                 }
                 .buttonStyle(.borderless)
                 .accessibilityLabel(L.audioEarlier)
@@ -640,7 +640,7 @@ struct TrackPanel: View {
                     .foregroundStyle(Theme.text)
                     .frame(maxWidth: .infinity)
                 Button { model.setAudioDelay(model.audioDelayMs + 50) } label: {
-                    Image(systemName: "plus.circle").font(.system(size: 24))
+                    Image(systemName: "plus.circle").font(.system(size: Theme.s(24)))
                 }
                 .buttonStyle(.borderless)
                 .accessibilityLabel(L.audioLater)
@@ -660,7 +660,7 @@ struct TrackPanel: View {
         Section(L.subtitleDelay) {
             HStack(spacing: 12) {
                 Button { model.setSubtitleDelay(model.subtitleDelayMs - 100) } label: {
-                    Image(systemName: "minus.circle").font(.system(size: 24))
+                    Image(systemName: "minus.circle").font(.system(size: Theme.s(24)))
                 }
                 .buttonStyle(.borderless)
                 .accessibilityLabel(L.subtitleEarlier)
@@ -669,7 +669,7 @@ struct TrackPanel: View {
                     .foregroundStyle(Theme.text)
                     .frame(maxWidth: .infinity)
                 Button { model.setSubtitleDelay(model.subtitleDelayMs + 100) } label: {
-                    Image(systemName: "plus.circle").font(.system(size: 24))
+                    Image(systemName: "plus.circle").font(.system(size: Theme.s(24)))
                 }
                 .buttonStyle(.borderless)
                 .accessibilityLabel(L.subtitleLater)

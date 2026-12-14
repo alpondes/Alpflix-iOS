@@ -268,7 +268,7 @@ struct HeroBanner<TopBar: View>: View {
                     }
                     NavigationLink(value: ref) {
                         Image(systemName: "info")
-                            .font(.system(size: 17, weight: .semibold))
+                            .font(.system(size: Theme.s(17), weight: .semibold))
                             .foregroundStyle(Theme.text)
                             .frame(width: 46, height: 46)
                             .glassCapsule()

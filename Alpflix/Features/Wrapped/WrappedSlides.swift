@@ -148,7 +148,7 @@ struct WrappedSlideView: View {
             ZStack(alignment: .leading) {
                 WrappedBackdrop(from: 0x3A1405, to: 0x3A0520, poster: m.posterPath)
                 VStack(alignment: .leading, spacing: 0) {
-                    Label { Kicker(text: L.wrappedMarathonKicker) } icon: { Image(systemName: "flame.fill").font(.system(size: 11)).foregroundStyle(white.opacity(0.7)) }.rise()
+                    Label { Kicker(text: L.wrappedMarathonKicker) } icon: { Image(systemName: "flame.fill").font(.system(size: Theme.s(11))).foregroundStyle(white.opacity(0.7)) }.rise()
                     Text("\(day.day ?? 0)").font(Theme.display(76)).foregroundStyle(white).padding(.top, 16).rise(0.15)
                     Text(WrappedText.monthName(day.month ?? 1) + " · " + WrappedText.weekdayName(((day.weekday ?? 1) + 5) % 7 + 1))
                         .font(Theme.title(28)).foregroundStyle(white.opacity(0.8)).rise(0.25)

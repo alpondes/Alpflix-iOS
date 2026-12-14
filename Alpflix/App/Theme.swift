@@ -21,20 +21,24 @@ enum Theme {
     static let posterWidthMac: CGFloat = 200
     /// İnce ışık kenarı (Alptrack: beyaz %6–8; çizgi değil, kenar gibi okunur).
     static let hairline = Color.white.opacity(0.07)
-    static let gutter: CGFloat = 16
+    /// Mac'te (13 inç) her şey biraz büyük: yazılar, simgeler, boşluklar (uygulama açılışında ayarlanır; widget'ta 1).
+    static var scale: CGFloat = 1
+    /// Ölçekli değer (sabit simge ve boşluk boyları için).
+    static func s(_ value: CGFloat) -> CGFloat { value * scale }
+    static var gutter: CGFloat { 16 * scale }
     /// Pano kutuları: sakin yükseltilmiş yüzey ve 18 pt köşe.
     static let tile = Color(red: 0x13 / 255, green: 0x13 / 255, blue: 0x16 / 255)
-    static let tileRadius: CGFloat = 18
-    static let tileGap: CGFloat = 10
+    static let tileRadius: CGFloat = 14
+    static var tileGap: CGFloat { 10 * scale }
 
     /// Başlıklar: Geist kalın (sıkı harf aralığı için `.tracking(-0.4)` ile).
-    static func title(_ size: CGFloat) -> Font { .custom("Geist", size: size).weight(.bold) }
+    static func title(_ size: CGFloat) -> Font { .custom("Geist", size: size * scale).weight(.bold) }
     /// Gövde: Geist.
-    static func body(_ size: CGFloat = 16) -> Font { .custom("Geist", size: size) }
+    static func body(_ size: CGFloat = 16) -> Font { .custom("Geist", size: size * scale) }
     /// Sayılar: Geist Mono (süreler, S01B05).
-    static func mono(_ size: CGFloat = 13) -> Font { .custom("Geist Mono", size: size) }
+    static func mono(_ size: CGFloat = 13) -> Font { .custom("Geist Mono", size: size * scale) }
     /// Wrapped gibi iri sayılar ve başlıklar: Geist Black.
-    static func display(_ size: CGFloat) -> Font { .custom("Geist", size: size).weight(.black) }
+    static func display(_ size: CGFloat) -> Font { .custom("Geist", size: size * scale).weight(.black) }
 }
 
 extension String {

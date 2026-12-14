@@ -306,7 +306,7 @@ struct ShortsView: View {
 
     private func actionLabel(_ icon: String, _ label: String) -> some View {
         VStack(spacing: 4) {
-            Image(systemName: icon).font(.system(size: 20)).frame(width: 46, height: 46).glassCapsule()
+            Image(systemName: icon).font(.system(size: Theme.s(20))).frame(width: 46, height: 46).glassCapsule()
             Text(label).font(Theme.body(10)).lineLimit(1)
         }
         .foregroundStyle(Theme.text)

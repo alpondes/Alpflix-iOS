@@ -67,7 +67,7 @@ struct TimeMachineView: View {
                     Button { year = TimeMachine.clampYear(year + 1, currentYear: Self.currentYear) } label: { Image(systemName: "chevron.right") }
                         .accessibilityLabel(L.timeMachineNext)
                 }
-                .font(.system(size: 22, weight: .semibold))
+                .font(.system(size: Theme.s(22), weight: .semibold))
                 .foregroundStyle(Theme.accent)
                 .padding(.horizontal, Theme.gutter)
                 ScrollView(.horizontal, showsIndicators: false) {

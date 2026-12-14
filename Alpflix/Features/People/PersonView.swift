@@ -109,7 +109,7 @@ struct PersonView: View {
                                     .compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · "), width: nil)
                                 if isWatched(ref) {
                                     Image(systemName: "checkmark.circle.fill")
-                                        .font(.system(size: 20))
+                                        .font(.system(size: Theme.s(20)))
                                         .foregroundStyle(Theme.accent)
                                         .background(Circle().fill(Theme.background))
                                         .padding(6)

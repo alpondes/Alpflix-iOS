@@ -78,7 +78,7 @@ Türkçe, yabancıda İngilizce, yoksa dilsiz; yalnız PNG; ayrıntı isteğine 
 alanda `TitleLogo`, logo yoksa yazı.
 3.0 (Android 8.0 ile aynı; kullanıcı kararı: Alptrack'in tasarımı ve Wrapped mantığı): nötr, neredeyse siyah zemin
 (`#0B0B0D`, yüzeyler `#131316`/`#1B1B1F`, kenar `#27272C`, metin `#EDEDEF`/`#9B9BA4`), vurgu turuncu kaldı; Geist ve
-Geist Mono (`Resources/Fonts`, OFL); afiş köşesi 14, ince ışık kenarı (beyaz %7), kutular 18. Wrapped
+Geist Mono (`Resources/Fonts`, OFL); afiş köşesi 14, ince ışık kenarı (beyaz %7), kutular 18 (3.27'den beri 14). Wrapped
 (`Features/Wrapped/`: `Recaps.build` testli; hikâye slaytları, 6 sn'de geçer, basılı tutunca durur; paylaşılabilir 9:16 kart
 `ImageRenderer` + `ShareLink`): İstatistikler'de seçili dönemin kutusundan açılır.
 3.1 (Aşama 7.6, Android içe aktarma ile aynı): IMDb ve Letterboxd CSV — `Features/Import/CsvImport.swift` (`CSV`,
@@ -176,10 +176,12 @@ MobileVLCKit kamera/mikrofon yakalama API'lerini bağlar, açıklama yoksa App S
 3.26.1: Mac'te afişler büyük (`PosterSize` in `Components.swift`: satır 200, ızgara 180–240, liste 76, seri 150; iPhone/iPad aynı);
 `SectionTitle(inset:)` — boşluklu kabın içinde `inset: false` (yapım sayfası bölümleri, ödül sezonu: çift girinti kaldırıldı); arama kutusu
 hep görünür (`.navigationBarDrawer(displayMode: .always)`); kütüphane menüsünde uzun adlar küçülerek sığar.
-3.26.2: Mac'te ana sayfa dışındaki ekranlarda yazılar büyük — `Components/MacText.swift` (`.macText()`: Mac'te `dynamicTypeSize(.xxLarge)`;
-Geist `Font.custom` Dinamik Yazı'yla ölçeklenir; Keşfet/Ara/Kütüphane/Ayarlar kökleri ve `AppDestinations`'taki bütün sayfalar; ana sayfa kökü
-hariç; iPhone/iPad'de kullanıcı ayarı). Kalan sabit görseller Mac'te ×1,45 (`PosterSize.mac`: istatistik, gazete, galaksi, kartlar, kişi,
-oyuncu, bölüm görseli, müzik, ekstralar, Top 10). İstatistikte grafik/çubuklar Mac'te büyük; türler ve en çok izlenen diziler geniş ekranda yan yana.
+3.27 (kullanıcı isteği; iPhone ve Mac): ana sayfada öne çıkan film (`HeroBanner`) ve ödül sezonu yok, üstte tarih + başlık; pano
+`HomeDashboard` Alptrack'in istatistik kartları gibi sade `StatCard`'lar (turuncu simge, büyük mono değer, etiket; düz yüzey, ince kenar):
+Bu akşam, Bu hafta, Dijitale düştü, Netflix 1 numara, İzleyeceklerim, Bu ay. `BentoTile` düz yüzey + `Theme.border` kenarı, köşe 14, vurgulu
+kutu dolu değil (turuncu kenar/etiket). Vurgu turuncu kaldı (kullanıcı kararı). Mac (13 inç): `Theme.scale = 1.25` (açılışta) — bütün
+`Theme.body/title/mono/display`, `Theme.s(...)` ile SF simge boyları, `gutter`, `tileGap` ölçeklenir (widget'ta 1); yapım sayfası Mac'te
+1240 genişlikte (`readableWidth`); afişler `PosterSize`; kenar çubuğu Alptrack gibi gruplu (`TabSection`: Göz at / Sen).
 Hesap ve sunucu yok; veri cihazda tek JSON (`LibraryStore`).
 
 ## Kurallar (Android ile aynı)

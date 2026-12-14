@@ -294,7 +294,7 @@ struct AddToListMenu: View {
                 ActionIcon(icon: "text.badge.plus", title: caption)
             } else {
                 Image(systemName: "text.badge.plus")
-                    .font(.system(size: 20))
+                    .font(.system(size: Theme.s(20)))
                     .foregroundStyle(Theme.text)
                     .padding(8)
             }

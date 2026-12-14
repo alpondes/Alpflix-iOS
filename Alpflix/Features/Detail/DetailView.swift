@@ -55,6 +55,11 @@ final class DetailModel {
 
 struct DetailView: View {
     let ref: MediaRef
+    /// Okunur genişlik: iPad'de 860; Mac'te (13 inç) ekranı dolduran geniş sütun; iPhone'da tam genişlik.
+    private var readableWidth: CGFloat {
+        if Platform.isMac { return 1240 }
+        return sizeClass == .regular ? 860 : .infinity
+    }
     @Environment(LibraryStore.self) private var store
     @Environment(\.openURL) private var openURL
     @State private var model = DetailModel()
@@ -171,7 +176,7 @@ struct DetailView: View {
                 }
             }
             // iPad'de metin ve düğmeler okunur genişlikte kalır.
-            .frame(maxWidth: sizeClass == .regular ? 860 : .infinity, alignment: .leading)
+            .frame(maxWidth: readableWidth, alignment: .leading)
             .padding(.horizontal, Theme.gutter)
             if ref.type == .tv { seasons(d, full) }
             cast(d)
@@ -182,11 +187,11 @@ struct DetailView: View {
                 SoundtrackSection(detail: d, type: ref.type, title: d.displayTitle)
                 ExtrasSection(detail: d)
             }
-            .frame(maxWidth: sizeClass == .regular ? 860 : .infinity, alignment: .leading)
+            .frame(maxWidth: readableWidth, alignment: .leading)
             .padding(.horizontal, Theme.gutter)
             if ref.type == .movie, let collection = d.belongsToCollection {
                 SeriesSection(collectionId: collection.id, currentId: ref.tmdbId)
-                    .frame(maxWidth: sizeClass == .regular ? 860 : .infinity, alignment: .leading)
+                    .frame(maxWidth: readableWidth, alignment: .leading)
                     .padding(.horizontal, Theme.gutter)
             }
             MediaRow(title: L.recommendations, items: model.recommendations)
@@ -542,7 +547,7 @@ struct EpisodeRow: View {
                         HStack(spacing: 6) {
                             Text(episodeCode(episode.seasonNumber, episode.episodeNumber)).font(Theme.mono(12)).foregroundStyle(Theme.accent)
                             if downloaded {
-                                Image(systemName: "arrow.down.circle.fill").font(.system(size: 12)).foregroundStyle(Theme.accent)
+                                Image(systemName: "arrow.down.circle.fill").font(.system(size: Theme.s(12))).foregroundStyle(Theme.accent)
                                     .accessibilityLabel(L.downloadDone)
                             }
                         }
@@ -558,7 +563,7 @@ struct EpisodeRow: View {
             .disabled(!episode.hasAired)
             Button { onToggle(watched) } label: {
                 Image(systemName: watched ? "checkmark.circle.fill" : "checkmark.circle")
-                    .font(.system(size: 22))
+                    .font(.system(size: Theme.s(22)))
                     .foregroundStyle(watched ? Theme.accent : Theme.textSecondary)
             }
             .buttonStyle(.plain)
@@ -644,7 +649,7 @@ struct ActionIcon: View {
 
     var body: some View {
         VStack(spacing: 4) {
-            Image(systemName: icon).font(.system(size: 21))
+            Image(systemName: icon).font(.system(size: Theme.s(21)))
             Text(title)
                 .font(Theme.body(11))
                 .lineLimit(1)

@@ -153,7 +153,7 @@ struct SeriesFinishView: View {
         dates.locale = Locale(identifier: "tr_TR")
         dates.setLocalizedDateFormatFromTemplate("d MMMM yyyy")
         return VStack(spacing: 14) {
-            Image(systemName: "party.popper.fill").font(.system(size: 28)).foregroundStyle(Theme.accent)
+            Image(systemName: "party.popper.fill").font(.system(size: Theme.s(28))).foregroundStyle(Theme.accent)
             Text(L.finishTitle).font(Theme.title(28)).tracking(-0.6).foregroundStyle(Theme.text)
             RoundedRectangle(cornerRadius: Theme.posterRadius)
                 .fill(Theme.surfaceHigh)

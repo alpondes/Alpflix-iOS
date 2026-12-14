@@ -72,7 +72,7 @@ struct ExtrasSection: View {
                     Theme.surfaceHigh
                 }
                 Image(systemName: "play.fill")
-                    .font(.system(size: 16, weight: .semibold))
+                    .font(.system(size: Theme.s(16), weight: .semibold))
                     .foregroundStyle(Theme.text)
                     .padding(10)
                     .background(Theme.background.opacity(0.7), in: Circle())

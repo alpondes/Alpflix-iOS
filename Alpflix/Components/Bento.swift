@@ -17,7 +17,7 @@ struct GlassBorder: View {
     }
 }
 
-/// Pano kutusu: yuvarlak köşe, yükseltilmiş zemin, cam kenarı; [accent] vurgu renginde dolu.
+/// Pano kutusu (4.0, Alptrack'teki gibi): düz yüzey, ince kenar, ölçülü köşe; [accent] kutunun kenarı ve etiketi turuncu.
 struct BentoTile<Content: View>: View {
     var accent = false
     var padding: CGFloat = 16
@@ -30,12 +30,15 @@ struct BentoTile<Content: View>: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) { content }
-            .padding(padding)
+        VStack(alignment: .leading, spacing: Theme.s(8)) { content }
+            .padding(Theme.s(padding))
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            .background(accent ? Theme.accent : Theme.tile, in: RoundedRectangle(cornerRadius: Theme.tileRadius, style: .continuous))
-            .overlay { if !accent { GlassBorder() } }
-            .foregroundStyle(accent ? Theme.onAccent : Theme.text)
+            .background(Theme.surface, in: RoundedRectangle(cornerRadius: Theme.tileRadius, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: Theme.tileRadius, style: .continuous)
+                    .strokeBorder(accent ? Theme.accent.opacity(0.45) : Theme.border, lineWidth: 1)
+            )
+            .foregroundStyle(Theme.text)
             .contentShape(RoundedRectangle(cornerRadius: Theme.tileRadius, style: .continuous))
             .contentShape(.hoverEffect, RoundedRectangle(cornerRadius: Theme.tileRadius, style: .continuous))
             .hoverEffect(.lift)
@@ -49,8 +52,8 @@ struct TileLabel: View {
 
     var body: some View {
         Text(text)
-            .font(Theme.body(13).weight(.semibold))
-            .foregroundStyle(accent ? Theme.onAccent : Theme.textSecondary)
+            .font(Theme.body(12).weight(.medium))
+            .foregroundStyle(accent ? Theme.accent : Theme.textSecondary)
             .lineLimit(1)
             .accessibilityAddTraits(.isHeader)
     }

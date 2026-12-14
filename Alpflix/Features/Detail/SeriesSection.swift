@@ -176,7 +176,7 @@ struct SeriesSection: View {
             .overlay(alignment: .topTrailing) {
                 if watched {
                     Image(systemName: "checkmark")
-                        .font(.system(size: 11, weight: .bold))
+                        .font(.system(size: Theme.s(11), weight: .bold))
                         .foregroundStyle(Theme.onAccent)
                         .frame(width: 24, height: 24)
                         .background(Theme.accent, in: Circle())

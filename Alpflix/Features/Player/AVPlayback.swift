@@ -202,7 +202,7 @@ struct AVPlaybackView: View {
                         dismiss()
                     } label: {
                         Image(systemName: "xmark")
-                            .font(.system(size: 15, weight: .semibold))
+                            .font(.system(size: Theme.s(15), weight: .semibold))
                             .foregroundStyle(Theme.text)
                             .frame(width: 40, height: 40)
                             .glassCapsule()
@@ -226,7 +226,7 @@ struct AVPlaybackView: View {
                             dismiss()
                         }, failed: { externalError = $0 }) {
                             Image(systemName: "arrow.up.forward.app")
-                                .font(.system(size: 15, weight: .semibold))
+                                .font(.system(size: Theme.s(15), weight: .semibold))
                                 .foregroundStyle(Theme.text)
                                 .frame(width: 40, height: 40)
                                 .glassCapsule()

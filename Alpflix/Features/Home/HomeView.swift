@@ -160,18 +160,12 @@ struct HomeView: View {
             let top = geo.safeAreaInsets.top
             ScrollView {
                 VStack(alignment: .leading, spacing: 24) {
-                    let hero = network.online ? store.visible(model.trending).first(where: { $0.backdropPath != nil }) : nil
-                    if let hero {
-                        HeroBanner(ref: hero, topInset: top) { HomeTopButtons(glass: true) }
-                    } else {
-                        homeHeader.padding(.top, top + 8)
-                    }
+                    // Öne çıkan film yok (kullanıcı isteği, 3.27): sade üst satır, tarih ve başlık.
+                    homeHeader.padding(.top, top + 12)
                     // İnternetsiz: indirilenler en üstte, tek dokunuşla oynar.
                     if !network.online { offlineSection }
                     // Pano: her şey bir arada (2.0).
                     HomeDashboard()
-                    // Ödül sezonu (3.7): sezonu süren kurumların son töreni.
-                    AwardSeasonSection()
                     if let error = model.error, network.online {
                         MessageView(text: error) { Task { await model.load(force: true) } }
                     }
@@ -210,7 +204,7 @@ extension HomeView {
         HStack(alignment: .bottom) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(Self.todayText).font(Theme.mono(11)).foregroundStyle(Theme.textSecondary)
-                Text(L.tabHome).font(Theme.title(30)).foregroundStyle(Theme.text)
+                Text(L.tabHome).font(Theme.title(32)).tracking(-0.6).foregroundStyle(Theme.text)
             }
             Spacer(minLength: 8)
             HomeTopButtons(glass: false)
@@ -323,7 +317,7 @@ struct HomeTopButtons: View {
         HStack(spacing: 10) {
             NavigationLink(value: LibraryRoute.calendar) {
                 Image(systemName: "calendar")
-                    .font(.system(size: 17, weight: .semibold))
+                    .font(.system(size: Theme.s(17), weight: .semibold))
                     .foregroundStyle(Theme.text)
                     .frame(width: 42, height: 42)
                     .modifier(GlassCircle(enabled: glass))

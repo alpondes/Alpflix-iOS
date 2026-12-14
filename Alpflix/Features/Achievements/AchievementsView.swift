@@ -203,7 +203,7 @@ struct AchievementsView: View {
         let target = family.next ?? family.current
         return HStack(alignment: .top, spacing: 14) {
             Image(systemName: family.scope == .movie ? "film" : (family.scope == .series ? "tv" : "rosette"))
-                .font(.system(size: 18))
+                .font(.system(size: Theme.s(18)))
                 .foregroundStyle(earned ? Theme.onAccent : Theme.textSecondary)
                 .frame(width: 44, height: 44)
                 .background(earned ? Theme.accent : Theme.surfaceHigh, in: Circle())

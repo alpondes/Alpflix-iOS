@@ -279,7 +279,7 @@ struct SoundtrackSection: View {
         return HStack(spacing: 12) {
             Button { preview.toggle(track) } label: {
                 Image(systemName: playing ? "stop.fill" : "play.fill")
-                    .font(.system(size: 13))
+                    .font(.system(size: Theme.s(13)))
                     .frame(width: 32, height: 32)
                     .background(playing ? Theme.accent : Theme.surfaceHigh, in: Circle())
                     .foregroundStyle(playing ? Theme.onAccent : Theme.text)

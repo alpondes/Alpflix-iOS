@@ -215,12 +215,12 @@ struct WrappedView: View {
                 Spacer()
                 if !last {
                     Button { paused.toggle() } label: {
-                        Image(systemName: paused ? "play.fill" : "pause.fill").font(.system(size: 16)).frame(width: 36, height: 36)
+                        Image(systemName: paused ? "play.fill" : "pause.fill").font(.system(size: Theme.s(16))).frame(width: 36, height: 36)
                     }
                     .accessibilityLabel(paused ? L.wrappedResume : L.wrappedPause)
                 }
                 Button { dismiss() } label: {
-                    Image(systemName: "xmark").font(.system(size: 17, weight: .semibold)).frame(width: 36, height: 36)
+                    Image(systemName: "xmark").font(.system(size: Theme.s(17), weight: .semibold)).frame(width: 36, height: 36)
                 }
                 .accessibilityLabel(L.playerClose)
             }

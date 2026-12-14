@@ -10,6 +10,8 @@ struct AlpflixApp: App {
     @State private var store: LibraryStore
 
     init() {
+        // Mac'te (13 inç) yazılar, simgeler ve boşluklar büyük (kullanıcı isteği).
+        Theme.scale = Platform.isMac ? 1.25 : 1
         let profiles = ProfileStore()
         _profiles = State(initialValue: profiles)
         let store = LibraryStore(fileName: profiles.active.fileName)
@@ -28,8 +30,8 @@ struct AlpflixApp: App {
             nav.configureWithOpaqueBackground()
             nav.backgroundColor = background
             nav.shadowColor = .clear
-            nav.largeTitleTextAttributes = [.foregroundColor: text, .font: Self.geist(size: 32, weight: .bold)]
-            nav.titleTextAttributes = [.foregroundColor: text, .font: Self.geist(size: 17, weight: .semibold)]
+            nav.largeTitleTextAttributes = [.foregroundColor: text, .font: Self.geist(size: Theme.s(32), weight: .bold)]
+            nav.titleTextAttributes = [.foregroundColor: text, .font: Self.geist(size: Theme.s(17), weight: .semibold)]
             UINavigationBar.appearance().standardAppearance = nav
             UINavigationBar.appearance().scrollEdgeAppearance = nav
         }
@@ -209,20 +211,25 @@ struct RootView: View {
     private var tabs: some View {
         if #available(iOS 18.0, *) {
             TabView(selection: selection) {
-                Tab(L.tabHome, systemImage: "house", value: 0) { stack(HomeView(), path: homePath) }
-                Tab(L.tabDiscover, systemImage: "safari", value: 1) { stack(DiscoverView().macText()) }
-                Tab(L.tabSearch, systemImage: "magnifyingglass", value: 2) { stack(SearchView().macText()) }
-                Tab(L.tabLibrary, systemImage: "rectangle.stack", value: 3) { stack(LibraryView().macText()) }
-                Tab(L.tabSettings, systemImage: "gearshape", value: 4) { stack(SettingsView().macText()) }
+                // Alptrack'teki gibi gruplu kenar çubuğu (iPad, Mac); iPhone'da alt çubuk aynı.
+                TabSection(L.sidebarBrowse) {
+                    Tab(L.tabHome, systemImage: "house", value: 0) { stack(HomeView(), path: homePath) }
+                    Tab(L.tabDiscover, systemImage: "safari", value: 1) { stack(DiscoverView()) }
+                    Tab(L.tabSearch, systemImage: "magnifyingglass", value: 2) { stack(SearchView()) }
+                }
+                TabSection(L.sidebarYou) {
+                    Tab(L.tabLibrary, systemImage: "rectangle.stack", value: 3) { stack(LibraryView()) }
+                    Tab(L.tabSettings, systemImage: "gearshape", value: 4) { stack(SettingsView()) }
+                }
             }
             .tabViewStyle(.sidebarAdaptable)
         } else {
             TabView(selection: selection) {
                 stack(HomeView(), path: homePath).tabItem { Label(L.tabHome, systemImage: "house") }.tag(0)
-                tab(DiscoverView().macText(), L.tabDiscover, "safari").tag(1)
-                tab(SearchView().macText(), L.tabSearch, "magnifyingglass").tag(2)
-                tab(LibraryView().macText(), L.tabLibrary, "rectangle.stack").tag(3)
-                tab(SettingsView().macText(), L.tabSettings, "gearshape").tag(4)
+                tab(DiscoverView(), L.tabDiscover, "safari").tag(1)
+                tab(SearchView(), L.tabSearch, "magnifyingglass").tag(2)
+                tab(LibraryView(), L.tabLibrary, "rectangle.stack").tag(3)
+                tab(SettingsView(), L.tabSettings, "gearshape").tag(4)
             }
         }
     }
@@ -246,14 +253,13 @@ struct RootView: View {
 struct AppDestinations: ViewModifier {
     func body(content: Content) -> some View {
         content
-            .navigationDestination(for: MediaRef.self) { DetailView(ref: $0).macText() }
-            .navigationDestination(for: SourcesRoute.self) { SourcesView(route: $0).macText() }
-            .navigationDestination(for: PlatformsRoute.self) { PlatformsView(initialTab: $0.tab).macText() }
-            .navigationDestination(for: DownloadsRoute.self) { _ in DownloadsView().macText() }
-            .navigationDestination(for: PersonRoute.self) { PersonView(personId: $0.id).macText() }
-            .navigationDestination(for: AwardsRoute.self) { AwardsView(initial: $0.body).macText() }
+            .navigationDestination(for: MediaRef.self) { DetailView(ref: $0) }
+            .navigationDestination(for: SourcesRoute.self) { SourcesView(route: $0) }
+            .navigationDestination(for: PlatformsRoute.self) { PlatformsView(initialTab: $0.tab) }
+            .navigationDestination(for: DownloadsRoute.self) { _ in DownloadsView() }
+            .navigationDestination(for: PersonRoute.self) { PersonView(personId: $0.id) }
+            .navigationDestination(for: AwardsRoute.self) { AwardsView(initial: $0.body) }
             .navigationDestination(for: DiscoverTool.self) { tool in
-                Group {
                 switch tool {
                 case .timeMachine: TimeMachineView()
                 case .eraMachine: EraMachineView()
@@ -261,11 +267,8 @@ struct AppDestinations: ViewModifier {
                 case .galaxy: GalaxyView()
                 case .shorts: ShortsView()
                 }
-                }
-                .macText()
             }
             .navigationDestination(for: LibraryRoute.self) { route in
-                Group {
                 switch route {
                 case .lists: ListsView()
                 case .list(let id): ListDetailView(listId: id)
@@ -283,8 +286,6 @@ struct AppDestinations: ViewModifier {
                 case .cards: CardsView()
                 case .gazette: GazetteView()
                 }
-                }
-                .macText()
             }
     }
 }

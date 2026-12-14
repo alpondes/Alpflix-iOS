@@ -390,7 +390,7 @@ struct PlatformsView: View {
                             Task { await store.toggleReminder(entry.reminder) }
                         } label: {
                             Image(systemName: reminded ? "bell.fill" : "bell")
-                                .font(.system(size: 18, weight: .semibold))
+                                .font(.system(size: Theme.s(18), weight: .semibold))
                                 .foregroundStyle(reminded ? Theme.accent : Theme.textSecondary)
                                 .frame(width: 44, height: 44)
                         }

@@ -343,7 +343,7 @@ struct CardsView: View {
                 }
                 .overlay(alignment: .topTrailing) {
                     if card.shiny {
-                        Image(systemName: "sparkles").font(.system(size: 11)).padding(5).background(Theme.accent, in: Circle())
+                        Image(systemName: "sparkles").font(.system(size: Theme.s(11))).padding(5).background(Theme.accent, in: Circle())
                             .foregroundStyle(Theme.onAccent).padding(5).accessibilityLabel(L.cardsShiny)
                     }
                 }
@@ -403,7 +403,7 @@ struct CardsView: View {
                                 RoundedRectangle(cornerRadius: Theme.posterRadius)
                                     .fill(LinearGradient(colors: [Theme.surfaceHigh, Theme.surface], startPoint: .top, endPoint: .bottom))
                                     .aspectRatio(2 / 3, contentMode: .fit)
-                                    .overlay(Image(systemName: "questionmark").font(.system(size: 26, weight: .bold)).foregroundStyle(Theme.accent))
+                                    .overlay(Image(systemName: "questionmark").font(.system(size: Theme.s(26), weight: .bold)).foregroundStyle(Theme.accent))
                                     .overlay(RoundedRectangle(cornerRadius: Theme.posterRadius).strokeBorder(Theme.hairline, lineWidth: 1))
                                 Text(L.cardsPackHintTitle).font(Theme.body(11)).foregroundStyle(Theme.textSecondary)
                             }

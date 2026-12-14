@@ -1,5 +1,7 @@
 /// Arayüz metinleri (Türkçe). Sabit kodlanmış metin yok; hepsi burada.
 enum L {
+    static let sidebarBrowse = "Göz at"
+    static let sidebarYou = "Sen"
     static let tabHome = "Ana Sayfa"
     static let tabDiscover = "Keşfet"
     static let tabSearch = "Ara"
@@ -530,6 +532,7 @@ enum L {
     static let dashTonightNone = "Bugün yeni bölüm yok"
     static let dashDrops = "Dijitale düştü"
     static func dashDropsCount(_ n: Int) -> String { "Son 30 günde \(n) film" }
+    static let dashDropsDetail = "Son 30 gün"
     static let dashWeek = "Bu hafta"
     static let dashTop = "Netflix · 1 numara"
     static let dashMonth = "Bu ay"
