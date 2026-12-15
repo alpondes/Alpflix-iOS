@@ -100,6 +100,10 @@ jobs:
             xcrun simctl launch "$IPAD" com.alpflix.ios -alpflixTab 0
             sleep 12
             xcrun simctl io "$IPAD" screenshot "shots/ipad-0.png"
+            # Geniş düzende yapım sayfası (Mac'te de bu düzen): widget bağlantısıyla Evde Tek Başına.
+            xcrun simctl openurl "$IPAD" "alpflix://title/movie/771" || true
+            sleep 10
+            xcrun simctl io "$IPAD" screenshot "shots/ipad-detay.png"
           fi
 
       # Görüntüler küçültülüp günlüğe yazılır (yük dosyaları her yerden indirilemiyor).

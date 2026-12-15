@@ -94,11 +94,13 @@ struct SectionTitle: View {
 struct MediaRow: View {
     let title: String
     let items: [MediaRef]
+    /// Kenar boşluğu (yapım sayfası iPad/Mac'te daha geniş boşluk verir).
+    var gutter: CGFloat = Theme.gutter
 
     var body: some View {
         if !items.isEmpty {
             VStack(alignment: .leading, spacing: 10) {
-                SectionTitle(text: title)
+                SectionTitle(text: title, inset: false).padding(.horizontal, gutter)
                 ScrollView(.horizontal, showsIndicators: false) {
                     LazyHStack(alignment: .top, spacing: 14) {
                         ForEach(items) { ref in
@@ -108,7 +110,7 @@ struct MediaRow: View {
                             .buttonStyle(.plain)
                         }
                     }
-                    .padding(.horizontal, Theme.gutter)
+                    .padding(.horizontal, gutter)
                 }
             }
         }

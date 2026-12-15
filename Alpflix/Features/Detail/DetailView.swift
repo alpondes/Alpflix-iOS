@@ -60,6 +60,11 @@ struct DetailView: View {
         if Platform.isMac { return 1240 }
         return sizeClass == .regular ? 860 : .infinity
     }
+    /// Geniş ekranda (iPad, Mac) daha ferah düzen: geniş kenar boşluğu ve bölüm aralığı.
+    private var wide: Bool { sizeClass == .regular }
+    private var side: CGFloat { wide ? Theme.s(32) : Theme.gutter }
+    /// Kaydırma alanının boyutu: üst görselin yüksekliği buna göre (görsel 16:9 oranında, kırpılmadan).
+    @State private var viewport: CGSize = .zero
     @Environment(LibraryStore.self) private var store
     @Environment(\.openURL) private var openURL
     @State private var model = DetailModel()
@@ -85,6 +90,7 @@ struct DetailView: View {
                 ProgressView().tint(Theme.accent).padding(.top, 120).frame(maxWidth: .infinity)
             }
         }
+        .onGeometryChange(for: CGSize.self) { $0.size } action: { viewport = $0 }
         .background(AmbientBackground())
         .navigationTitle(model.detail?.displayTitle ?? ref.title)
         .navigationBarTitleDisplayMode(.inline)
@@ -143,9 +149,9 @@ struct DetailView: View {
     @ViewBuilder
     private func content(_ d: TMDBDetail) -> some View {
         let full = model.full(d, ref.type)
-        VStack(alignment: .leading, spacing: 20) {
+        VStack(alignment: .leading, spacing: wide ? Theme.s(32) : 20) {
             header(d)
-            VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: wide ? Theme.s(16) : 12) {
                 TitleLogo(path: d.logoPath, title: full.title, font: Theme.title(28), height: 88)
                 Text(meta(d)).font(Theme.mono(12)).foregroundStyle(Theme.textSecondary)
                 let badges = SeriesBadges.of(d)
@@ -170,14 +176,22 @@ struct DetailView: View {
                     Text(tagline).font(Theme.body(15)).italic().foregroundStyle(Theme.textSecondary)
                 }
                 actions(d, full)
+                    .frame(maxWidth: wide ? Theme.s(560) : .infinity, alignment: .leading)
                 if !model.providers.isEmpty { providerRow }
                 if let overview = d.overview, !overview.isEmpty {
-                    Text(overview).font(Theme.body(16)).foregroundStyle(Theme.text).fixedSize(horizontal: false, vertical: true)
+                    Text(overview)
+                        .font(Theme.body(16))
+                        .lineSpacing(wide ? 4 : 2)
+                        .foregroundStyle(Theme.text)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: wide ? Theme.s(820) : .infinity, alignment: .leading)
                 }
             }
             // iPad'de metin ve düğmeler okunur genişlikte kalır.
             .frame(maxWidth: readableWidth, alignment: .leading)
-            .padding(.horizontal, Theme.gutter)
+            .padding(.horizontal, side)
+            // Geniş ekranda ad ve düğmeler görselin alt kısmına biner (görsel tam görünür, sayfa sıkışmaz).
+            .padding(.top, wide ? -heroOverlap : 0)
             if ref.type == .tv { seasons(d, full) }
             cast(d)
             // Ödüller ve gerçek hikâyesi (3.7, Android ile aynı).
@@ -188,28 +202,40 @@ struct DetailView: View {
                 ExtrasSection(detail: d)
             }
             .frame(maxWidth: readableWidth, alignment: .leading)
-            .padding(.horizontal, Theme.gutter)
+            .padding(.horizontal, side)
             if ref.type == .movie, let collection = d.belongsToCollection {
                 SeriesSection(collectionId: collection.id, currentId: ref.tmdbId)
                     .frame(maxWidth: readableWidth, alignment: .leading)
-                    .padding(.horizontal, Theme.gutter)
+                    .padding(.horizontal, side)
             }
-            MediaRow(title: L.recommendations, items: model.recommendations)
+            MediaRow(title: L.recommendations, items: model.recommendations, gutter: side)
         }
         .padding(.bottom, 32)
     }
 
+    /// Üst görselin yüksekliği: iPhone'da 280; iPad/Mac'te görselin 16:9 oranı (kırpılmadan), pencerenin %75'ini geçmez.
+    private var heroHeight: CGFloat {
+        guard wide else { return 280 }
+        let width = viewport.width > 0 ? viewport.width : 900
+        let byRatio = width * 9 / 16
+        let cap = viewport.height > 0 ? viewport.height * 0.75 : byRatio
+        return max(320, min(byRatio, cap))
+    }
+
+    /// Ad ve düğmelerin görselin üstüne bindiği pay (geniş ekran).
+    private var heroOverlap: CGFloat { min(Theme.s(150), heroHeight * 0.3) }
+
     private func header(_ d: TMDBDetail) -> some View {
-        let height: CGFloat = sizeClass == .regular ? 420 : 280
-        return ZStack(alignment: .bottomLeading) {
-            BackdropImage(url: TMDBImage.backdrop(d.backdropPath), height: height)
-            // Okunabilirlik için görselden zemine yumuşak geçiş.
-            LinearGradient(
-                stops: [.init(color: .clear, location: 0.4), .init(color: Theme.background.opacity(0.8), location: 0.78), .init(color: Theme.background, location: 1)],
-                startPoint: .top, endPoint: .bottom
+        let height = heroHeight
+        return BackdropImage(url: TMDBImage.backdrop(d.backdropPath), height: height)
+            // Görsel alta doğru saydamlaşır: arkadaki ortam zemini görünür (düz renge kararmaz).
+            .mask(
+                LinearGradient(
+                    stops: [.init(color: .black, location: 0), .init(color: .black, location: 0.45), .init(color: .black.opacity(0.35), location: 0.8), .init(color: .clear, location: 1)],
+                    startPoint: .top, endPoint: .bottom
+                )
             )
-        }
-        .frame(height: height)
+            .frame(height: height)
     }
 
     private func meta(_ d: TMDBDetail) -> String {
@@ -376,7 +402,7 @@ struct DetailView: View {
     @ViewBuilder
     private func seasons(_ d: TMDBDetail, _ full: MediaRef) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            SectionTitle(text: L.seasons)
+            SectionTitle(text: L.seasons, inset: false).padding(.horizontal, side)
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
                     ForEach(d.regularSeasons) { s in
@@ -393,7 +419,7 @@ struct DetailView: View {
                         .buttonStyle(.plain)
                     }
                 }
-                .padding(.horizontal, Theme.gutter)
+                .padding(.horizontal, side)
             }
             let seasonAired = seasonEpisodes(model.season)
             if !seasonAired.isEmpty {
@@ -420,14 +446,14 @@ struct DetailView: View {
                         .background(Theme.glassHigh, in: Capsule())
                         .foregroundStyle(watchedAll ? Theme.accent : Theme.text)
                 }
-                .padding(.horizontal, Theme.gutter)
+                .padding(.horizontal, side)
             }
             if let job = downloads.seasonJob {
                 HStack(spacing: 8) {
                     ProgressView().tint(Theme.accent)
                     Text(L.downloadSeasonProgress(job.done, job.total)).font(Theme.body(13)).foregroundStyle(Theme.textSecondary)
                 }
-                .padding(.horizontal, Theme.gutter)
+                .padding(.horizontal, side)
             } else if !model.loadingEpisodes, d.imdb?.isEmpty == false, !seasonToDownload.isEmpty {
                 Button { confirmSeason = true } label: {
                     Label(L.downloadSeason, systemImage: "arrow.down.circle")
@@ -438,7 +464,7 @@ struct DetailView: View {
                         .foregroundStyle(Theme.text)
                 }
                 .buttonStyle(.plain)
-                .padding(.horizontal, Theme.gutter)
+                .padding(.horizontal, side)
                 .confirmationDialog(L.downloadSeasonConfirm(model.season, seasonToDownload.count), isPresented: $confirmSeason, titleVisibility: .visible) {
                     Button(L.downloadSeasonCount(seasonToDownload.count)) { downloadSeason(d, full, onlyUnwatched: false) }
                     // İzlenen bölümler hariç (yalnız izlenmemişler).
@@ -479,7 +505,8 @@ struct DetailView: View {
                     }
                 }
             }
-            .padding(.horizontal, Theme.gutter)
+            .frame(maxWidth: readableWidth, alignment: .leading)
+            .padding(.horizontal, side)
         }
     }
 
@@ -493,9 +520,9 @@ struct DetailView: View {
         let people = Array((directors + actors).prefix(16))
         if !people.isEmpty {
             VStack(alignment: .leading, spacing: 10) {
-                SectionTitle(text: L.cast)
+                SectionTitle(text: L.cast, inset: false).padding(.horizontal, side)
                 ScrollView(.horizontal, showsIndicators: false) {
-                    LazyHStack(alignment: .top, spacing: 12) {
+                    LazyHStack(alignment: .top, spacing: Theme.s(12)) {
                         ForEach(people) { person in
                             NavigationLink(value: PersonRoute(id: person.id)) {
                             VStack(spacing: 6) {
@@ -511,12 +538,12 @@ struct DetailView: View {
                                     Text(role).font(Theme.body(11)).foregroundStyle(Theme.textSecondary).lineLimit(1)
                                 }
                             }
-                            .frame(width: 88)
+                            .frame(width: PosterSize.mac(88))
                             }
                             .buttonStyle(.plain)
                         }
                     }
-                    .padding(.horizontal, Theme.gutter)
+                    .padding(.horizontal, side)
                 }
             }
         }
