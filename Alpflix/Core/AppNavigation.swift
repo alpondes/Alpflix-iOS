@@ -14,8 +14,15 @@ final class AppNavigation {
         return 0
     }()
 
-    /// Ana Sayfa yığını (widget bağlantısıyla yapım sayfası açmak için; 8.1).
-    var homePath = NavigationPath()
+    /// Ana Sayfa yığını (widget bağlantısıyla yapım sayfası açmak için; 8.1). Simülatör denetimi
+    /// "-alpflixOpen movie:771" ile yapım sayfasını açık başlatabilir.
+    var homePath: NavigationPath = {
+        let args = ProcessInfo.processInfo.arguments
+        guard let i = args.firstIndex(of: "-alpflixOpen"), i + 1 < args.count else { return NavigationPath() }
+        let parts = args[i + 1].split(separator: ":")
+        guard parts.count == 2, let type = MediaType(rawValue: String(parts[0])), let id = Int(parts[1]) else { return NavigationPath() }
+        return NavigationPath([MediaRef(tmdbId: id, type: type, title: "", posterPath: nil, backdropPath: nil, year: nil)])
+    }()
 
     func open(_ ref: MediaRef) {
         selection = 0

@@ -190,7 +190,7 @@ haplar `Theme.glass` / `glassHigh`; kutu köşesi 20, afiş 16. Ana sayfada üst
 3.28.1: yapım sayfası iPad/Mac'te ferah — üst görsel 16:9 oranında (pencerenin %75'ini geçmez, `heroHeight`), alta doğru saydamlaşır
 (maske; düz renge kararmaz), ad ve düğmeler görselin alt kısmına biner; geniş kenar boşluğu `side` (32, Mac'te ölçekli), bölüm aralığı 32,
 düğmeler 560 ve özet 820 genişlikte; oyuncu hücreleri görselden geniş (`PosterSize.mac(88)`); `MediaRow(gutter:)`. Simülatör denetimi iPad'de
-yapım sayfasının görüntüsünü de alır (`alpflix://title/movie/771`).
+yapım sayfasının görüntüsünü de alır (`-alpflixOpen movie:771`, `AppNavigation.homePath`).
 Hesap ve sunucu yok; veri cihazda tek JSON (`LibraryStore`).
 
 ## Kurallar (Android ile aynı)
