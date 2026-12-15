@@ -62,7 +62,7 @@ struct SyncView: View {
             }
         }
         .scrollContentBackground(.hidden)
-        .background(Theme.background.ignoresSafeArea())
+        .background(AmbientBackground())
         .navigationTitle(L.syncTitle)
         .alert(L.syncCodeTitle, isPresented: Binding(get: { shownCode != nil }, set: { if !$0 { shownCode = nil } })) {
             Button(L.ok, role: .cancel) {}

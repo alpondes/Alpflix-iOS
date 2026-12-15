@@ -85,7 +85,7 @@ struct DetailView: View {
                 ProgressView().tint(Theme.accent).padding(.top, 120).frame(maxWidth: .infinity)
             }
         }
-        .background(Theme.background.ignoresSafeArea())
+        .background(AmbientBackground())
         .navigationTitle(model.detail?.displayTitle ?? ref.title)
         .navigationBarTitleDisplayMode(.inline)
         .task { if model.detail == nil { await model.load(ref, store: store) } }
@@ -256,7 +256,7 @@ struct DetailView: View {
                         .minimumScaleFactor(0.8)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 11)
-                        .background(Theme.surfaceHigh, in: Capsule())
+                        .background(Theme.glassHigh, in: Capsule())
                         .foregroundStyle(Theme.text)
                 }
             }
@@ -387,7 +387,7 @@ struct DetailView: View {
                                 .font(Theme.body(14))
                                 .padding(.horizontal, 14)
                                 .padding(.vertical, 8)
-                                .background(model.season == s.seasonNumber ? Theme.accent : Theme.surfaceHigh, in: Capsule())
+                                .background(model.season == s.seasonNumber ? Theme.accent : Theme.glassHigh, in: Capsule())
                                 .foregroundStyle(model.season == s.seasonNumber ? Theme.onAccent : Theme.text)
                         }
                         .buttonStyle(.plain)
@@ -417,7 +417,7 @@ struct DetailView: View {
                         .font(Theme.body(14).weight(.semibold))
                         .padding(.horizontal, 14)
                         .padding(.vertical, 8)
-                        .background(Theme.surfaceHigh, in: Capsule())
+                        .background(Theme.glassHigh, in: Capsule())
                         .foregroundStyle(watchedAll ? Theme.accent : Theme.text)
                 }
                 .padding(.horizontal, Theme.gutter)
@@ -434,7 +434,7 @@ struct DetailView: View {
                         .font(Theme.body(14).weight(.semibold))
                         .padding(.horizontal, 14)
                         .padding(.vertical, 8)
-                        .background(Theme.surfaceHigh, in: Capsule())
+                        .background(Theme.glassHigh, in: Capsule())
                         .foregroundStyle(Theme.text)
                 }
                 .buttonStyle(.plain)
@@ -594,7 +594,7 @@ struct WatchDateSheet: View {
                     .tint(Theme.accent)
             }
             .scrollContentBackground(.hidden)
-            .background(Theme.background.ignoresSafeArea())
+            .background(AmbientBackground())
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

@@ -38,7 +38,7 @@ struct HomeLayoutView: View {
         }
         .environment(\.editMode, .constant(.active))
         .scrollContentBackground(.hidden)
-        .background(Theme.background.ignoresSafeArea())
+        .background(AmbientBackground())
         .navigationTitle(L.homeLayout)
         .onAppear {
             order = store.homeRows

@@ -217,7 +217,7 @@ struct StatsView: View {
             }
             .padding(.vertical, 16)
         }
-        .background(Theme.background.ignoresSafeArea())
+        .background(AmbientBackground())
         .navigationTitle(L.stats)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {

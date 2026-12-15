@@ -40,7 +40,7 @@ struct SourceRulesView: View {
             }
         }
         .scrollContentBackground(.hidden)
-        .background(Theme.background.ignoresSafeArea())
+        .background(AmbientBackground())
         .navigationTitle(L.sourceRulesTitle)
         .toolbar { if autoPick { EditButton() } }
         .onChange(of: rules) { _, new in SourceRules.stored = new }

@@ -73,7 +73,7 @@ struct DiscoverView: View {
                                 .font(Theme.body(14))
                                 .padding(.horizontal, 14)
                                 .padding(.vertical, 8)
-                                .background(Theme.surface, in: Capsule())
+                                .background(Theme.glass, in: Capsule())
                                 .overlay(Capsule().strokeBorder(Theme.hairline, lineWidth: 1))
                                 .foregroundStyle(Theme.text)
                         }
@@ -111,7 +111,7 @@ struct DiscoverView: View {
                 .font(Theme.body(14))
                 .padding(.horizontal, 14)
                 .padding(.vertical, 8)
-                .background(Theme.surface, in: Capsule())
+                .background(Theme.glass, in: Capsule())
                 .overlay(Capsule().strokeBorder(Theme.hairline, lineWidth: 1))
                 .foregroundStyle(Theme.text)
         }
@@ -124,7 +124,7 @@ struct DiscoverView: View {
                 .font(Theme.body(14))
                 .padding(.horizontal, 14)
                 .padding(.vertical, 8)
-                .background(selected ? Theme.accent : Theme.surfaceHigh, in: Capsule())
+                .background(selected ? Theme.accent : Theme.glassHigh, in: Capsule())
                 .foregroundStyle(selected ? Theme.onAccent : Theme.text)
         }
         .buttonStyle(.plain)

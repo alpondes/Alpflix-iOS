@@ -236,7 +236,7 @@ struct SoundtrackSection: View {
                                     Button { select(index) } label: {
                                         Text(entry.album.name).font(Theme.body(13)).lineLimit(1).frame(maxWidth: 220)
                                             .padding(.horizontal, 12).padding(.vertical, 7)
-                                            .background(index == selected ? Theme.accent : Theme.surfaceHigh, in: Capsule())
+                                            .background(index == selected ? Theme.accent : Theme.glassHigh, in: Capsule())
                                             .foregroundStyle(index == selected ? Theme.onAccent : Theme.text)
                                     }
                                     .buttonStyle(.plain)
@@ -281,7 +281,7 @@ struct SoundtrackSection: View {
                 Image(systemName: playing ? "stop.fill" : "play.fill")
                     .font(.system(size: Theme.s(13)))
                     .frame(width: 32, height: 32)
-                    .background(playing ? Theme.accent : Theme.surfaceHigh, in: Circle())
+                    .background(playing ? Theme.accent : Theme.glassHigh, in: Circle())
                     .foregroundStyle(playing ? Theme.onAccent : Theme.text)
             }
             .buttonStyle(.plain)

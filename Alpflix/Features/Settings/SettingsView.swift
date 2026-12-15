@@ -164,7 +164,7 @@ struct SettingsView: View {
             }
         }
         .scrollContentBackground(.hidden)
-        .background(Theme.background.ignoresSafeArea())
+        .background(AmbientBackground())
         .navigationTitle(L.tabSettings)
         .toolbar { EditButton() }
         .onAppear { tokenDraft = savedToken }

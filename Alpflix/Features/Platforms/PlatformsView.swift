@@ -221,7 +221,7 @@ struct PlatformsView: View {
             }
             .refreshable { await model.load(force: true) }
         }
-        .background(Theme.background.ignoresSafeArea())
+        .background(AmbientBackground())
         .navigationTitle(L.platforms)
         .onAppear {
             if !appliedInitial, let initialTab {
@@ -335,7 +335,7 @@ struct PlatformsView: View {
             }
             .padding(.horizontal, 12)
             .frame(minHeight: 36)
-            .background(selected ? Theme.accent : Theme.surfaceHigh, in: Capsule())
+            .background(selected ? Theme.accent : Theme.glassHigh, in: Capsule())
             .foregroundStyle(selected ? Theme.onAccent : Theme.text)
         }
         .buttonStyle(.plain)

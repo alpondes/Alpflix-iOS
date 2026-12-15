@@ -1,5 +1,7 @@
 /// Arayüz metinleri (Türkçe). Sabit kodlanmış metin yok; hepsi burada.
 enum L {
+    static let resumeFrom = "Kaldığın yerden"
+    static func resumeLabel(_ title: String, _ detail: String) -> String { "Kaldığın yerden: \(title), \(detail)" }
     static let sidebarBrowse = "Göz at"
     static let sidebarYou = "Sen"
     static let tabHome = "Ana Sayfa"

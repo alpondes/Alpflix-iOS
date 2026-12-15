@@ -43,7 +43,7 @@ struct ProfilesView: View {
                             Button(L.delete, role: .destructive) { profiles.delete(p.id) }
                         }
                     }
-                    .listRowBackground(Theme.surface)
+                    .listRowBackground(Theme.glass)
                 }
             } footer: {
                 Text(L.profilesHint)
@@ -53,7 +53,7 @@ struct ProfilesView: View {
             }
         }
         .scrollContentBackground(.hidden)
-        .background(Theme.background.ignoresSafeArea())
+        .background(AmbientBackground())
         .navigationTitle(L.profiles)
         .alert(L.profileAdd, isPresented: $adding) {
             TextField(L.profileName, text: $newName)
@@ -132,7 +132,7 @@ struct ProfileGate: View {
                 .font(Theme.mono(22))
                 .padding(12)
                 .frame(maxWidth: 200)
-                .background(Theme.surfaceHigh, in: RoundedRectangle(cornerRadius: 10))
+                .background(Theme.glassHigh, in: RoundedRectangle(cornerRadius: 10))
             if wrong { Text(L.profilePinWrong).font(Theme.body(13)).foregroundStyle(.red) }
             Button(L.profileGateOpen) {
                 if ProfilePin.matches(profiles.active, pin) { profiles.unlocked = true } else { wrong = true; pin = "" }
@@ -159,6 +159,6 @@ struct ProfileGate: View {
         }
         .padding(24)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Theme.background.ignoresSafeArea())
+        .background(AmbientBackground())
     }
 }

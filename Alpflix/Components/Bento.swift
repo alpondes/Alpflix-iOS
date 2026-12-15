@@ -17,7 +17,7 @@ struct GlassBorder: View {
     }
 }
 
-/// Pano kutusu (4.0, Alptrack'teki gibi): düz yüzey, ince kenar, ölçülü köşe; [accent] kutunun kenarı ve etiketi turuncu.
+/// Pano kutusu (3.28, Cam Katmanlar): cam kart; [accent] kutunun kenarı ve etiketi turuncu.
 struct BentoTile<Content: View>: View {
     var accent = false
     var padding: CGFloat = 16
@@ -33,11 +33,13 @@ struct BentoTile<Content: View>: View {
         VStack(alignment: .leading, spacing: Theme.s(8)) { content }
             .padding(Theme.s(padding))
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            .background(Theme.surface, in: RoundedRectangle(cornerRadius: Theme.tileRadius, style: .continuous))
-            .overlay(
-                RoundedRectangle(cornerRadius: Theme.tileRadius, style: .continuous)
-                    .strokeBorder(accent ? Theme.accent.opacity(0.45) : Theme.border, lineWidth: 1)
-            )
+            .glassCard()
+            .overlay {
+                if accent {
+                    RoundedRectangle(cornerRadius: Theme.tileRadius, style: .continuous)
+                        .strokeBorder(Theme.accent.opacity(0.55), lineWidth: 1)
+                }
+            }
             .foregroundStyle(Theme.text)
             .contentShape(RoundedRectangle(cornerRadius: Theme.tileRadius, style: .continuous))
             .contentShape(.hoverEffect, RoundedRectangle(cornerRadius: Theme.tileRadius, style: .continuous))

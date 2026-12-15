@@ -67,19 +67,19 @@ struct SourcesView: View {
                     ProgressView().tint(Theme.accent)
                     Text(L.sourcesLoading).font(Theme.body(14)).foregroundStyle(Theme.textSecondary)
                 }
-                .listRowBackground(Theme.background)
+                .listRowBackground(Color.clear)
             } else if store.addons.isEmpty {
-                Text(L.sourcesNoAddons).font(Theme.body(15)).foregroundStyle(Theme.textSecondary).listRowBackground(Theme.background)
+                Text(L.sourcesNoAddons).font(Theme.body(15)).foregroundStyle(Theme.textSecondary).listRowBackground(Color.clear)
             } else if let error = model.error {
-                Text(error).font(Theme.body(15)).foregroundStyle(Theme.textSecondary).listRowBackground(Theme.background)
+                Text(error).font(Theme.body(15)).foregroundStyle(Theme.textSecondary).listRowBackground(Color.clear)
             } else if model.items.isEmpty {
-                Text(L.sourcesEmpty).font(Theme.body(15)).foregroundStyle(Theme.textSecondary).listRowBackground(Theme.background)
+                Text(L.sourcesEmpty).font(Theme.body(15)).foregroundStyle(Theme.textSecondary).listRowBackground(Color.clear)
             }
             ForEach(model.warnings, id: \.self) { warning in
                 Label(warning, systemImage: "exclamationmark.triangle")
                     .font(Theme.body(13))
                     .foregroundStyle(Theme.textSecondary)
-                    .listRowBackground(Theme.background)
+                    .listRowBackground(Color.clear)
             }
             if let local = downloads.playRequest(ref: route.ref, season: route.season, episode: route.episode, startMs: route.startMs) {
                 Button { playing = local } label: {
@@ -87,7 +87,7 @@ struct SourcesView: View {
                         .font(Theme.body(15).weight(.semibold))
                         .foregroundStyle(Theme.accent)
                 }
-                .listRowBackground(Theme.background)
+                .listRowBackground(Color.clear)
             }
             // Sürümlere göre gruplar (8.9); tek sürüm varsa düz liste.
             let groups = SourceGroups.make(model.items)
@@ -103,7 +103,7 @@ struct SourcesView: View {
                                 .font(Theme.body(13).weight(.semibold))
                                 .foregroundStyle(Theme.accent)
                         }
-                        .listRowBackground(Theme.background)
+                        .listRowBackground(Color.clear)
                     }
                 } header: {
                     if groups.count > 1 {
@@ -119,7 +119,7 @@ struct SourcesView: View {
                 Text(L.downloadSwipeHint)
                     .font(Theme.body(12))
                     .foregroundStyle(Theme.textSecondary)
-                    .listRowBackground(Theme.background)
+                    .listRowBackground(Color.clear)
             }
         }
         .alert(notice ?? "", isPresented: Binding(get: { notice != nil }, set: { if !$0 { notice = nil } })) {
@@ -127,7 +127,7 @@ struct SourcesView: View {
         }
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
-        .background(Theme.background.ignoresSafeArea())
+        .background(AmbientBackground())
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
         .task {
@@ -147,7 +147,7 @@ struct SourcesView: View {
             SourceRow(candidate: candidate)
         }
         .disabled(candidate.playableURL == nil)
-        .listRowBackground(Theme.background)
+        .listRowBackground(Color.clear)
         .swipeActions(edge: .trailing) {
             if downloadable(candidate) {
                 Button { download(candidate) } label: { Label(L.download, systemImage: "arrow.down.circle") }

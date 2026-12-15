@@ -87,7 +87,7 @@ struct TimeMachineView: View {
             }
             .padding(.vertical, 12)
         }
-        .background(Theme.background.ignoresSafeArea())
+        .background(AmbientBackground())
         .navigationTitle(L.timeMachineTitle)
     }
 
@@ -97,7 +97,7 @@ struct TimeMachineView: View {
                 .font(Theme.body(14))
                 .padding(.horizontal, 14)
                 .padding(.vertical, 8)
-                .background(selected ? Theme.accent : Theme.surfaceHigh, in: Capsule())
+                .background(selected ? Theme.accent : Theme.glassHigh, in: Capsule())
                 .foregroundStyle(selected ? Theme.onAccent : Theme.text)
         }
         .buttonStyle(.plain)
@@ -208,7 +208,7 @@ struct EraMachineView: View {
                                         Text(L.storyEraNames[era.key]?.span ?? "").font(Theme.mono(11)).opacity(0.75)
                                     }
                                     .padding(.horizontal, 12).padding(.vertical, 8)
-                                    .background(selected == era.key ? Theme.accent : Theme.surfaceHigh, in: RoundedRectangle(cornerRadius: 12))
+                                    .background(selected == era.key ? Theme.accent : Theme.glassHigh, in: RoundedRectangle(cornerRadius: 12))
                                     .foregroundStyle(selected == era.key ? Theme.onAccent : Theme.text)
                                 }
                                 .buttonStyle(.plain)
@@ -235,7 +235,7 @@ struct EraMachineView: View {
             }
             .padding(.vertical, 12)
         }
-        .background(Theme.background.ignoresSafeArea())
+        .background(AmbientBackground())
         .navigationTitle(L.storyEraTitle)
         .task(id: "\(selected)-\(media.rawValue)") { await load() }
     }
@@ -292,7 +292,7 @@ struct WorldMapView: View {
                     Label(selectedName ?? L.worldMapPick, systemImage: "globe")
                         .font(Theme.body(15).weight(.semibold))
                         .padding(.horizontal, 14).padding(.vertical, 9)
-                        .background(Theme.surfaceHigh, in: Capsule())
+                        .background(Theme.glassHigh, in: Capsule())
                         .foregroundStyle(Theme.text)
                 }
                 .padding(.horizontal, Theme.gutter)
@@ -310,7 +310,7 @@ struct WorldMapView: View {
             }
             .padding(.vertical, 12)
         }
-        .background(Theme.background.ignoresSafeArea())
+        .background(AmbientBackground())
         .navigationTitle(L.worldMapTitle)
         .task { countries = (try? await TMDBClient.shared.countries()) ?? [] }
     }

@@ -8,7 +8,7 @@ struct ListsView: View {
     var body: some View {
         List {
             if store.lists.isEmpty {
-                Text(L.listsEmpty).font(Theme.body(15)).foregroundStyle(Theme.textSecondary).listRowBackground(Theme.background)
+                Text(L.listsEmpty).font(Theme.body(15)).foregroundStyle(Theme.textSecondary).listRowBackground(Color.clear)
             }
             ForEach(store.lists) { list in
                 NavigationLink(value: LibraryRoute.list(list.id)) {
@@ -24,7 +24,7 @@ struct ListsView: View {
                         }
                     }
                 }
-                .listRowBackground(Theme.background)
+                .listRowBackground(Color.clear)
                 .swipeActions(edge: .trailing) {
                     Button(role: .destructive) { store.deleteList(list.id) } label: { Label(L.delete, systemImage: "trash") }
                 }
@@ -33,7 +33,7 @@ struct ListsView: View {
         }
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
-        .background(Theme.background.ignoresSafeArea())
+        .background(AmbientBackground())
         .navigationTitle(L.lists)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
@@ -122,7 +122,7 @@ struct ListDetailView: View {
                 }
             }
         }
-        .background(Theme.background.ignoresSafeArea())
+        .background(AmbientBackground())
         .navigationTitle(list?.name ?? L.lists)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -225,7 +225,7 @@ struct ListEditorView: View {
                 }
             }
             .scrollContentBackground(.hidden)
-            .background(Theme.background.ignoresSafeArea())
+            .background(AmbientBackground())
             .navigationTitle(target.listId == nil ? (target.smart ? L.listNewSmart : L.listNew) : L.listEdit)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

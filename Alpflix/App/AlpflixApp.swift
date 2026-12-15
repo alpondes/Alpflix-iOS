@@ -242,9 +242,9 @@ struct RootView: View {
     @ViewBuilder
     private func stack<V: View>(_ content: V, path: Binding<NavigationPath>? = nil) -> some View {
         if let path {
-            NavigationStack(path: path) { content.background(Theme.background.ignoresSafeArea()).modifier(AppDestinations()) }
+            NavigationStack(path: path) { content.background(AmbientBackground()).modifier(AppDestinations()) }
         } else {
-            NavigationStack { content.background(Theme.background.ignoresSafeArea()).modifier(AppDestinations()) }
+            NavigationStack { content.background(AmbientBackground()).modifier(AppDestinations()) }
         }
     }
 }

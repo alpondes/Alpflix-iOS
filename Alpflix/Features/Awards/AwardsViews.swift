@@ -64,7 +64,7 @@ struct AwardsView: View {
             }
             .padding(.vertical, 12)
         }
-        .background(Theme.background.ignoresSafeArea())
+        .background(AmbientBackground())
         .navigationTitle(L.awardsTitle)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
@@ -151,7 +151,7 @@ struct AwardsView: View {
                 .lineLimit(1)
                 .padding(.horizontal, 14)
                 .padding(.vertical, 8)
-                .background(selected ? Theme.accent : Theme.surfaceHigh, in: Capsule())
+                .background(selected ? Theme.accent : Theme.glassHigh, in: Capsule())
                 .foregroundStyle(selected ? Theme.onAccent : Theme.text)
         }
         .buttonStyle(.plain)

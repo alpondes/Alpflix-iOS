@@ -162,6 +162,10 @@ struct HomeView: View {
                 VStack(alignment: .leading, spacing: 24) {
                     // Öne çıkan film yok (kullanıcı isteği, 3.27): sade üst satır, tarih ve başlık.
                     homeHeader.padding(.top, top + 12)
+                    // Kaldığın yerden (3.28, Cam Katmanlar): en son yarım kalan, geniş görsel üstünde cam panel.
+                    if network.online, let resume = model.continueItems.first(where: { !store.isHidden($0.ref) }) {
+                        ResumeHero(item: resume).padding(.horizontal, Theme.gutter)
+                    }
                     // İnternetsiz: indirilenler en üstte, tek dokunuşla oynar.
                     if !network.online { offlineSection }
                     // Pano: her şey bir arada (2.0).
@@ -204,10 +208,10 @@ extension HomeView {
         HStack(alignment: .bottom) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(Self.todayText).font(Theme.mono(11)).foregroundStyle(Theme.textSecondary)
-                Text(L.tabHome).font(Theme.title(32)).tracking(-0.6).foregroundStyle(Theme.text)
+                Text(L.tabHome).font(Theme.title(34)).tracking(-0.8).foregroundStyle(Theme.text)
             }
             Spacer(minLength: 8)
-            HomeTopButtons(glass: false)
+            HomeTopButtons(glass: true)
         }
         .padding(.horizontal, Theme.gutter)
     }
@@ -309,6 +313,52 @@ struct ContinueRow: View {
 }
 
 /// Ana sayfanın üst köşesindeki takvim ve profil düğmeleri; görselin üstündeyken cam daireler.
+/// "Kaldığın yerden" kartı: yapımın geniş görseli, altta cam panelde ad, bölüm, ilerleme ve oynat (kaynaklar kurallarla açılır).
+struct ResumeHero: View {
+    let item: ContinueItem
+
+    var body: some View {
+        NavigationLink(value: item.route) {
+            ZStack(alignment: .bottom) {
+                BackdropImage(url: TMDBImage.backdrop(item.ref.backdropPath ?? item.ref.posterPath), height: Theme.s(300))
+                LinearGradient(colors: [.clear, Color.black.opacity(0.65)], startPoint: .center, endPoint: .bottom)
+                HStack(spacing: Theme.s(12)) {
+                    VStack(alignment: .leading, spacing: Theme.s(5)) {
+                        Text(L.resumeFrom).font(Theme.body(12)).foregroundStyle(Theme.text.opacity(0.75))
+                        Text(item.ref.title).font(Theme.title(18)).foregroundStyle(Theme.text).lineLimit(1)
+                        Text(item.subtitle).font(Theme.mono(12)).foregroundStyle(Theme.text.opacity(0.8)).lineLimit(1)
+                        if let progress = item.progress {
+                            GeometryReader { geo in
+                                ZStack(alignment: .leading) {
+                                    Capsule().fill(Color.white.opacity(0.2))
+                                    Capsule().fill(Theme.accent).frame(width: geo.size.width * min(max(progress, 0), 1))
+                                }
+                            }
+                            .frame(height: 4)
+                            .padding(.top, 2)
+                        }
+                    }
+                    Spacer(minLength: 0)
+                    Image(systemName: "play.fill")
+                        .font(.system(size: Theme.s(17)))
+                        .foregroundStyle(Theme.background)
+                        .frame(width: Theme.s(48), height: Theme.s(48))
+                        .background(Theme.text, in: Circle())
+                }
+                .padding(Theme.s(14))
+                .glassCard(radius: Theme.s(20))
+                .padding(Theme.s(14))
+            }
+            .frame(height: Theme.s(300))
+            .clipShape(RoundedRectangle(cornerRadius: Theme.heroRadius, style: .continuous))
+            .contentShape(RoundedRectangle(cornerRadius: Theme.heroRadius, style: .continuous))
+            .hoverEffect(.lift)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(L.resumeLabel(item.ref.title, item.subtitle))
+    }
+}
+
 struct HomeTopButtons: View {
     var glass: Bool
     @Environment(ProfileStore.self) private var profiles

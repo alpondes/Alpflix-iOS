@@ -246,7 +246,7 @@ struct ShortsView: View {
             }
             if let message {
                 Text(message).font(Theme.body(14)).padding(.horizontal, 14).padding(.vertical, 9)
-                    .background(Theme.surfaceHigh, in: Capsule()).foregroundStyle(Theme.text)
+                    .background(Theme.glassHigh, in: Capsule()).foregroundStyle(Theme.text)
                     .frame(maxHeight: .infinity, alignment: .bottom).padding(.bottom, 40)
                     .task { try? await Task.sleep(for: .seconds(2)); self.message = nil }
             }

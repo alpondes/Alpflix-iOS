@@ -15,7 +15,7 @@ struct VideoStudioSections: View {
                 }
                 .padding(.vertical, 4)
             }
-            .listRowBackground(Theme.surfaceHigh)
+            .listRowBackground(Theme.glass)
         }
         Section {
             LookSlider(title: L.videoSharpen, value: model.look.sharpen, range: 0...1) { v in custom { $0.sharpen = v } }
@@ -28,12 +28,12 @@ struct VideoStudioSections: View {
             if model.lookNeedsReload {
                 Button(L.videoApplyNow) { model.applyLookNow() }
                     .foregroundStyle(Theme.accent)
-                    .listRowBackground(Theme.surfaceHigh)
+                    .listRowBackground(Theme.glass)
             }
             Button(L.reset) { model.setLook(VideoLook()) }
                 .disabled(model.look.isNeutral)
                 .foregroundStyle(model.look.isNeutral ? Theme.textSecondary : Theme.accent)
-                .listRowBackground(Theme.surfaceHigh)
+                .listRowBackground(Theme.glass)
         } footer: {
             Text(L.videoStudioNote).font(Theme.body(12)).foregroundStyle(Theme.textSecondary)
         }
@@ -56,7 +56,7 @@ struct VideoStudioSections: View {
                 .padding(.horizontal, 12)
                 .padding(.vertical, 7)
                 .foregroundStyle(selected ? Theme.background : Theme.text)
-                .background(selected ? Theme.accent : Theme.surface, in: Capsule())
+                .background(selected ? Theme.accent : Theme.glass, in: Capsule())
                 .overlay(Capsule().strokeBorder(Theme.border, lineWidth: selected ? 0 : 1))
         }
         .buttonStyle(.plain)
@@ -90,6 +90,6 @@ private struct LookSlider: View {
             }
             .tint(Theme.accent)
         }
-        .listRowBackground(Theme.surfaceHigh)
+        .listRowBackground(Theme.glass)
     }
 }

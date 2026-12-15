@@ -114,7 +114,7 @@ struct SeriesFinishView: View {
                             Button(L.playerClose) { dismiss() }
                                 .font(Theme.body(15))
                                 .padding(.horizontal, 18).padding(.vertical, 11)
-                                .background(Theme.surfaceHigh, in: Capsule())
+                                .background(Theme.glassHigh, in: Capsule())
                                 .foregroundStyle(Theme.text)
                         }
                     } else {
@@ -177,7 +177,7 @@ struct SeriesFinishView: View {
         }
         .padding(24)
         .frame(maxWidth: .infinity)
-        .background(Theme.surface, in: RoundedRectangle(cornerRadius: 24))
+        .background(Theme.glass, in: RoundedRectangle(cornerRadius: 24))
         .overlay(GlassBorder(radius: 24))
     }
 
@@ -188,6 +188,6 @@ struct SeriesFinishView: View {
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 10)
-        .background(Theme.surfaceHigh, in: RoundedRectangle(cornerRadius: 14))
+        .background(Theme.glassHigh, in: RoundedRectangle(cornerRadius: 14))
     }
 }

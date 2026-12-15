@@ -217,14 +217,14 @@ struct CalendarView: View {
             Section {
                 Toggle(L.episodeAlertsToggle, isOn: $alerts)
                     .tint(Theme.accent)
-                    .listRowBackground(Theme.surface)
+                    .listRowBackground(Theme.glass)
                 if alerts {
                     DatePicker(L.episodeAlertsTime, selection: Binding(
                         get: { EpisodeAlerts.date(minutes: alertMinutes) },
                         set: { alertMinutes = EpisodeAlerts.minuteOfDay($0) }
                     ), displayedComponents: .hourAndMinute)
                     .tint(Theme.accent)
-                    .listRowBackground(Theme.surface)
+                    .listRowBackground(Theme.glass)
                 }
             } footer: {
                 Text(L.episodeAlertsHint)
@@ -246,19 +246,19 @@ struct CalendarView: View {
                 .buttonStyle(.borderless)
                 .foregroundStyle(Theme.accent)
             }
-            .listRowBackground(Theme.background)
+            .listRowBackground(Color.clear)
             if let entries {
                 let byDay = Dictionary(grouping: entries) { calendar.startOfDay(for: $0.date) }
                 switch mode {
                 case .agenda:
                     let days = CalendarMath.agenda(entries, date: \.date, from: anchor, calendar: calendar)
                     if days.isEmpty {
-                        Text(L.calendarEmptyAgenda).font(Theme.body(15)).foregroundStyle(Theme.textSecondary).listRowBackground(Theme.background)
+                        Text(L.calendarEmptyAgenda).font(Theme.body(15)).foregroundStyle(Theme.textSecondary).listRowBackground(Color.clear)
                     }
                     ForEach(days) { group in
                         Section {
                             ForEach(group.items) { entry in
-                                NavigationLink(value: entry.ref) { row(entry) }.listRowBackground(Theme.background)
+                                NavigationLink(value: entry.ref) { row(entry) }.listRowBackground(Color.clear)
                             }
                         } header: {
                             dayHeader(group.day)
@@ -266,16 +266,16 @@ struct CalendarView: View {
                     }
                 case .week:
                     if entries.isEmpty {
-                        Text(L.calendarEmptyWeek).font(Theme.body(15)).foregroundStyle(Theme.textSecondary).listRowBackground(Theme.background)
+                        Text(L.calendarEmptyWeek).font(Theme.body(15)).foregroundStyle(Theme.textSecondary).listRowBackground(Color.clear)
                     }
                     ForEach(CalendarMath.week(anchor, calendar: calendar), id: \.self) { day in
                         Section {
                             let items = byDay[day] ?? []
                             if items.isEmpty {
-                                Text("—").font(Theme.mono(12)).foregroundStyle(Theme.textSecondary.opacity(0.6)).listRowBackground(Theme.background)
+                                Text("—").font(Theme.mono(12)).foregroundStyle(Theme.textSecondary.opacity(0.6)).listRowBackground(Color.clear)
                             }
                             ForEach(items) { entry in
-                                NavigationLink(value: entry.ref) { row(entry) }.listRowBackground(Theme.background)
+                                NavigationLink(value: entry.ref) { row(entry) }.listRowBackground(Color.clear)
                             }
                         } header: {
                             dayHeader(day)
@@ -283,15 +283,15 @@ struct CalendarView: View {
                     }
                 case .month:
                     Section {
-                        monthGrid(byDay).listRowBackground(Theme.background)
+                        monthGrid(byDay).listRowBackground(Color.clear)
                     }
                     Section {
                         let items = byDay[anchor] ?? []
                         if items.isEmpty {
-                            Text(L.calendarDayEmpty).font(Theme.body(14)).foregroundStyle(Theme.textSecondary).listRowBackground(Theme.background)
+                            Text(L.calendarDayEmpty).font(Theme.body(14)).foregroundStyle(Theme.textSecondary).listRowBackground(Color.clear)
                         }
                         ForEach(items) { entry in
-                            NavigationLink(value: entry.ref) { row(entry) }.listRowBackground(Theme.background)
+                            NavigationLink(value: entry.ref) { row(entry) }.listRowBackground(Color.clear)
                         }
                     } header: {
                         dayHeader(anchor)
@@ -302,12 +302,12 @@ struct CalendarView: View {
                     ProgressView().tint(Theme.accent)
                     Text(L.calendarLoading).font(Theme.body(14)).foregroundStyle(Theme.textSecondary)
                 }
-                .listRowBackground(Theme.background)
+                .listRowBackground(Color.clear)
             }
         }
         .listStyle(.insetGrouped)
         .scrollContentBackground(.hidden)
-        .background(Theme.background.ignoresSafeArea())
+        .background(AmbientBackground())
         .navigationTitle(L.calendar)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
@@ -402,7 +402,7 @@ struct CalendarView: View {
                                 Circle().fill(count > 0 ? Theme.accent : .clear).frame(width: 5, height: 5)
                             }
                             .frame(maxWidth: .infinity, minHeight: 44)
-                            .background(selected ? Theme.surfaceHigh : Theme.surface, in: RoundedRectangle(cornerRadius: 10))
+                            .background(selected ? Theme.surfaceHigh : Theme.glass, in: RoundedRectangle(cornerRadius: 10))
                             .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(selected ? Theme.accent : Theme.hairline, lineWidth: selected ? 1.5 : 1))
                         }
                         .buttonStyle(.plain)

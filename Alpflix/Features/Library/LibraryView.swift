@@ -18,7 +18,7 @@ struct LibraryView: View {
                                     .font(Theme.body(14))
                                     .padding(.horizontal, 14)
                                     .padding(.vertical, 8)
-                                    .background(status == s ? Theme.accent : Theme.surfaceHigh, in: Capsule())
+                                    .background(status == s ? Theme.accent : Theme.glassHigh, in: Capsule())
                                     .foregroundStyle(status == s ? Theme.onAccent : Theme.text)
                             }
                             .buttonStyle(.plain)
@@ -63,7 +63,7 @@ struct LibraryView: View {
                     }
                     .padding(.horizontal, 14)
                     .padding(.vertical, 12)
-                    .background(Theme.surface, in: RoundedRectangle(cornerRadius: 10))
+                    .background(Theme.glass, in: RoundedRectangle(cornerRadius: 10))
                 }
                 .buttonStyle(.plain)
             }

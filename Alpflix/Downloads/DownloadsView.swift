@@ -18,7 +18,7 @@ struct DownloadsView: View {
                         .font(Theme.mono(12))
                         .foregroundStyle(Theme.textSecondary)
                 }
-                .listRowBackground(Theme.background)
+                .listRowBackground(Color.clear)
                 VStack(alignment: .leading, spacing: 8) {
                     Text(L.downloadQuality).font(Theme.body(15)).foregroundStyle(Theme.text)
                     Picker(L.downloadQuality, selection: $quality) {
@@ -27,17 +27,17 @@ struct DownloadsView: View {
                     .pickerStyle(.segmented)
                     Text(L.downloadQualityHint).font(Theme.body(12)).foregroundStyle(Theme.textSecondary)
                 }
-                .listRowBackground(Theme.background)
+                .listRowBackground(Color.clear)
             }
             if downloads.items.isEmpty {
                 Text(L.downloadsEmpty)
                     .font(Theme.body(15))
                     .foregroundStyle(Theme.textSecondary)
-                    .listRowBackground(Theme.background)
+                    .listRowBackground(Color.clear)
             }
             ForEach(downloads.items) { item in
                 DownloadRow(item: item, wifi: downloads.wifi) { play(item) }
-                    .listRowBackground(Theme.background)
+                    .listRowBackground(Color.clear)
                     .swipeActions(edge: .trailing) {
                         Button(role: .destructive) { downloads.delete(item) } label: { Label(L.delete, systemImage: "trash") }
                     }
@@ -45,7 +45,7 @@ struct DownloadsView: View {
         }
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
-        .background(Theme.background.ignoresSafeArea())
+        .background(AmbientBackground())
         .navigationTitle(L.downloads)
         .fullScreenCover(item: $playing) { request in
             PlaybackScreen(request: request).environment(store)
@@ -122,7 +122,7 @@ struct DownloadRow: View {
                 .font(Theme.body(13).weight(.semibold))
                 .padding(.horizontal, 12)
                 .padding(.vertical, 6)
-                .background(Theme.surfaceHigh, in: Capsule())
+                .background(Theme.glassHigh, in: Capsule())
                 .foregroundStyle(Theme.text)
         }
         .buttonStyle(.borderless)

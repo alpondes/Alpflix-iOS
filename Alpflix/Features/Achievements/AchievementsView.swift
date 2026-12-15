@@ -125,7 +125,7 @@ struct AchievementsView: View {
                 ProgressView().tint(Theme.accent).padding(.top, 60)
             }
         }
-        .background(Theme.background.ignoresSafeArea())
+        .background(AmbientBackground())
         .navigationTitle(L.achievementsTitle)
         .task { await model.load(store) }
     }
@@ -178,7 +178,7 @@ struct AchievementsView: View {
                         Text(label)
                             .font(Theme.body(14))
                             .padding(.horizontal, 14).padding(.vertical, 8)
-                            .background(scope == s ? Theme.accent : Theme.surfaceHigh, in: Capsule())
+                            .background(scope == s ? Theme.accent : Theme.glassHigh, in: Capsule())
                             .foregroundStyle(scope == s ? Theme.onAccent : Theme.text)
                     }
                     .buttonStyle(.plain)
@@ -206,7 +206,7 @@ struct AchievementsView: View {
                 .font(.system(size: Theme.s(18)))
                 .foregroundStyle(earned ? Theme.onAccent : Theme.textSecondary)
                 .frame(width: 44, height: 44)
-                .background(earned ? Theme.accent : Theme.surfaceHigh, in: Circle())
+                .background(earned ? Theme.accent : Theme.glassHigh, in: Circle())
             VStack(alignment: .leading, spacing: 4) {
                 HStack(spacing: 8) {
                     Text(shownTitle).font(Theme.body(16).weight(.semibold)).foregroundStyle(Theme.text)
@@ -262,7 +262,7 @@ struct BingoCardView: View {
                         .foregroundStyle(marked ? Theme.onAccent : Theme.text)
                         .padding(4)
                         .frame(maxWidth: .infinity, minHeight: 58)
-                        .background(marked ? Theme.accent : Theme.surfaceHigh, in: RoundedRectangle(cornerRadius: 8))
+                        .background(marked ? Theme.accent : Theme.glassHigh, in: RoundedRectangle(cornerRadius: 8))
                 }
             }
             .frame(maxWidth: 520)
@@ -306,7 +306,7 @@ struct TournamentView: View {
             .padding(Theme.gutter)
             .frame(maxWidth: .infinity)
         }
-        .background(Theme.background.ignoresSafeArea())
+        .background(AmbientBackground())
         .navigationTitle(L.tournamentTitle)
     }
 

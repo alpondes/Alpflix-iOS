@@ -18,7 +18,7 @@ struct PersonView: View {
                 ProgressView().tint(Theme.accent).padding(.top, 120).frame(maxWidth: .infinity)
             }
         }
-        .background(Theme.background.ignoresSafeArea())
+        .background(AmbientBackground())
         .navigationTitle(person?.name ?? "")
         .navigationBarTitleDisplayMode(.inline)
         .task { if person == nil { await load() } }
@@ -145,7 +145,7 @@ struct FollowingView: View {
     var body: some View {
         List {
             if store.following.isEmpty {
-                Text(L.followingEmpty).font(Theme.body(15)).foregroundStyle(Theme.textSecondary).listRowBackground(Theme.background)
+                Text(L.followingEmpty).font(Theme.body(15)).foregroundStyle(Theme.textSecondary).listRowBackground(Color.clear)
             }
             ForEach(store.following) { person in
                 NavigationLink(value: PersonRoute(id: person.id)) {
@@ -167,7 +167,7 @@ struct FollowingView: View {
                         }
                     }
                 }
-                .listRowBackground(Theme.background)
+                .listRowBackground(Color.clear)
                 .swipeActions {
                     Button(role: .destructive) { store.toggleFollow(person) } label: { Label(L.unfollow, systemImage: "person.badge.minus") }
                 }
@@ -175,7 +175,7 @@ struct FollowingView: View {
         }
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
-        .background(Theme.background.ignoresSafeArea())
+        .background(AmbientBackground())
         .navigationTitle(L.followingTitle)
     }
 }
@@ -187,7 +187,7 @@ struct HiddenTitlesView: View {
     var body: some View {
         List {
             if store.hiddenTitles.isEmpty {
-                Text(L.hiddenEmpty).font(Theme.body(15)).foregroundStyle(Theme.textSecondary).listRowBackground(Theme.background)
+                Text(L.hiddenEmpty).font(Theme.body(15)).foregroundStyle(Theme.textSecondary).listRowBackground(Color.clear)
             }
             ForEach(store.hiddenTitles) { ref in
                 NavigationLink(value: ref) {
@@ -195,7 +195,7 @@ struct HiddenTitlesView: View {
                         .font(Theme.body(15))
                         .foregroundStyle(Theme.text)
                 }
-                .listRowBackground(Theme.background)
+                .listRowBackground(Color.clear)
                 .swipeActions {
                     Button { store.setHidden(ref, false) } label: { Label(L.unhide, systemImage: "eye") }.tint(Theme.accent)
                 }
@@ -203,7 +203,7 @@ struct HiddenTitlesView: View {
         }
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
-        .background(Theme.background.ignoresSafeArea())
+        .background(AmbientBackground())
         .navigationTitle(L.hiddenTitle)
     }
 }

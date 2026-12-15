@@ -106,7 +106,7 @@ struct SeriesSection: View {
                             .font(Theme.body(13).weight(.semibold))
                             .padding(.horizontal, 12)
                             .padding(.vertical, 7)
-                            .background(Theme.surfaceHigh, in: Capsule())
+                            .background(Theme.glassHigh, in: Capsule())
                             .foregroundStyle(Theme.text)
                     }
                     .buttonStyle(.plain)
@@ -125,7 +125,7 @@ struct SeriesSection: View {
             }
         }
         .padding(16)
-        .background(Theme.surface, in: RoundedRectangle(cornerRadius: 20))
+        .background(Theme.glass, in: RoundedRectangle(cornerRadius: 20))
         .overlay(RoundedRectangle(cornerRadius: 20).strokeBorder(Theme.text.opacity(0.08), lineWidth: 1))
     }
 

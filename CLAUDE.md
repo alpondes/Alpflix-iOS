@@ -182,6 +182,11 @@ Bu akşam, Bu hafta, Dijitale düştü, Netflix 1 numara, İzleyeceklerim, Bu ay
 kutu dolu değil (turuncu kenar/etiket). Vurgu turuncu kaldı (kullanıcı kararı). Mac (13 inç): `Theme.scale = 1.25` (açılışta) — bütün
 `Theme.body/title/mono/display`, `Theme.s(...)` ile SF simge boyları, `gutter`, `tileGap` ölçeklenir (widget'ta 1); yapım sayfası Mac'te
 1240 genişlikte (`readableWidth`); afişler `PosterSize`; kenar çubuğu Alptrack gibi gruplu (`TabSection`: Göz at / Sen).
+3.28 (kullanıcı kararı: "Cam Katmanlar" tasarımı, 4 taslak arasından B; iPhone, Mac ve Android): zemin `#101015`, her ekranın arkasında
+`AmbientBackground` (`Components/Glass.swift`: solda mavi-gri `ambientCool`, sağda sıcak `ambientWarm` bulanık ışık; sabit, animasyonsuz);
+kartlar cam — `glassCard(radius:)` (iOS 26'da Liquid Glass `glassEffect`, öncesinde ince malzeme + beyaz %8 + %16 kenar); liste satırları ve
+haplar `Theme.glass` / `glassHigh`; kutu köşesi 20, afiş 16. Ana sayfada üstte cam düğmeler ve `ResumeHero` ("Kaldığın yerden": geniş görsel
+üstünde cam panel, ilerleme ve oynat), altında cam `StatCard`'lar. Oynatıcı katmanları ve sayfa (sheet) zeminleri düz kaldı (okunurluk).
 Hesap ve sunucu yok; veri cihazda tek JSON (`LibraryStore`).
 
 ## Kurallar (Android ile aynı)
@@ -193,8 +198,8 @@ Hesap ve sunucu yok; veri cihazda tek JSON (`LibraryStore`).
 - Türkçe arayüz; metinler `App/Strings.swift` (`L`) içinde, görünümlerde sabit metin yok.
 - Ayrıştırıcı, kural, istatistik ve eşitleme değişiklikleri `AlpflixTests`'te testle gelir (Aşama 5'ten itibaren).
 - Tasarım: `App/Theme.swift` (3.0: zemin #0B0B0D, metin #EDEDEF, vurgu #F2784B; Geist / Geist Mono, fontlar
-  `Resources/Fonts`). Saf siyah/beyaz, mor-mavi gradyan yok. Cam yalnız görselin üstündeki düğmelerde ve sekme çubuğunda
-  (kullanıcı kararı, 2.0). İstisna (kullanıcı kararı, 3.0): Wrapped hikâyesinde bulanık afiş zemini, renk geçişleri ve
+  `Resources/Fonts`). Saf siyah/beyaz, mor-mavi gradyan yok. 3.28'den beri (kullanıcı kararı) Cam Katmanlar: ortam ışıklı zemin ve
+  cam kartlar her ekranda (`Components/Glass.swift`); renkli ışıklar yalnız `AmbientBackground`'da, kartlarda renk geçişi yok. İstisna (kullanıcı kararı, 3.0): Wrapped hikâyesinde bulanık afiş zemini, renk geçişleri ve
   sayma animasyonu serbest; Hareketi azalt açıksa animasyon yok.
 
 ## Derleme

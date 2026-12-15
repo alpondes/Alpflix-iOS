@@ -39,7 +39,7 @@ final class DashboardModel {
     }
 }
 
-/// Ana sayfa panosu (4.0, Alptrack'in istatistik kartları gibi): sade kartlar — küçük turuncu simge, büyük sayı,
+/// Ana sayfa panosu (3.28, Cam Katmanlar): cam kartlar — küçük turuncu simge, büyük sayı,
 /// altında etiket. Düz yüzey, ince kenar; dolu renkli kutu yok.
 struct HomeDashboard: View {
     @Environment(LibraryStore.self) private var store
@@ -138,8 +138,7 @@ struct StatCard: View {
         }
         .padding(Theme.s(16))
         .frame(maxWidth: .infinity, minHeight: Theme.s(128), alignment: .topLeading)
-        .background(Theme.surface, in: RoundedRectangle(cornerRadius: Theme.tileRadius, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: Theme.tileRadius, style: .continuous).strokeBorder(Theme.border, lineWidth: 1))
+        .glassCard()
         .contentShape(RoundedRectangle(cornerRadius: Theme.tileRadius, style: .continuous))
         .contentShape(.hoverEffect, RoundedRectangle(cornerRadius: Theme.tileRadius, style: .continuous))
         .hoverEffect(.lift)

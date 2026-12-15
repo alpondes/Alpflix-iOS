@@ -626,7 +626,7 @@ struct TrackPanel: View {
                 }
             }
             .tint(Theme.accent)
-            .listRowBackground(Theme.surfaceHigh)
+            .listRowBackground(Theme.glass)
         }
         Section(L.audioDelay) {
             HStack(spacing: 12) {
@@ -649,9 +649,9 @@ struct TrackPanel: View {
                 }
             }
             .foregroundStyle(Theme.accent)
-            .listRowBackground(Theme.surfaceHigh)
+            .listRowBackground(Theme.glass)
             Text(L.audioDelayHint).font(Theme.body(12)).foregroundStyle(Theme.textSecondary)
-                .listRowBackground(Theme.surfaceHigh)
+                .listRowBackground(Theme.glass)
         }
     }
 
@@ -678,7 +678,7 @@ struct TrackPanel: View {
                 }
             }
             .foregroundStyle(Theme.accent)
-            .listRowBackground(Theme.surfaceHigh)
+            .listRowBackground(Theme.glass)
         }
         Section {
             row(L.playerSubtitlesOff, selected: model.currentSubtitle < 0) { model.selectSubtitle(-1) }
@@ -722,6 +722,6 @@ struct TrackPanel: View {
                 if selected { Image(systemName: "checkmark").foregroundStyle(Theme.accent) }
             }
         }
-        .listRowBackground(Theme.surfaceHigh)
+        .listRowBackground(Theme.glass)
     }
 }

@@ -3,7 +3,15 @@ import SwiftUI
 /// Alpflix tasarım sistemi (3.0, kullanıcı kararı: Alptrack'in tasarımı, Alpflix'in turuncusu; Android 8.0 ile aynı):
 /// sakin, nötr, neredeyse siyah zemin; rengi afişler verir; ince ışık kenarları; Geist ve Geist Mono. Saf siyah/beyaz yok.
 enum Theme {
-    static let background = Color(red: 0x0B / 255, green: 0x0B / 255, blue: 0x0D / 255)
+    /// 3.28 (Cam Katmanlar): zemin hafif soğuk siyah; renk ortam ışıklarından ve afişlerden gelir.
+    static let background = Color(red: 0x10 / 255, green: 0x10 / 255, blue: 0x15 / 255)
+    /// Ortam ışıkları (`AmbientBackground`): solda mavi-gri, sağda sıcak.
+    static let ambientCool = Color(red: 0x2E / 255, green: 0x4A / 255, blue: 0x5E / 255)
+    static let ambientWarm = Color(red: 0x5A / 255, green: 0x33 / 255, blue: 0x24 / 255)
+    /// Cam yüzeyler: beyaz %8 dolgu, %16 kenar; vurgulu cam %12.
+    static let glass = Color.white.opacity(0.08)
+    static let glassHigh = Color.white.opacity(0.12)
+    static let glassStroke = Color.white.opacity(0.16)
     static let surface = Color(red: 0x13 / 255, green: 0x13 / 255, blue: 0x16 / 255)
     static let surfaceHigh = Color(red: 0x1B / 255, green: 0x1B / 255, blue: 0x1F / 255)
     static let border = Color(red: 0x27 / 255, green: 0x27 / 255, blue: 0x2C / 255)
@@ -13,7 +21,7 @@ enum Theme {
     static let onAccent = Color(red: 0x3A / 255, green: 0x12 / 255, blue: 0x06 / 255)
     static let success = Color(red: 0x3D / 255, green: 0xD6 / 255, blue: 0x8C / 255)
 
-    static let posterRadius: CGFloat = 14
+    static let posterRadius: CGFloat = 16
     static let posterWidth: CGFloat = 120
     /// iPad ve geniş ekranda satır afişi.
     static let posterWidthWide: CGFloat = 156
@@ -27,8 +35,10 @@ enum Theme {
     static func s(_ value: CGFloat) -> CGFloat { value * scale }
     static var gutter: CGFloat { 16 * scale }
     /// Pano kutuları: sakin yükseltilmiş yüzey ve 18 pt köşe.
-    static let tile = Color(red: 0x13 / 255, green: 0x13 / 255, blue: 0x16 / 255)
-    static let tileRadius: CGFloat = 14
+    static let tile = Color.white.opacity(0.08)
+    static let tileRadius: CGFloat = 20
+    /// Büyük cam kartlar (ana sayfadaki "Kaldığın yerden").
+    static let heroRadius: CGFloat = 28
     static var tileGap: CGFloat { 10 * scale }
 
     /// Başlıklar: Geist kalın (sıkı harf aralığı için `.tracking(-0.4)` ile).

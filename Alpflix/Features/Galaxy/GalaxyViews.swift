@@ -184,7 +184,7 @@ struct GalaxyView: View {
                 Spacer()
             }
             .padding(20)
-            .background(Theme.background.ignoresSafeArea())
+            .background(AmbientBackground())
             .navigationDestination(for: MediaRef.self) { DetailView(ref: $0) }
         }
         .environment(store)
@@ -313,7 +313,7 @@ struct CardsView: View {
             }
             .padding(Theme.gutter)
         }
-        .background(Theme.background.ignoresSafeArea())
+        .background(AmbientBackground())
         .navigationTitle(L.cardsTitle)
         .task { await genres.load() }
         .onAppear { profiles.start(store) }
