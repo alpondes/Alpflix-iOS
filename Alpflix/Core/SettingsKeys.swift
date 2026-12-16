@@ -9,6 +9,10 @@ enum SettingsKeys {
     static let nightMode = "night_mode"
     /// Görüntü stüdyosu (`VideoLook`, JSON).
     static let videoLook = "video_look"
+    /// Görüntü stüdyosu ayarıyla açılan video henüz oynamadı (çökme koruması; 3.28.2).
+    static let videoLookArmed = "local_video_look_armed"
+    /// Görüntü stüdyosu bu cihazda oynatıcıyı kapattı: ayar uygulanmaz (3.28.2).
+    static let videoLookBroken = "local_video_look_broken"
     /// Dizi başına ses/altyazı dili (8.2; `TrackChoiceMemory`, JSON).
     static let trackMemory = "track_memory"
     /// Görüntü ölçeği (8.3; `VideoScale`).

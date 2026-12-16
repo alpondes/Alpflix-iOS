@@ -369,6 +369,9 @@ enum L {
     static let videoSaturation = "Doygunluk"
     static let videoGrain = "Film greni"
     static let videoApplyNow = "Keskinlik ve greni şimdi uygula"
+    static let videoStudioOff = "Görüntü stüdyosu açıkken oynatıcı kapandığı için bu cihazda kapatıldı; video ayarsız oynuyor."
+    static let videoStudioRetry = "Yeniden dene"
+    static let videoStudioNoteMac = "Klasik görüntü işleme (VLC filtreleri). Parlaklık, kontrast ve doygunluk video oynarken değişir; keskinlik ve film greni Mac'te kullanılamaz. Ayar bütün içeriklerde geçerlidir; sistem oynatıcısıyla açılan MP4 ve HLS kaynaklarda kullanılmaz."
     static let videoStudioNote = "Klasik görüntü işleme (VLC filtreleri). Parlaklık, kontrast ve doygunluk hemen değişir; keskinlik ve gren video yeniden açılınca kurulur. Ayar bütün içeriklerde geçerlidir; sistem oynatıcısıyla açılan MP4 ve HLS kaynaklarda kullanılmaz."
     static func videoPreset(_ preset: VideoPreset) -> String {
         switch preset {

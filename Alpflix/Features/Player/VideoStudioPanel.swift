@@ -6,6 +6,21 @@ struct VideoStudioSections: View {
     @Bindable var model: PlayerModel
 
     var body: some View {
+        if model.lookBroken {
+            Section {
+                Text(L.videoStudioOff).font(Theme.body(14)).foregroundStyle(Theme.textSecondary)
+                    .listRowBackground(Theme.glass)
+                Button(L.videoStudioRetry) { model.retryLook() }
+                    .foregroundStyle(Theme.accent)
+                    .listRowBackground(Theme.glass)
+            }
+        } else {
+            controls
+        }
+    }
+
+    @ViewBuilder
+    private var controls: some View {
         Section {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
@@ -18,11 +33,15 @@ struct VideoStudioSections: View {
             .listRowBackground(Theme.glass)
         }
         Section {
-            LookSlider(title: L.videoSharpen, value: model.look.sharpen, range: 0...1) { v in custom { $0.sharpen = v } }
+            if VideoLook.filtersAvailable {
+                LookSlider(title: L.videoSharpen, value: model.look.sharpen, range: 0...1) { v in custom { $0.sharpen = v } }
+            }
             LookSlider(title: L.videoBrightness, value: model.look.brightness, range: -0.5...0.5) { v in custom { $0.brightness = v } }
             LookSlider(title: L.videoContrast, value: model.look.contrast, range: -0.5...0.5) { v in custom { $0.contrast = v } }
             LookSlider(title: L.videoSaturation, value: model.look.saturation, range: -1...1) { v in custom { $0.saturation = v } }
-            LookSlider(title: L.videoGrain, value: model.look.grain, range: 0...1) { v in custom { $0.grain = v } }
+            if VideoLook.filtersAvailable {
+                LookSlider(title: L.videoGrain, value: model.look.grain, range: 0...1) { v in custom { $0.grain = v } }
+            }
         }
         Section {
             if model.lookNeedsReload {
@@ -35,7 +54,7 @@ struct VideoStudioSections: View {
                 .foregroundStyle(model.look.isNeutral ? Theme.textSecondary : Theme.accent)
                 .listRowBackground(Theme.glass)
         } footer: {
-            Text(L.videoStudioNote).font(Theme.body(12)).foregroundStyle(Theme.textSecondary)
+            Text(VideoLook.filtersAvailable ? L.videoStudioNote : L.videoStudioNoteMac).font(Theme.body(12)).foregroundStyle(Theme.textSecondary)
         }
     }
 

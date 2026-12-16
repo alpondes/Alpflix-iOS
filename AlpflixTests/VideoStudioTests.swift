@@ -56,4 +56,18 @@ struct VideoStudioTests {
         VideoLook().save(defaults)
         #expect(defaults.data(forKey: SettingsKeys.videoLook) == nil)
     }
+
+    /// Çökme koruması (3.28.2): ayarla açılan video oynamadan uygulama kapandıysa stüdyo kapanır; yeniden denenebilir.
+    @Test func crashGuardDisablesStudioAfterUnfinishedLaunch() throws {
+        let defaults = try #require(UserDefaults(suiteName: "video-look-guard-test"))
+        defaults.removePersistentDomain(forName: "video-look-guard-test")
+        VideoLook.checkPreviousLaunch(defaults)
+        #expect(!VideoLook.isBroken(defaults))
+        defaults.set(true, forKey: SettingsKeys.videoLookArmed)
+        VideoLook.checkPreviousLaunch(defaults)
+        #expect(VideoLook.isBroken(defaults))
+        #expect(!defaults.bool(forKey: SettingsKeys.videoLookArmed))
+        VideoLook.clearBroken(defaults)
+        #expect(!VideoLook.isBroken(defaults))
+    }
 }

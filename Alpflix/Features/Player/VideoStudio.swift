@@ -66,6 +66,30 @@ struct VideoLook: Codable, Equatable {
     /// Nokta ayraçlı, iki basamaklı sayı (VLC seçenekleri yerel ayardan bağımsız).
     static func number(_ value: Double) -> String { String(format: "%.2f", value) }
 
+    // MARK: Cihaz desteği (3.28.2)
+
+    /// Keskinlik ve gren (yüklemede kurulan VLC filtreleri) bu cihazda kullanılabilir mi. Mac'te ("Designed for
+    /// iPad") VLC bu filtrelerle açılırken uygulama çöktüğü için kapalı.
+    static var filtersAvailable: Bool { !Platform.isMac }
+
+    /// Ayarla açılan video bir kez oynamadan uygulama kapandıysa (çöktüyse) stüdyo bu cihazda kapatılır.
+    static func isBroken(_ defaults: UserDefaults = .standard) -> Bool {
+        defaults.bool(forKey: SettingsKeys.videoLookBroken)
+    }
+
+    /// Oynatıcı açılırken: önceki açılış ayarla oynamadan bittiyse stüdyoyu kapatır.
+    static func checkPreviousLaunch(_ defaults: UserDefaults = .standard) {
+        guard defaults.bool(forKey: SettingsKeys.videoLookArmed) else { return }
+        defaults.set(false, forKey: SettingsKeys.videoLookArmed)
+        defaults.set(true, forKey: SettingsKeys.videoLookBroken)
+    }
+
+    /// Stüdyoyu bu cihazda yeniden açar (kullanıcı "Yeniden dene" dediğinde).
+    static func clearBroken(_ defaults: UserDefaults = .standard) {
+        defaults.set(false, forKey: SettingsKeys.videoLookBroken)
+        defaults.set(false, forKey: SettingsKeys.videoLookArmed)
+    }
+
     // MARK: Kayıt (bütün içeriklerde geçerli tek ayar)
 
     static func load(_ defaults: UserDefaults = .standard) -> VideoLook {

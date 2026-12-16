@@ -66,6 +66,12 @@ final class PlayerModel: ObservableObject {
     private(set) var look = VideoLook.load()
     /// Oynayan medyanın kurulu keskinlik/gren seçenekleri; farklıysa "Şimdi uygula" görünür.
     private(set) var loadedLookOptions: [String] = []
+    /// Görüntü stüdyosu bu cihazda kapalı (ayarla açılan video oynamadan uygulama kapanmıştı; 3.28.2).
+    private(set) var lookBroken = VideoLook.isBroken()
+    /// Parlaklık/kontrast/doygunluk video oynamaya başlayınca kurulur (açılışta değil; 3.28.2).
+    private var adjustPending = false
+    /// Bu açılış çökme korumasına yazıldı; video oynayınca silinir.
+    private var lookArmed = false
     /// Dokunmadan art arda bölümler oynadı: sıradaki başlamadan sorulur.
     var stillWatching = false
     /// Videonun piksel boyutu (görüntü ölçeği için; 8.3).
@@ -104,6 +110,9 @@ final class PlayerModel: ObservableObject {
 
     func start(store: LibraryStore) {
         self.store = store
+        // Çökme koruması (3.28.2): önceki açılış görüntü stüdyosu ayarıyla oynamadan bittiyse stüdyo kapanır.
+        VideoLook.checkPreviousLaunch()
+        lookBroken = VideoLook.isBroken()
         load(request)
         timer = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { [weak self] _ in
             Task { @MainActor in self?.tick() }
@@ -113,6 +122,8 @@ final class PlayerModel: ObservableObject {
     }
 
     func stop() {
+        // Kullanıcı kapattı (çökmedi): koruma kalkar.
+        if lookArmed { disarmLook() }
         countdownTask?.cancel()
         saveProgress(force: true)
         timer?.invalidate()
@@ -151,7 +162,8 @@ final class PlayerModel: ObservableObject {
         pendingTracks = nil
         player.media = makeMedia(startMs: request.startMs)
         applyNightEqualizer()
-        applyAdjust()
+        adjustPending = true
+        armLook()
         player.play()
         player.currentAudioPlaybackDelay = audioDelayMs * 1000
         Task { await loadExtras(request) }
@@ -213,6 +225,12 @@ final class PlayerModel: ObservableObject {
             startCountdown()
         }
         timeMs = newTime
+        // Görüntü stüdyosu: renk ayarı video oynayınca kurulur; birkaç saniye sorunsuz oynayınca koruma kalkar.
+        if adjustPending && newTime > 0 {
+            adjustPending = false
+            applyAdjust()
+        }
+        if lookArmed && !adjustPending && newTime > 3_000 { disarmLook() }
         lengthMs = Int64(player.media?.length.intValue ?? 0)
         let size = player.videoSize
         if size != videoSize { videoSize = size }
@@ -391,8 +409,8 @@ final class PlayerModel: ObservableObject {
             media.addOption(":compressor-ratio=4")
             media.addOption(":compressor-makeup-gain=9")
         }
-        // Görüntü stüdyosu: keskinlik ve gren (modül yoksa VLC filtreyi atlar).
-        loadedLookOptions = look.mediaOptions
+        // Görüntü stüdyosu: keskinlik ve gren (modül yoksa VLC filtreyi atlar; Mac'te ve kapalıysa yok).
+        loadedLookOptions = lookOptions
         for option in loadedLookOptions { media.addOption(option) }
         if startMs > 0 { media.addOption(":start-time=\(startMs / 1000)") }
         return media
@@ -404,16 +422,39 @@ final class PlayerModel: ObservableObject {
     func setLook(_ value: VideoLook) {
         look = value.clamped()
         look.save()
-        applyAdjust()
+        if !adjustPending { applyAdjust() }
     }
 
     /// Keskinlik ya da gren oynayan medyada kurulu olandan farklı.
-    var lookNeedsReload: Bool { look.mediaOptions != loadedLookOptions }
+    var lookNeedsReload: Bool { lookOptions != loadedLookOptions }
 
-    /// VLC'nin adjust filtresi (VLCKit 3.6 `adjustFilter`); nötrse kapalı.
+    /// Bu cihazda kurulacak keskinlik/gren seçenekleri.
+    private var lookOptions: [String] {
+        VideoLook.filtersAvailable && !lookBroken ? look.mediaOptions : []
+    }
+
+    /// Stüdyoyu bu cihazda yeniden açar (kapatılmışsa).
+    func retryLook() {
+        VideoLook.clearBroken()
+        lookBroken = false
+    }
+
+    /// Ayarla açılan video oynamadan uygulama kapanırsa bir sonraki açılışta stüdyo kapanır.
+    private func armLook() {
+        guard !lookBroken, look.needsAdjust || !loadedLookOptions.isEmpty else { return }
+        lookArmed = true
+        UserDefaults.standard.set(true, forKey: SettingsKeys.videoLookArmed)
+    }
+
+    private func disarmLook() {
+        lookArmed = false
+        UserDefaults.standard.set(false, forKey: SettingsKeys.videoLookArmed)
+    }
+
+    /// VLC'nin adjust filtresi (VLCKit 3.6 `adjustFilter`); nötrse ya da stüdyo kapalıysa kapalı.
     private func applyAdjust() {
         let filter = player.adjustFilter
-        guard look.needsAdjust else {
+        guard look.needsAdjust, !lookBroken else {
             if filter.isEnabled { filter.isEnabled = false }
             return
         }
@@ -434,7 +475,8 @@ final class PlayerModel: ObservableObject {
         stallTicks = 0
         player.media = makeMedia(startMs: position)
         applyNightEqualizer()
-        applyAdjust()
+        adjustPending = true
+        armLook()
         player.play()
         player.currentAudioPlaybackDelay = audioDelayMs * 1000
         player.currentVideoSubTitleDelay = subtitleDelayMs * 1000

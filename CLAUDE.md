@@ -191,6 +191,10 @@ haplar `Theme.glass` / `glassHigh`; kutu köşesi 20, afiş 16. Ana sayfada üst
 (maske; düz renge kararmaz), ad ve düğmeler görselin alt kısmına biner; geniş kenar boşluğu `side` (32, Mac'te ölçekli), bölüm aralığı 32,
 düğmeler 560 ve özet 820 genişlikte; oyuncu hücreleri görselden geniş (`PosterSize.mac(88)`); `MediaRow(gutter:)`. Simülatör denetimi iPad'de
 yapım sayfasının görüntüsünü de alır (`-alpflixOpen movie:771`, `AppNavigation.homePath`).
+3.28.2: Mac'te görüntü stüdyosuyla ("Sinema" ön ayarı) her oynatıcı açılışında çökme düzeltmesi — keskinlik ve gren (yüklemede VLC
+`video-filter`) Mac'te kapalı (`VideoLook.filtersAvailable`, kaydırıcılar gizli); parlaklık/kontrast/doygunluk açılışta değil video oynamaya
+başlayınca kurulur (`adjustPending`); çökme koruması: ayarla açılan video 3 sn oynamadan uygulama kapanırsa (`local_video_look_armed`) sonraki
+açılışta stüdyo bu cihazda kapanır (`local_video_look_broken`, panelde not ve "Yeniden dene"); kullanıcı kapatınca koruma kalkar.
 Hesap ve sunucu yok; veri cihazda tek JSON (`LibraryStore`).
 
 ## Kurallar (Android ile aynı)
