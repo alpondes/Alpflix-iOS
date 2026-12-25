@@ -96,11 +96,30 @@ struct MediaRow: View {
     let items: [MediaRef]
     /// Kenar boşluğu (yapım sayfası iPad/Mac'te daha geniş boşluk verir).
     var gutter: CGFloat = Theme.gutter
+    /// Başlığın sağında "Tümü ›": satırın yapımları ızgarada (ana sayfa, 3.29).
+    var seeAll = false
 
     var body: some View {
         if !items.isEmpty {
             VStack(alignment: .leading, spacing: 10) {
-                SectionTitle(text: title, inset: false).padding(.horizontal, gutter)
+                HStack(alignment: .firstTextBaseline) {
+                    SectionTitle(text: title, inset: false)
+                    if seeAll && items.count > 4 {
+                        NavigationLink {
+                            RowGridView(title: title, items: items)
+                        } label: {
+                            HStack(spacing: 3) {
+                                Text(L.seeAll)
+                                Image(systemName: "chevron.right").font(.system(size: Theme.s(11), weight: .semibold))
+                            }
+                            .font(Theme.body(14).weight(.medium))
+                            .foregroundStyle(Theme.textSecondary)
+                            .fixedSize()
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+                .padding(.horizontal, gutter)
                 ScrollView(.horizontal, showsIndicators: false) {
                     LazyHStack(alignment: .top, spacing: 14) {
                         ForEach(items) { ref in
@@ -137,6 +156,21 @@ enum PosterSize {
     static func grid(regular: Bool) -> [GridItem] {
         if Platform.isMac { return [GridItem(.adaptive(minimum: 180, maximum: 240), spacing: 16, alignment: .top)] }
         return [GridItem(.adaptive(minimum: 110, maximum: 160), spacing: 12, alignment: .top)]
+    }
+}
+
+/// Bir satırın bütün yapımları ızgarada ("Tümü ›").
+struct RowGridView: View {
+    let title: String
+    let items: [MediaRef]
+
+    var body: some View {
+        ScrollView {
+            PosterGrid(items: items, trailerPreviews: true).padding(.vertical, 12)
+        }
+        .background(AmbientBackground())
+        .navigationTitle(title)
+        .navigationBarTitleDisplayMode(.inline)
     }
 }
 

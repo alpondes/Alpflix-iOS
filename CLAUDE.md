@@ -195,6 +195,10 @@ yapım sayfasının görüntüsünü de alır (`-alpflixOpen movie:771`, `AppNav
 `video-filter`) Mac'te kapalı (`VideoLook.filtersAvailable`, kaydırıcılar gizli); parlaklık/kontrast/doygunluk açılışta değil video oynamaya
 başlayınca kurulur (`adjustPending`); çökme koruması: ayarla açılan video 3 sn oynamadan uygulama kapanırsa (`local_video_look_armed`) sonraki
 açılışta stüdyo bu cihazda kapanır (`local_video_look_broken`, panelde not ve "Yeniden dene"); kullanıcı kapatınca koruma kalkar.
+3.29 (kullanıcı kararı: Stremio'nun Board sayfası gibi; iPhone, Mac ve Android): ana sayfada pano kutuları (`HomeDashboard`, `StatCard`) ve
+"Kaldığın yerden" kartı (`ResumeHero`) yok; üstte başlık, `HomeSearchButton` (geniş ekranda yazılı cam hap, Ara sekmesini açar), takvim ve profil;
+"İzlemeye devam et" geniş kartlarla (`ContinueCard`: 16:9 görsel, ilerleme, oynat dairesi; iPhone 260, iPad 320, Mac 400), satırlarda "Tümü ›"
+(`MediaRow(seeAll:)` → `RowGridView`, satırın yapımları ızgarada). Stremio'nun adı, logosu ve rengi kullanılmaz; renkler Cam Katmanlar.
 Hesap ve sunucu yok; veri cihazda tek JSON (`LibraryStore`).
 
 ## Kurallar (Android ile aynı)

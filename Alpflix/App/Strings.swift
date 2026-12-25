@@ -1,7 +1,5 @@
 /// Arayüz metinleri (Türkçe). Sabit kodlanmış metin yok; hepsi burada.
 enum L {
-    static let resumeFrom = "Kaldığın yerden"
-    static func resumeLabel(_ title: String, _ detail: String) -> String { "Kaldığın yerden: \(title), \(detail)" }
     static let sidebarBrowse = "Göz at"
     static let sidebarYou = "Sen"
     static let tabHome = "Ana Sayfa"
@@ -533,16 +531,9 @@ enum L {
     static let delete = "Sil"
 
     // 2.0: ana sayfa panosu
-    static let dashTonight = "Bu akşam"
-    static let dashTonightNone = "Bugün yeni bölüm yok"
-    static let dashDrops = "Dijitale düştü"
-    static func dashDropsCount(_ n: Int) -> String { "Son 30 günde \(n) film" }
-    static let dashDropsDetail = "Son 30 gün"
-    static let dashWeek = "Bu hafta"
-    static let dashTop = "Netflix · 1 numara"
-    static let dashMonth = "Bu ay"
-    static func dashHours(_ h: Int) -> String { "\(h) sa" }
     static let dashBusiest = "En yoğun gün"
+    static let seeAll = "Tümü"
+    static let homeSearchPrompt = "Film, dizi, kişi ara"
 
     // 2.5: resim içinde resim (AVPlayer yolu)
     static let openInVLC = "VLC ile aç"

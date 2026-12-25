@@ -159,17 +159,11 @@ struct HomeView: View {
         GeometryReader { geo in
             let top = geo.safeAreaInsets.top
             ScrollView {
-                VStack(alignment: .leading, spacing: 24) {
-                    // Öne çıkan film yok (kullanıcı isteği, 3.27): sade üst satır, tarih ve başlık.
+                // Stremio Board düzeni (kullanıcı kararı, 3.29): başlık ve arama, sonra satırlar; pano kutuları yok.
+                VStack(alignment: .leading, spacing: Theme.s(30)) {
                     homeHeader.padding(.top, top + 12)
-                    // Kaldığın yerden (3.28, Cam Katmanlar): en son yarım kalan, geniş görsel üstünde cam panel.
-                    if network.online, let resume = model.continueItems.first(where: { !store.isHidden($0.ref) }) {
-                        ResumeHero(item: resume).padding(.horizontal, Theme.gutter)
-                    }
                     // İnternetsiz: indirilenler en üstte, tek dokunuşla oynar.
                     if !network.online { offlineSection }
-                    // Pano: her şey bir arada (2.0).
-                    HomeDashboard()
                     if let error = model.error, network.online {
                         MessageView(text: error) { Task { await model.load(force: true) } }
                     }
@@ -203,24 +197,15 @@ struct HomeView: View {
 }
 
 extension HomeView {
-    /// Görsel yokken (yükleniyor, anahtar yok, çevrimdışı) üst satır: tarih, başlık, takvim ve profil.
+    /// Üst satır: başlık, arama (Ara sekmesini açar), takvim ve profil.
     var homeHeader: some View {
-        HStack(alignment: .bottom) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(Self.todayText).font(Theme.mono(11)).foregroundStyle(Theme.textSecondary)
-                Text(L.tabHome).font(Theme.title(34)).tracking(-0.8).foregroundStyle(Theme.text)
-            }
+        HStack(alignment: .center, spacing: 10) {
+            Text(L.tabHome).font(Theme.title(34)).tracking(-0.8).foregroundStyle(Theme.text)
             Spacer(minLength: 8)
+            HomeSearchButton()
             HomeTopButtons(glass: true)
         }
         .padding(.horizontal, Theme.gutter)
-    }
-
-    private static var todayText: String {
-        let f = DateFormatter()
-        f.locale = Locale(identifier: "tr_TR")
-        f.dateFormat = "EEEE · d MMMM"
-        return f.string(from: Date()).uppercaseTr
     }
     /// Çevrimdışı bölüm: uyarı, İndirilenler bağlantısı ve inmiş yapımlar (dokununca kaldığı yerden oynar).
     @ViewBuilder
@@ -261,21 +246,21 @@ extension HomeView {
     @ViewBuilder
     func rowView(_ row: HomeRow) -> some View {
         switch row {
-        case .pinned: MediaRow(title: L.homePinned, items: store.pinned)
+        case .pinned: MediaRow(title: L.homePinned, items: store.pinned, seeAll: true)
         case .continueWatching:
             let items = model.continueItems.filter { !store.isHidden($0.ref) }
             if !items.isEmpty {
                 ContinueRow(items: items, onDetails: { detailsRef = $0.ref }) { store.dismissContinue($0.ref.id) }
             }
-        case .watchlist: MediaRow(title: L.watchlist, items: store.titles(with: .PLAN_TO_WATCH).map(\.ref))
-        case .seasonal: MediaRow(title: model.seasonalTitle ?? "", items: store.visible(model.seasonal))
-        case .trending: MediaRow(title: L.trending, items: store.visible(model.trending))
-        case .turkeyPlatforms: MediaRow(title: L.homeTurkeyPlatforms, items: store.visible(model.turkeyPlatforms))
-        case .turkishSeries: MediaRow(title: L.homeTurkishSeries, items: store.visible(model.turkishSeries))
-        case .turkishMovies: MediaRow(title: L.homeTurkishMovies, items: store.visible(model.turkishMovies))
-        case .popularMovies: MediaRow(title: L.popularMovies, items: store.visible(model.movies))
-        case .popularSeries: MediaRow(title: L.popularSeries, items: store.visible(model.series))
-        case .following: MediaRow(title: L.homeFollowing, items: store.visible(model.followingNew))
+        case .watchlist: MediaRow(title: L.watchlist, items: store.titles(with: .PLAN_TO_WATCH).map(\.ref), seeAll: true)
+        case .seasonal: MediaRow(title: model.seasonalTitle ?? "", items: store.visible(model.seasonal), seeAll: true)
+        case .trending: MediaRow(title: L.trending, items: store.visible(model.trending), seeAll: true)
+        case .turkeyPlatforms: MediaRow(title: L.homeTurkeyPlatforms, items: store.visible(model.turkeyPlatforms), seeAll: true)
+        case .turkishSeries: MediaRow(title: L.homeTurkishSeries, items: store.visible(model.turkishSeries), seeAll: true)
+        case .turkishMovies: MediaRow(title: L.homeTurkishMovies, items: store.visible(model.turkishMovies), seeAll: true)
+        case .popularMovies: MediaRow(title: L.popularMovies, items: store.visible(model.movies), seeAll: true)
+        case .popularSeries: MediaRow(title: L.popularSeries, items: store.visible(model.series), seeAll: true)
+        case .following: MediaRow(title: L.homeFollowing, items: store.visible(model.followingNew), seeAll: true)
         }
     }
 }
@@ -290,10 +275,10 @@ struct ContinueRow: View {
         VStack(alignment: .leading, spacing: 10) {
             SectionTitle(text: L.continueWatching)
             ScrollView(.horizontal, showsIndicators: false) {
-                LazyHStack(alignment: .top, spacing: 12) {
+                LazyHStack(alignment: .top, spacing: Theme.s(14)) {
                     ForEach(items) { item in
                         NavigationLink(value: item.route) {
-                            PosterCard(ref: item.ref, subtitle: item.subtitle, progress: item.progress)
+                            ContinueCard(item: item)
                         }
                         .buttonStyle(.plain)
                         .contextMenu {
@@ -312,53 +297,74 @@ struct ContinueRow: View {
     }
 }
 
-/// Ana sayfanın üst köşesindeki takvim ve profil düğmeleri; görselin üstündeyken cam daireler.
-/// "Kaldığın yerden" kartı: yapımın geniş görseli, altta cam panelde ad, bölüm, ilerleme ve oynat (kaynaklar kurallarla açılır).
-struct ResumeHero: View {
+/// "İzlemeye devam et" kartı (Stremio gibi geniş): yapımın geniş görseli, altta ilerleme; altında ad ve bölüm/kalan süre.
+struct ContinueCard: View {
     let item: ContinueItem
+    @Environment(\.horizontalSizeClass) private var sizeClass
+
+    private var width: CGFloat {
+        if Platform.isMac { return 400 }
+        return sizeClass == .regular ? 320 : 260
+    }
 
     var body: some View {
-        NavigationLink(value: item.route) {
-            ZStack(alignment: .bottom) {
-                BackdropImage(url: TMDBImage.backdrop(item.ref.backdropPath ?? item.ref.posterPath), height: Theme.s(300))
-                LinearGradient(colors: [.clear, Color.black.opacity(0.65)], startPoint: .center, endPoint: .bottom)
-                HStack(spacing: Theme.s(12)) {
-                    VStack(alignment: .leading, spacing: Theme.s(5)) {
-                        Text(L.resumeFrom).font(Theme.body(12)).foregroundStyle(Theme.text.opacity(0.75))
-                        Text(item.ref.title).font(Theme.title(18)).foregroundStyle(Theme.text).lineLimit(1)
-                        Text(item.subtitle).font(Theme.mono(12)).foregroundStyle(Theme.text.opacity(0.8)).lineLimit(1)
-                        if let progress = item.progress {
-                            GeometryReader { geo in
-                                ZStack(alignment: .leading) {
-                                    Capsule().fill(Color.white.opacity(0.2))
-                                    Capsule().fill(Theme.accent).frame(width: geo.size.width * min(max(progress, 0), 1))
-                                }
-                            }
-                            .frame(height: 4)
-                            .padding(.top, 2)
+        VStack(alignment: .leading, spacing: 8) {
+            ZStack(alignment: .bottomLeading) {
+                BackdropImage(url: TMDBImage.backdrop(item.ref.backdropPath ?? item.ref.posterPath), height: width * 9 / 16)
+                LinearGradient(colors: [.clear, Color.black.opacity(0.55)], startPoint: .center, endPoint: .bottom)
+                Image(systemName: "play.fill")
+                    .font(.system(size: Theme.s(13), weight: .semibold))
+                    .foregroundStyle(Theme.text)
+                    .frame(width: Theme.s(34), height: Theme.s(34))
+                    .glassCapsule()
+                    .padding(10)
+                if let progress = item.progress {
+                    GeometryReader { geo in
+                        ZStack(alignment: .leading) {
+                            Rectangle().fill(Color.white.opacity(0.22))
+                            Rectangle().fill(Theme.accent).frame(width: geo.size.width * min(max(progress, 0), 1))
                         }
                     }
-                    Spacer(minLength: 0)
-                    Image(systemName: "play.fill")
-                        .font(.system(size: Theme.s(17)))
-                        .foregroundStyle(Theme.background)
-                        .frame(width: Theme.s(48), height: Theme.s(48))
-                        .background(Theme.text, in: Circle())
+                    .frame(height: 3)
+                    .frame(maxHeight: .infinity, alignment: .bottom)
                 }
-                .padding(Theme.s(14))
-                .glassCard(radius: Theme.s(20))
-                .padding(Theme.s(14))
             }
-            .frame(height: Theme.s(300))
-            .clipShape(RoundedRectangle(cornerRadius: Theme.heroRadius, style: .continuous))
-            .contentShape(RoundedRectangle(cornerRadius: Theme.heroRadius, style: .continuous))
+            .frame(width: width, height: width * 9 / 16)
+            .clipShape(RoundedRectangle(cornerRadius: Theme.posterRadius, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: Theme.posterRadius, style: .continuous).strokeBorder(Color.white.opacity(0.08), lineWidth: 1))
             .hoverEffect(.lift)
+            Text(item.ref.title).font(Theme.body(15).weight(.medium)).foregroundStyle(Theme.text).lineLimit(1)
+            Text(item.subtitle).font(Theme.mono(11)).foregroundStyle(Theme.textSecondary).lineLimit(1)
         }
-        .buttonStyle(.plain)
-        .accessibilityLabel(L.resumeLabel(item.ref.title, item.subtitle))
+        .frame(width: width, alignment: .leading)
+        .accessibilityElement(children: .combine)
     }
 }
 
+/// Üst satırdaki arama: geniş ekranda yazılı cam hap, iPhone'da cam daire; Ara sekmesini açıp alanı odaklar.
+struct HomeSearchButton: View {
+    @Environment(\.horizontalSizeClass) private var sizeClass
+
+    var body: some View {
+        Button { AppNavigation.shared.showSearch() } label: {
+            HStack(spacing: 8) {
+                Image(systemName: "magnifyingglass").font(.system(size: Theme.s(15), weight: .semibold))
+                if sizeClass == .regular {
+                    Text(L.homeSearchPrompt).font(Theme.body(14))
+                    Spacer(minLength: 0)
+                }
+            }
+            .foregroundStyle(sizeClass == .regular ? Theme.textSecondary : Theme.text)
+            .padding(.horizontal, sizeClass == .regular ? 16 : 0)
+            .frame(width: sizeClass == .regular ? Theme.s(260) : 42, height: 42)
+            .glassCapsule()
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(L.tabSearch)
+    }
+}
+
+/// Ana sayfanın üst köşesindeki takvim ve profil düğmeleri (cam daireler).
 struct HomeTopButtons: View {
     var glass: Bool
     @Environment(ProfileStore.self) private var profiles
