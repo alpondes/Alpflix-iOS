@@ -216,6 +216,14 @@ Simülatörde oynatıcı görüntüsü için `-alpflixPlay <adres>` (`AppNavigat
 Kullanıcının MacBook'u (Remote Control, `~/Developer/Alpflix-iOS`) bağlanabilir: XcodeGen `~/Developer/tools/xcodegen/bin`, CocoaPods 1.15.2
 kullanıcı gem'i (`~/.gem/ruby/2.6.0/bin`, sistem Ruby 2.6); `xcodebuild -workspace Alpflix.xcworkspace -scheme Alpflix -destination
 'generic/platform=iOS Simulator' -derivedDataPath build/sim CODE_SIGNING_ALLOWED=NO build`.
+3.31.1: afiş kartında ada hep iki satır ayrılır (`lineLimit(2, reservesSpace: true)`): uzun adlı kartta afiş yukarı kaymaz.
+3.32 (kullanıcı kararı: tasarım C ve simge 2, öneri tuvalinden): Mac/iPad yapım sayfasında ilk ekran sabit — solda bilgi sütunu, sağda tam boy cam
+panel (`sidePanel`): dizide "Bölümler | Kaynaklar · S02B05" sekmeleri, bölüme dokununca kaynakları aynı panelde açılır (`EpisodeRow(onSelect:)`,
+`panelRoute`); filmde panel doğrudan kaynaklar. Panelde `SourcesView(embedded: true)` (başlık, zemin, gezinme başlığı yok). iPhone eski düzende.
+Kaynaklar sade: en iyi eşleşme tek kart (`SourceRules.select`, yoksa ilk hazır; `L.sourcesBestMatch`), çözünürlük süzgeci (`ResolutionBuckets`,
+testli: Hepsi/4K/1080p/720p/Diğer, sayılı), tek satırlık kaynak (`SourceRow`: çözünürlük, "Hazır · etiketler", "boyut · eklenti", oynat); uzun
+sürüm adı basılı tutunca menüde. Sürüm grupları (`SourceGroups`, 8.9) ekranda kullanılmıyor. Varsayılan simge yeni: turuncu zemin (#F7915F→#E5643A),
+koyu geometrik "A", bacakları arasında küçük oynat (`AppIcon.appiconset/icon-1024.png`, Ayarlar'da "Varsayılan"); diğer simgeler aynı.
 Hesap ve sunucu yok; veri cihazda tek JSON (`LibraryStore`).
 
 ## Kurallar (Android ile aynı)

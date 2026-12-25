@@ -78,6 +78,9 @@ struct DetailView: View {
     @State private var randomEpisode: EpisodeRef?
     @State private var lastRandom: EpisodeRef?
     @AppStorage(SettingsKeys.sourceAutoPick) private var sourceAutoPick = true
+    /// Sağ panel (tasarım C): kaynaklar sekmesi açık mı ve hangi bölümün kaynakları.
+    @State private var panelShowsSources = false
+    @State private var panelRoute: SourcesRoute?
 
     var body: some View {
         ScrollView {
@@ -153,11 +156,14 @@ struct DetailView: View {
         VStack(alignment: .leading, spacing: wide ? Theme.s(32) : 22) {
             // Görsel sayfanın sabit zemininde; üstte görselin açık kalan payı.
             Color.clear.frame(height: topSpace)
-            if wide && ref.type == .tv {
-                // Geniş ekranda dizi: solda bilgiler, sağda sezon ve bölümler paneli.
+            if wide {
+                // Tasarım C (3.32): ilk ekran sabit; solda bilgiler, sağda Bölümler / Kaynaklar paneli.
                 HStack(alignment: .top, spacing: Theme.s(36)) {
-                    info(d, full).frame(maxWidth: Theme.s(600), alignment: .leading)
-                    seasons(d, full).frame(width: episodesPanelWidth)
+                    info(d, full).frame(maxWidth: Theme.s(560), alignment: .leading)
+                    Spacer(minLength: 0)
+                    sidePanel(d, full)
+                        .frame(width: episodesPanelWidth, height: panelHeight)
+                        .padding(.top, -topSpace + Theme.s(16))
                 }
                 .padding(.horizontal, side)
             } else {
@@ -225,6 +231,63 @@ struct DetailView: View {
                 .padding(.top, 4)
             if !model.providers.isEmpty { providerRow }
         }
+    }
+
+    /// Sağ panelin yüksekliği: ilk ekranı doldurur.
+    private var panelHeight: CGFloat {
+        let height = viewport.height > 0 ? viewport.height : 800
+        return max(Theme.s(420), height - Theme.s(32))
+    }
+
+    /// Sağ panel (Mac/iPad): dizide Bölümler / Kaynaklar sekmeleri, filmde yalnız kaynaklar. Bölüme dokununca kaynakları
+    /// aynı panelde açılır (oynatmak için sayfadan çıkılmaz).
+    @ViewBuilder
+    private func sidePanel(_ d: TMDBDetail, _ full: MediaRef) -> some View {
+        let sources = panelRoute ?? playRoute(d, full)?.manual
+        VStack(alignment: .leading, spacing: 12) {
+            if ref.type == .tv {
+                HStack(spacing: 6) {
+                    panelTab(L.detailEpisodesTab, selected: !panelShowsSources) { panelShowsSources = false }
+                    panelTab(sources.flatMap { r in r.season.flatMap { s in r.episode.map { "\(L.detailSourcesTab) · \(episodeCode(s, $0))" } } } ?? L.detailSourcesTab,
+                             selected: panelShowsSources) { panelShowsSources = true }
+                }
+                .padding(4)
+                .background(Theme.glass, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            } else {
+                Text(L.detailSourcesTab).font(Theme.title(18)).foregroundStyle(Theme.text).padding(.horizontal, 4)
+            }
+            if ref.type == .tv && !panelShowsSources {
+                ScrollView {
+                    episodesContent(d, full) { route in
+                        panelRoute = route
+                        panelShowsSources = true
+                    }
+                }
+                .scrollIndicators(.hidden)
+            } else if let sources {
+                SourcesView(route: sources, embedded: true)
+                    .id("\(sources.season ?? 0)x\(sources.episode ?? 0)")
+            } else {
+                Text(L.noImdb).font(Theme.body(14)).foregroundStyle(Theme.textSecondary)
+                Spacer()
+            }
+        }
+        .padding(Theme.s(14))
+        .background(Color.black.opacity(0.35), in: RoundedRectangle(cornerRadius: Theme.s(24), style: .continuous))
+        .glassCard(radius: Theme.s(24))
+    }
+
+    private func panelTab(_ title: String, selected: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title)
+                .font(Theme.body(14).weight(selected ? .semibold : .regular))
+                .foregroundStyle(selected ? Theme.text : Theme.textSecondary)
+                .lineLimit(1)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 9)
+                .background(selected ? Theme.glassHigh : Color.clear, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+        }
+        .buttonStyle(.plain)
     }
 
     /// Görselin açık kalan payı: iPhone'da 200, geniş ekranda pencerenin yaklaşık üçte biri.
@@ -402,8 +465,16 @@ struct DetailView: View {
     }
 
     /// Sezon ve bölümler: cam panel; üstte sezon seçici (Stremio gibi açılır menü), sezon işaretleme ve indirme.
-    @ViewBuilder
     private func seasons(_ d: TMDBDetail, _ full: MediaRef) -> some View {
+        episodesContent(d, full, onSelect: nil)
+            .padding(Theme.s(16))
+            .glassCard(radius: Theme.s(22))
+    }
+
+    /// Sezon seçici, sezon işaretleme/indirme ve bölümler. `onSelect` verilirse (sağ panel) bölüme dokununca kaynaklar
+    /// aynı panelde açılır; yoksa kaynaklar sayfası.
+    @ViewBuilder
+    private func episodesContent(_ d: TMDBDetail, _ full: MediaRef, onSelect: ((SourcesRoute) -> Void)?) -> some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 10) {
                 Menu {
@@ -490,6 +561,7 @@ struct DetailView: View {
                         watched: watched.contains(EpisodeRef(season: e.seasonNumber, episode: e.episodeNumber)),
                         downloaded: downloads.item(full, season: e.seasonNumber, episode: e.episodeNumber)?.state == .done,
                         route: SourcesRoute(ref: full, imdbId: d.imdb, season: e.seasonNumber, episode: e.episodeNumber, episodeTitle: e.name),
+                        onSelect: onSelect,
                         onToggle: { isWatched in
                             store.setWatched(full, season: e.seasonNumber, episode: e.episodeNumber, watched: !isWatched, imdbId: d.imdb)
                             store.refreshSeriesStatus(full, aired: model.aired())
@@ -510,8 +582,6 @@ struct DetailView: View {
                 }
             }
         }
-        .padding(Theme.s(16))
-        .glassCard(radius: Theme.s(22))
     }
 
     @ViewBuilder
@@ -560,13 +630,35 @@ struct EpisodeRow: View {
     let watched: Bool
     var downloaded = false
     let route: SourcesRoute
+    var onSelect: ((SourcesRoute) -> Void)? = nil
     let onToggle: (Bool) -> Void
 
     private var stillWidth: CGFloat { PosterSize.mac(136) }
 
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
-            NavigationLink(value: route) {
+            Group {
+                if let onSelect {
+                    Button { onSelect(route) } label: { rowContent }
+                } else {
+                    NavigationLink(value: route) { rowContent }
+                }
+            }
+            .buttonStyle(.plain)
+            .disabled(!episode.hasAired)
+            Button { onToggle(watched) } label: {
+                Image(systemName: watched ? "checkmark.circle.fill" : "checkmark.circle")
+                    .font(.system(size: Theme.s(22)))
+                    .foregroundStyle(watched ? Theme.accent : Theme.textSecondary)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(watched ? L.markUnwatched : L.markWatched)
+        }
+        .padding(8)
+        .background(watched ? Color.clear : Theme.glass.opacity(0.5), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+    }
+
+    private var rowContent: some View {
                 HStack(alignment: .top, spacing: 12) {
                     ZStack(alignment: .bottomLeading) {
                         RemoteImage(url: TMDBImage.still(episode.stillPath)) { image in
@@ -609,19 +701,6 @@ struct EpisodeRow: View {
                     Spacer(minLength: 0)
                 }
                 .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .disabled(!episode.hasAired)
-            Button { onToggle(watched) } label: {
-                Image(systemName: watched ? "checkmark.circle.fill" : "checkmark.circle")
-                    .font(.system(size: Theme.s(22)))
-                    .foregroundStyle(watched ? Theme.accent : Theme.textSecondary)
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(watched ? L.markUnwatched : L.markWatched)
-        }
-        .padding(8)
-        .background(watched ? Color.clear : Theme.glass.opacity(0.5), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
     }
 }
 

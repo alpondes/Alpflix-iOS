@@ -87,6 +87,18 @@ enum L {
     static let playerNext = "Sıradaki bölüm"
     static let playerFailed = "Bu kaynak oynatılamadı. Başka bir kaynak dene."
     static let playerClose = "Kapat"
+    static let sourcesBestMatch = "EN İYİ EŞLEŞME"
+    static let sourcesNotCached = "Önbellekte değil"
+    static func sourcesBucket(_ resolution: Int?, _ count: Int) -> String {
+        switch resolution {
+        case nil: return "Hepsi \(count)"
+        case 2160: return "4K \(count)"
+        case 0: return "Diğer \(count)"
+        case let r?: return "\(r)p \(count)"
+        }
+    }
+    static let detailEpisodesTab = "Bölümler"
+    static let detailSourcesTab = "Kaynaklar"
     static let playerPlay = "Oynat"
     static let playerPause = "Duraklat"
     static let playerBack10 = "10 saniye geri"
@@ -314,7 +326,7 @@ enum L {
     static let episodeAlertsTime = "Bildirim saati"
     // Uygulama simgesi (8.12)
     static let appIconTitle = "Uygulama simgesi"
-    static let appIconStandard = "Gece"
+    static let appIconStandard = "Varsayılan"
     static let appIconOrange = "Turuncu"
     static let appIconLight = "Açık"
     static let appIconGraphite = "Grafit"

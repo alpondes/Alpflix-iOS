@@ -57,3 +57,30 @@ enum SearchGroups {
         }
     }
 }
+
+/// Kaynaklar ekranındaki çözünürlük süzgeci (3.32, tasarım C): 4K, 1080p, 720p ve diğerleri (SD, bilinmeyen,
+/// yalnız torrent). Yalnız kaynağı olan dilimler, bu sırayla; "Hepsi" (nil) her zaman ilk.
+struct ResolutionBucket: Hashable, Identifiable {
+    /// 2160, 1080, 720; 0 diğerleri; nil hepsi.
+    let resolution: Int?
+    let count: Int
+    var id: Int { resolution ?? -1 }
+}
+
+enum ResolutionBuckets {
+    static func key(_ info: StreamInfo) -> Int {
+        if info.torrentOnly { return 0 }
+        return [2160, 1080, 720].contains(info.resolution) ? info.resolution : 0
+    }
+
+    static func make(_ items: [StreamCandidate]) -> [ResolutionBucket] {
+        let counts = Dictionary(grouping: items, by: { key($0.info) }).mapValues(\.count)
+        let slices = [2160, 1080, 720, 0].compactMap { r in counts[r].map { ResolutionBucket(resolution: r, count: $0) } }
+        return [ResolutionBucket(resolution: nil, count: items.count)] + slices
+    }
+
+    static func filter(_ items: [StreamCandidate], _ resolution: Int?) -> [StreamCandidate] {
+        guard let resolution else { return items }
+        return items.filter { key($0.info) == resolution }
+    }
+}

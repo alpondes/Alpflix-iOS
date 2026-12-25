@@ -51,21 +51,25 @@ final class SourcesModel {
 /// Eklentilerden gelen kaynaklar; hazır (debrid önbelleğinde) ve yüksek çözünürlüklüler önce.
 struct SourcesView: View {
     let route: SourcesRoute
+    /// Yapım sayfasının sağ panelinde (Mac/iPad, tasarım C): başlık, zemin ve gezinme başlığı yok.
+    var embedded = false
     @Environment(LibraryStore.self) private var store
     @State private var model = SourcesModel()
     private var downloads = DownloadStore.shared
     @State private var playing: PlayRequest?
     @State private var notice: String?
     @State private var autoTried = false
-    /// Açılan sürüm grupları (8.9).
-    @State private var expanded: Set<String> = []
+    /// Çözünürlük süzgeci (3.32): nil hepsi.
+    @State private var resolution: Int?
 
     var body: some View {
         List {
-            // Stremio gibi (3.30): üstte yapımın adı ve bölümü, arkada görseli.
-            header
-                .listRowBackground(Color.clear)
-                .listRowSeparator(.hidden)
+            // Üstte yapımın adı ve bölümü (panelde yok: yapım sayfası zaten gösteriyor).
+            if !embedded {
+                header
+                    .listRowBackground(Color.clear)
+                    .listRowSeparator(.hidden)
+            }
             if model.loading {
                 HStack(spacing: 12) {
                     ProgressView().tint(Theme.accent)
@@ -93,31 +97,21 @@ struct SourcesView: View {
                 }
                 .listRowBackground(Color.clear)
             }
-            // Sürümlere göre gruplar (8.9); tek sürüm varsa düz liste.
-            let groups = SourceGroups.make(model.items)
-            ForEach(groups) { group in
-                let open = groups.count == 1 || expanded.contains(group.key)
-                Section {
-                    ForEach(open ? group.items : Array(group.items.prefix(sourceGroupPreview))) { candidate in
-                        sourceRow(candidate)
-                    }
-                    if !open && group.items.count > sourceGroupPreview {
-                        Button { expanded.insert(group.key) } label: {
-                            Label(L.sourcesMore(group.items.count - sourceGroupPreview), systemImage: "chevron.down")
-                                .font(Theme.body(13).weight(.semibold))
-                                .foregroundStyle(Theme.accent)
-                        }
-                        .listRowBackground(Color.clear)
-                    }
-                } header: {
-                    if groups.count > 1 {
-                        HStack {
-                            Text(group.title).font(Theme.mono(12).weight(.semibold)).foregroundStyle(Theme.text)
-                            Spacer()
-                            Text(L.sourcesCount(group.items.count)).font(Theme.mono(11)).foregroundStyle(Theme.textSecondary)
-                        }
-                    }
-                }
+            // Tasarım C (3.32): en iyi eşleşme tek kart, çözünürlük süzgeci, tek satırlık kaynaklar.
+            if let best = bestMatch {
+                bestCard(best)
+                    .listRowBackground(Color.clear)
+                    .listRowSeparator(.hidden)
+                    .listRowInsets(EdgeInsets(top: 6, leading: Theme.gutter, bottom: 6, trailing: Theme.gutter))
+            }
+            if model.items.count > 1 {
+                resolutionChips
+                    .listRowBackground(Color.clear)
+                    .listRowSeparator(.hidden)
+                    .listRowInsets(EdgeInsets(top: 6, leading: Theme.gutter, bottom: 2, trailing: Theme.gutter))
+            }
+            ForEach(ResolutionBuckets.filter(model.items, resolution)) { candidate in
+                sourceRow(candidate)
             }
             if !model.items.isEmpty {
                 Text(L.downloadSwipeHint)
@@ -131,8 +125,8 @@ struct SourcesView: View {
         }
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
-        .background(BackdropBackground(path: route.ref.backdropPath))
-        .navigationTitle(title)
+        .background { if !embedded { BackdropBackground(path: route.ref.backdropPath) } }
+        .navigationTitle(embedded ? "" : title)
         .navigationBarTitleDisplayMode(.inline)
         .task {
             await model.load(route, addons: store.addons)
@@ -153,8 +147,8 @@ struct SourcesView: View {
         .buttonStyle(.plain)
         .disabled(candidate.playableURL == nil)
         .listRowBackground(Color.clear)
-        .listRowSeparator(.hidden)
-        .listRowInsets(EdgeInsets(top: 5, leading: Theme.gutter, bottom: 5, trailing: Theme.gutter))
+        .listRowSeparatorTint(Color.white.opacity(0.08))
+        .listRowInsets(EdgeInsets(top: 0, leading: Theme.gutter, bottom: 0, trailing: Theme.gutter))
         .swipeActions(edge: .trailing) {
             if downloadable(candidate) {
                 Button { download(candidate) } label: { Label(L.download, systemImage: "arrow.down.circle") }
@@ -162,12 +156,65 @@ struct SourcesView: View {
             }
         }
         .contextMenu {
+            // Uzun sürüm adı ve eklentinin kendi açıklaması yalnız burada (satır sade kalır).
+            Text(candidate.stream.title ?? candidate.stream.description ?? candidate.stream.name ?? "")
             if downloadable(candidate) {
                 Button { download(candidate) } label: { Label(L.download, systemImage: "arrow.down.circle") }
                 if let url = candidate.playableURL {
                     ExternalPlayerMenu(stream: url, opened: {}, failed: { notice = $0 }) {
                         Label(L.openExternal, systemImage: "arrow.up.forward.app")
                     }
+                }
+            }
+        }
+    }
+
+    /// Kurallara en uyan kaynak; kural yoksa ya da uymuyorsa ilk hazır kaynak.
+    private var bestMatch: StreamCandidate? {
+        guard model.items.count > 1 else { return nil }
+        return SourceRules.select(model.items, rules: SourceRules.stored)
+            ?? model.items.first { $0.info.cached && $0.playableURL != nil }
+    }
+
+    private func bestCard(_ candidate: StreamCandidate) -> some View {
+        Button { play(candidate) } label: {
+            HStack(spacing: 14) {
+                VStack(alignment: .leading, spacing: 5) {
+                    Text(L.sourcesBestMatch).font(Theme.body(11).weight(.semibold)).foregroundStyle(Theme.accent)
+                    Text(SourceRow.headline(candidate)).font(Theme.title(18)).foregroundStyle(Theme.text).lineLimit(1)
+                    Text(SourceRow.detail(candidate)).font(Theme.mono(12)).foregroundStyle(Theme.textSecondary).lineLimit(1)
+                }
+                Spacer(minLength: 0)
+                Image(systemName: "play.fill")
+                    .font(.system(size: Theme.s(17), weight: .semibold))
+                    .foregroundStyle(Theme.onAccent)
+                    .frame(width: Theme.s(50), height: Theme.s(50))
+                    .background(Theme.accent, in: Circle())
+            }
+            .padding(16)
+            .background(Theme.accent.opacity(0.12), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(Theme.accent.opacity(0.45), lineWidth: 1))
+            .contentShape(RoundedRectangle(cornerRadius: 20))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(L.sourcesBestMatch + ", " + SourceRow.headline(candidate))
+    }
+
+    /// Çözünürlük süzgeci: Hepsi, 4K, 1080p, 720p, Diğer (sayılarıyla).
+    private var resolutionChips: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                ForEach(ResolutionBuckets.make(model.items)) { bucket in
+                    let selected = bucket.resolution == resolution
+                    Button { resolution = bucket.resolution } label: {
+                        Text(L.sourcesBucket(bucket.resolution, bucket.count))
+                            .font(Theme.body(13).weight(selected ? .semibold : .regular))
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 7)
+                            .background(selected ? Theme.text : Theme.glass, in: Capsule())
+                            .foregroundStyle(selected ? Theme.background : Theme.text)
+                    }
+                    .buttonStyle(.plain)
                 }
             }
         }
@@ -249,54 +296,43 @@ struct SourcesView: View {
     }
 }
 
-/// Kaynak satırı (Stremio gibi): solda eklenti ve çözünürlük, ortada kaynağın adı ve özellikleri, sağda oynat.
+/// Kaynak satırı (tasarım C, 3.32): solda çözünürlük, ortada "Hazır · etiketler" ve "boyut · eklenti", sağda oynat.
+/// Uzun sürüm adı basılı tutunca açılan menüde.
 struct SourceRow: View {
     let candidate: StreamCandidate
 
     private var playable: Bool { candidate.playableURL != nil }
 
+    /// "Hazır · DV · HDR" ya da "Önbellekte değil"; yalnız torrentte o not.
+    static func headline(_ c: StreamCandidate) -> String {
+        if c.info.torrentOnly { return L.sourceTorrentOnly }
+        let state = c.info.cached ? L.cached : L.sourcesNotCached
+        return ([c.info.resolutionLabel, state] + c.info.tags).joined(separator: " · ")
+    }
+
+    static func detail(_ c: StreamCandidate) -> String {
+        [c.info.sizeGB.map { String(format: "%.1f GB", $0) }, c.addonName].compactMap { $0 }.joined(separator: " · ")
+    }
+
     var body: some View {
-        HStack(alignment: .center, spacing: 14) {
-            VStack(alignment: .leading, spacing: 6) {
-                Text(candidate.addonName)
-                    .font(Theme.body(13).weight(.semibold))
-                    .foregroundStyle(Theme.text)
-                    .lineLimit(2)
-                Text(candidate.info.resolutionLabel)
-                    .font(Theme.mono(12).weight(.semibold))
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 3)
-                    .background(Theme.accent.opacity(candidate.info.resolution >= 1080 ? 1 : 0.5), in: RoundedRectangle(cornerRadius: 6))
-                    .foregroundStyle(Theme.onAccent)
-            }
-            .frame(width: Theme.s(96), alignment: .leading)
-            VStack(alignment: .leading, spacing: 6) {
-                Text(candidate.info.torrentOnly ? L.sourceTorrentOnly : (candidate.stream.title ?? candidate.stream.description ?? candidate.stream.name ?? ""))
-                    .font(Theme.body(13))
+        HStack(spacing: 12) {
+            Text(candidate.info.resolutionLabel)
+                .font(Theme.mono(12).weight(.semibold))
+                .foregroundStyle(candidate.info.cached && playable ? Theme.accent : Theme.textSecondary)
+                .frame(width: Theme.s(52), alignment: .leading)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(([candidate.info.torrentOnly ? L.sourceTorrentOnly : (candidate.info.cached ? L.cached : L.sourcesNotCached)] + candidate.info.tags).joined(separator: " · "))
+                    .font(Theme.body(15))
                     .foregroundStyle(playable ? Theme.text : Theme.textSecondary)
-                    .lineLimit(3)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                HStack(spacing: 8) {
-                    if candidate.info.cached {
-                        Label(L.cached, systemImage: "bolt.fill").font(Theme.mono(11)).foregroundStyle(Theme.accent)
-                    }
-                    ForEach(candidate.info.tags, id: \.self) { tag in
-                        Text(tag).font(Theme.mono(11)).foregroundStyle(Theme.textSecondary)
-                    }
-                    if let size = candidate.info.sizeGB {
-                        Text(String(format: "%.1f GB", size)).font(Theme.mono(11)).foregroundStyle(Theme.textSecondary)
-                    }
-                }
-                .lineLimit(1)
+                    .lineLimit(1)
+                Text(Self.detail(candidate)).font(Theme.mono(11)).foregroundStyle(Theme.textSecondary).lineLimit(1)
             }
+            Spacer(minLength: 8)
             Image(systemName: "play.fill")
-                .font(.system(size: Theme.s(13), weight: .semibold))
-                .foregroundStyle(playable ? Theme.onAccent : Theme.textSecondary)
-                .frame(width: Theme.s(36), height: Theme.s(36))
-                .background(playable ? Theme.accent : Theme.glassHigh, in: Circle())
+                .font(.system(size: Theme.s(14)))
+                .foregroundStyle(playable ? Theme.text : Theme.textSecondary.opacity(0.5))
         }
-        .padding(14)
-        .glassCard(radius: 18)
-        .contentShape(RoundedRectangle(cornerRadius: 18))
+        .padding(.vertical, 13)
+        .contentShape(Rectangle())
     }
 }

@@ -24,6 +24,21 @@ struct GroupingTests {
         #expect(groups.last?.items == [t])
     }
 
+    /// Çözünürlük süzgeci (3.32): Hepsi önce, sonra 4K/1080p/720p/diğer, yalnız kaynağı olan dilimler; yalnız torrent diğerlerinde.
+    @Test func resolutionBuckets() throws {
+        let a = try candidate("2160p 40 GB", url: "https://x/a")
+        let b = try candidate("1080p 4 GB", url: "https://x/b")
+        let c = try candidate("1080p 2 GB", url: "https://x/c")
+        let t = try candidate("1080p 3 GB", url: nil, hash: "abc")
+        let items = [a, b, c, t]
+        let buckets = ResolutionBuckets.make(items)
+        #expect(buckets.map(\.resolution) == [nil, 2160, 1080, 0])
+        #expect(buckets.map(\.count) == [4, 1, 2, 1])
+        #expect(ResolutionBuckets.filter(items, 1080) == [b, c])
+        #expect(ResolutionBuckets.filter(items, 0) == [t])
+        #expect(ResolutionBuckets.filter(items, nil) == items)
+    }
+
     @Test func versionTitle() throws {
         #expect(SourceGroups.versionTitle(try candidate("720p AV1").info) == "720p · AV1")
         #expect(SourceGroups.versionTitle(try candidate("film").info) == "?")
