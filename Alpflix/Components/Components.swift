@@ -56,10 +56,12 @@ struct PosterCard: View {
                     .padding(6)
                 }
             }
+            // Ada her zaman iki satır ayrılır: kısa ve uzun adlı kartlar aynı boyda, afişler aynı hizada.
             Text(ref.title)
                 .font(Theme.body(14))
                 .foregroundStyle(Theme.text)
-                .lineLimit(2)
+                .lineLimit(2, reservesSpace: true)
+                .multilineTextAlignment(.leading)
             if let subtitle {
                 Text(subtitle)
                     .font(Theme.mono(11))
