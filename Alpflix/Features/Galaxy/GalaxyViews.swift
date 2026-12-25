@@ -36,8 +36,8 @@ enum ExpeditionStore {
 /// izlemediğin yapımlar; ortak yönetmen/oyuncu takımyıldızları. Sürükle, iki parmakla yakınlaştır, yıldıza dokun.
 struct GalaxyView: View {
     @Environment(LibraryStore.self) private var store
-    private var profiles = TitleProfiles.shared
-    private var genres = GenreNames.shared
+    var profiles = TitleProfiles.shared
+    var genres = GenreNames.shared
     @State private var map: GalaxyMap?
     @State private var scale: CGFloat = 1
     @State private var lastScale: CGFloat = 1
@@ -276,8 +276,8 @@ extension Star: Identifiable {}
 /// Sinema kartları (Android ile aynı): koleksiyon, albümler ve haftanın paketi.
 struct CardsView: View {
     @Environment(LibraryStore.self) private var store
-    private var profiles = TitleProfiles.shared
-    private var genres = GenreNames.shared
+    var profiles = TitleProfiles.shared
+    var genres = GenreNames.shared
     @State private var tab = 0
 
     var body: some View {

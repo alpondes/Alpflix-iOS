@@ -3,7 +3,7 @@ import SwiftUI
 /// Kütüphane > İndirilenler: ilerleme, duraklat/sürdür, oynat, sil; kullanılan ve boş alan.
 struct DownloadsView: View {
     @Environment(LibraryStore.self) private var store
-    private var downloads = DownloadStore.shared
+    var downloads = DownloadStore.shared
     @State private var playing: PlayRequest?
     @AppStorage(SettingsKeys.downloadQuality) private var quality = DownloadQuality.balanced.rawValue
 

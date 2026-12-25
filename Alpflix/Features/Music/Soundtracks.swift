@@ -209,7 +209,7 @@ struct SoundtrackSection: View {
     let type: MediaType
     let title: String
     @Environment(\.openURL) private var openURL
-    private var preview = PreviewPlayer.shared
+    var preview = PreviewPlayer.shared
     @State private var albums: [(album: SoundtrackAlbum, country: String)] = []
     @State private var selected = 0
     @State private var tracks: [SoundtrackTrack] = []

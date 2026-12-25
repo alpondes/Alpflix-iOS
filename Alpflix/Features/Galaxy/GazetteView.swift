@@ -4,7 +4,7 @@ import SwiftUI
 /// önümüzdeki 7 gün ve son izlediklerine göre öneriler. Önceki/sonraki sayı.
 struct GazetteView: View {
     @Environment(LibraryStore.self) private var store
-    private var profiles = TitleProfiles.shared
+    var profiles = TitleProfiles.shared
     @State private var weekOffset = 0
     @State private var upcoming: [CalendarEntry] = []
     /// Bu hafta kazanılan rozetler (arka planda hesaplanır).

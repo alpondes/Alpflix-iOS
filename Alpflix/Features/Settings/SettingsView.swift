@@ -3,7 +3,7 @@ import UniformTypeIdentifiers
 
 struct SettingsView: View {
     @Environment(LibraryStore.self) private var store
-    private var health = AddonHealth.shared
+    var health = AddonHealth.shared
     @AppStorage(SettingsKeys.tmdbToken) private var savedToken = ""
     @AppStorage(SettingsKeys.subtitleLanguage) private var subtitleLanguage = "tr"
     @AppStorage(SettingsKeys.autoPlayNext) private var autoPlayNext = true

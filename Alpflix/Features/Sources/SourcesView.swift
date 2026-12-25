@@ -55,7 +55,7 @@ struct SourcesView: View {
     var embedded = false
     @Environment(LibraryStore.self) private var store
     @State private var model = SourcesModel()
-    private var downloads = DownloadStore.shared
+    var downloads = DownloadStore.shared
     @State private var playing: PlayRequest?
     @State private var notice: String?
     @State private var autoTried = false

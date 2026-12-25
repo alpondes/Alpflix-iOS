@@ -146,8 +146,8 @@ struct HomeView: View {
     @State private var model = HomeModel()
     /// "İzlemeye devam et"te basılı tutup Detaylar: yapımın sayfası.
     @State private var detailsRef: MediaRef?
-    private var network = NetworkStatus.shared
-    private var downloads = DownloadStore.shared
+    var network = NetworkStatus.shared
+    var downloads = DownloadStore.shared
     @State private var playingLocal: PlayRequest?
 
     private var continueKey: String {

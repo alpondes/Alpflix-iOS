@@ -67,7 +67,7 @@ struct SearchView: View {
 
 /// ⌘F (Mac menüsü): arama alanını odaklar (iOS 18+; öncesinde yalnız sekme açılır).
 private struct SearchFocusOnRequest: ViewModifier {
-    private var nav = AppNavigation.shared
+    var nav = AppNavigation.shared
     @FocusState private var focused: Bool
 
     func body(content: Content) -> some View {

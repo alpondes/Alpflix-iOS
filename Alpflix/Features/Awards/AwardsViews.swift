@@ -10,7 +10,7 @@ func watchedKeys(_ store: LibraryStore) -> Set<String> {
 struct AwardsView: View {
     var initial: AwardBody = .oscar
     @Environment(LibraryStore.self) private var store
-    private var awards = AwardsStore.shared
+    var awards = AwardsStore.shared
     @State private var body_: AwardBody?
     @State private var category: String?
     @State private var openHunt: String?
@@ -161,7 +161,7 @@ struct AwardsView: View {
 /// Ana sayfada ödül sezonu: sezonu süren kurumların en son törenindeki yapımlar (Android `AwardSeasonSection`).
 struct AwardSeasonSection: View {
     @Environment(LibraryStore.self) private var store
-    private var awards = AwardsStore.shared
+    var awards = AwardsStore.shared
     @State private var rows: [SeasonRow] = []
 
     struct SeasonRow: Identifiable {
@@ -236,7 +236,7 @@ struct AwardsRoute: Hashable {
 /// Yapım sayfasında ödüller: kazanılanlar önde (Android `TitleAwardsSection`).
 struct TitleAwardsSection: View {
     let ref: MediaRef
-    private var awards = AwardsStore.shared
+    var awards = AwardsStore.shared
     @State private var all = false
 
     init(ref: MediaRef) { self.ref = ref }
