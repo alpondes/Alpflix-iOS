@@ -224,6 +224,8 @@ Kaynaklar sade: en iyi eşleşme tek kart (`SourceRules.select`, yoksa ilk hazı
 testli: Hepsi/4K/1080p/720p/Diğer, sayılı), tek satırlık kaynak (`SourceRow`: çözünürlük, "Hazır · etiketler", "boyut · eklenti", oynat); uzun
 sürüm adı basılı tutunca menüde. Sürüm grupları (`SourceGroups`, 8.9) ekranda kullanılmıyor. Varsayılan simge yeni: turuncu zemin (#F7915F→#E5643A),
 koyu geometrik "A", bacakları arasında küçük oynat (`AppIcon.appiconset/icon-1024.png`, Ayarlar'da "Varsayılan"); diğer simgeler aynı.
+TestFlight işi elle başlatılırken makine seçilir (`workflow_dispatch` girdisi `runner`): `xcode-27` (varsayılan) dolu kaldığında `macos-26`
+(Xcode 26, iOS 26 SDK; App Store Nisan 2027'ye kadar kabul eder). Push'ta hep `xcode-27`.
 Hesap ve sunucu yok; veri cihazda tek JSON (`LibraryStore`).
 
 ## Kurallar (Android ile aynı)
