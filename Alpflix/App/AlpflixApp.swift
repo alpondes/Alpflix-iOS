@@ -188,6 +188,10 @@ struct RootView: View {
         )) { card in
             SeriesFinishView(tmdbId: card.id).environment(store)
         }
+        // Simülatör denetimi: örnek videoyla oynatıcı (yalnız "-alpflixPlay" ile).
+        .fullScreenCover(item: Binding(get: { nav.debugPlay }, set: { nav.debugPlay = $0 })) { request in
+            PlayerView(request: request).environment(store)
+        }
     }
 
     private var selection: Binding<Int> {

@@ -29,6 +29,14 @@ final class AppNavigation {
         homePath = NavigationPath([ref])
     }
 
+    /// Simülatör denetimi: "-alpflixPlay <adres>" ile oynatıcı örnek videoyla açılır (oynatıcı ekran görüntüsü için).
+    var debugPlay: PlayRequest? = {
+        let args = ProcessInfo.processInfo.arguments
+        guard let i = args.firstIndex(of: "-alpflixPlay"), i + 1 < args.count, let url = URL(string: args[i + 1]) else { return nil }
+        let ref = MediaRef(tmdbId: 1396, type: .tv, title: "Breaking Bad", posterPath: nil, backdropPath: nil, year: 2008)
+        return PlayRequest(ref: ref, imdbId: "tt0903747", season: 1, episode: 1, episodeTitle: "Pilot", url: url, bingeGroup: nil, startMs: 0)
+    }()
+
     /// Kestirmeden sıradaki bölüm (9.2): yapım sayfası ve üstünde kaynaklar (kurallara uyan kendiliğinden oynar).
     func open(_ route: SourcesRoute) {
         selection = 0
