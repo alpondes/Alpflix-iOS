@@ -38,6 +38,8 @@ struct PlayerView: View {
     /// Duraklatınca oyuncuya dokununca kişi sayfası (7.9); video duraklı kalır.
     @State private var openPerson: PersonRoute?
     @State private var preview: SeekPreview?
+    /// Sessize almadan önceki ses (alt çubuktaki ses simgesi).
+    @State private var lastVolume: Int32 = 100
     @GestureState private var pinch: CGFloat = 1
 
     init(request: PlayRequest) {
@@ -130,7 +132,7 @@ struct PlayerView: View {
                     .background(Theme.surface.opacity(0.9), in: RoundedRectangle(cornerRadius: 12))
                     .padding(40)
             }
-            if controls { overlay }
+            if controls { overlay.transition(.opacity) }
             // Giriş/özet/jenerik atlama: denetimler gizliyken de görünür.
             if let skip = model.skip, model.countdown == nil {
                 VStack {
@@ -148,7 +150,7 @@ struct PlayerView: View {
                     }
                 }
                 .padding(.horizontal, 28)
-                .padding(.bottom, controls ? 96 : 32)
+                .padding(.bottom, controls ? Theme.s(130) : 32)
             }
             if let seconds = model.countdown {
                 VStack(spacing: 14) {
@@ -168,6 +170,30 @@ struct PlayerView: View {
                 .padding(24)
                 .background(Theme.surface.opacity(0.94), in: RoundedRectangle(cornerRadius: 16))
             }
+            // Ses, altyazı, görüntü: sağdan açılan cam panel (Stremio gibi, 3.31); dışına dokununca kapanır.
+            if let kind = panel {
+                GeometryReader { geo in
+                    HStack(spacing: 0) {
+                        Color.black.opacity(0.35)
+                            .contentShape(Rectangle())
+                            .onTapGesture { closePanel() }
+                        TrackPanel(kind: kind, model: model) { closePanel() }
+                            .frame(width: min(Theme.s(400), geo.size.width * 0.46))
+                            .background(.ultraThinMaterial)
+                            .background(Color.black.opacity(0.55))
+                            .overlay(alignment: .leading) { Rectangle().fill(Color.white.opacity(0.1)).frame(width: 1) }
+                    }
+                }
+                .ignoresSafeArea()
+                .transition(.move(edge: .trailing).combined(with: .opacity))
+                .environment(\.colorScheme, .dark)
+            }
+        }
+        .animation(.easeOut(duration: 0.2), value: controls)
+        .animation(.easeOut(duration: 0.22), value: panel)
+        // Mac (ve iPad imleci): fare hareket edince denetimler görünür, durunca gizlenir.
+        .onContinuousHover { phase in
+            if case .active = phase { showControlsBriefly() }
         }
         .background { keyboardShortcuts }
         .statusBarHidden(!controls)
@@ -208,13 +234,16 @@ struct PlayerView: View {
             .environment(store)
             .preferredColorScheme(.dark)
         }
-        .sheet(item: $panel, onDismiss: scheduleHide) { kind in
-            TrackPanel(kind: kind, model: model) { panel = nil }
-                .presentationDetents([.medium, .large])
-                .presentationDragIndicator(.visible)
-                .presentationBackground(Theme.surface)
-        }
     }
+
+    private func closePanel() {
+        panel = nil
+        scheduleHide()
+    }
+
+    /// Mac ve iPad: alt çubukta bütün düğmeler (Stremio masaüstü gibi), ortada yalnız duraklayınca oynat. iPhone: ortada
+    /// geri/oynat/ileri.
+    private var desktopLayout: Bool { Platform.isMac || UIDevice.current.userInterfaceIdiom == .pad }
 
     /// Klavye (Mac ve iPad klavyesi): boşluk oynat/duraklat, ←/→ 10 sn, ↑/↓ ses, S atla, Esc kapat.
     private var keyboardShortcuts: some View {
@@ -225,7 +254,7 @@ struct PlayerView: View {
             Button("") { changeVolume(10) }.keyboardShortcut(.upArrow, modifiers: [])
             Button("") { changeVolume(-10) }.keyboardShortcut(.downArrow, modifiers: [])
             Button("") { if model.skip != nil { model.skipSegment() } }.keyboardShortcut("s", modifiers: [])
-            Button("") { dismiss() }.keyboardShortcut(.escape, modifiers: [])
+            Button("") { if panel != nil { closePanel() } else { dismiss() } }.keyboardShortcut(.escape, modifiers: [])
         }
         .opacity(0)
         .frame(width: 0, height: 0)
@@ -243,83 +272,82 @@ struct PlayerView: View {
     }
 
     private func showControlsBriefly() {
-        controls = true
+        if !controls { controls = true }
         scheduleHide()
     }
 
     private var overlay: some View {
         ZStack {
-            LinearGradient(colors: [Color.black.opacity(0.6), .clear, Color.black.opacity(0.7)], startPoint: .top, endPoint: .bottom)
-                .ignoresSafeArea()
-                .allowsHitTesting(false)
-            VStack {
+            // Üstte ve altta yumuşak karartma (Stremio gibi); ortası açık.
+            VStack(spacing: 0) {
+                LinearGradient(colors: [Color.black.opacity(0.7), .clear], startPoint: .top, endPoint: .bottom).frame(height: 160)
+                Spacer()
+                LinearGradient(colors: [.clear, Color.black.opacity(0.8)], startPoint: .top, endPoint: .bottom).frame(height: 220)
+            }
+            .ignoresSafeArea()
+            .allowsHitTesting(false)
+            VStack(spacing: 0) {
                 topBar
                 Spacer()
-                centerButtons
+                centerControls
                 Spacer()
                 bottomBar
             }
-            .padding(.horizontal, 20)
-            .padding(.vertical, 12)
+            .padding(.horizontal, Theme.s(24))
+            .padding(.top, 14)
+            .padding(.bottom, Theme.s(16))
         }
     }
 
     private var topBar: some View {
-        HStack(spacing: 16) {
-            Button {
-                dismiss()
-            } label: {
-                Image(systemName: "xmark").font(.system(size: Theme.s(20), weight: .semibold))
+        HStack(spacing: 14) {
+            Button { dismiss() } label: {
+                Image(systemName: "chevron.left")
+                    .font(.system(size: Theme.s(17), weight: .semibold))
+                    .frame(width: Theme.s(40), height: Theme.s(40))
+                    .glassCapsule()
             }
+            .buttonStyle(.plain)
             .accessibilityLabel(L.playerClose)
             VStack(alignment: .leading, spacing: 2) {
-                Text(model.request.ref.title).font(Theme.title(18)).lineLimit(1)
+                Text(model.request.ref.title).font(Theme.title(20)).tracking(-0.3).lineLimit(1)
                 if let s = model.request.season, let e = model.request.episode {
-                    Text([episodeCode(s, e), model.request.episodeTitle].compactMap { $0 }.joined(separator: " · "))
-                        .font(Theme.mono(12)).foregroundStyle(Theme.textSecondary).lineLimit(1)
+                    HStack(spacing: 6) {
+                        Text(episodeCode(s, e)).font(Theme.mono(12).weight(.semibold)).foregroundStyle(Theme.accent)
+                        if let name = model.request.episodeTitle, !name.isEmpty {
+                            Text(name).font(Theme.body(13)).foregroundStyle(Theme.text.opacity(0.8))
+                        }
+                    }
+                    .lineLimit(1)
                 }
             }
             Spacer()
-            Button { model.setInfoVisible(model.info == nil) } label: {
-                Image(systemName: model.info == nil ? "info.circle" : "info.circle.fill").font(.system(size: Theme.s(20)))
-            }
-            .accessibilityLabel(L.playbackInfo)
             if zoom > 1 {
-                Button { withAnimation(.easeOut(duration: 0.2)) { zoom = 1 } } label: {
-                    Image(systemName: "arrow.down.right.and.arrow.up.left").font(.system(size: Theme.s(20)))
-                }
-                .accessibilityLabel(L.zoomReset)
-            }
-            audioMenu
-            subtitleMenu
-            scaleMenu
-            Button { openPanel(.video) } label: {
-                Image(systemName: "camera.filters").font(.system(size: Theme.s(20)))
-            }
-            .accessibilityLabel(L.videoStudio)
-            speedMenu
-            if !model.request.url.isFileURL {
-                ExternalPlayerMenu(stream: model.request.url, opened: { dismiss() }, failed: { externalError = $0 }) {
-                    Image(systemName: "arrow.up.forward.app").font(.system(size: Theme.s(20)))
-                }
-                .accessibilityLabel(L.openExternal)
+                controlButton("arrow.down.right.and.arrow.up.left", L.zoomReset) { withAnimation(.easeOut(duration: 0.2)) { zoom = 1 } }
             }
         }
         .foregroundStyle(Theme.text)
     }
 
-    private var audioMenu: some View {
-        Button { openPanel(.audio) } label: {
-            Image(systemName: "speaker.wave.2").font(.system(size: Theme.s(20)))
+    /// Alt çubuktaki simge düğmesi: aynı boy, imleçte vurgu.
+    private func controlButton(_ icon: String, _ label: String, size: CGFloat = 20, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: icon)
+                .font(.system(size: Theme.s(size), weight: .medium))
+                .frame(width: Theme.s(40), height: Theme.s(40))
+                .contentShape(Rectangle())
         }
-        .accessibilityLabel(L.playerAudio)
+        .buttonStyle(.plain)
+        .hoverEffect(.highlight)
+        .accessibilityLabel(label)
+    }
+
+    private var audioMenu: some View {
+        controlButton("speaker.wave.2", L.playerAudio) { openPanel(.audio) }
     }
 
     private var subtitleMenu: some View {
-        Button { openPanel(.subtitles) } label: {
-            Image(systemName: "captions.bubble").font(.system(size: Theme.s(20)))
-        }
-        .accessibilityLabel(L.playerSubtitles)
+        controlButton("captions.bubble", L.playerSubtitles) { openPanel(.subtitles) }
     }
 
     private func openPanel(_ kind: PlayerPanel) {
@@ -340,7 +368,7 @@ struct PlayerView: View {
                 }
             }
         } label: {
-            Image(systemName: "aspectratio").font(.system(size: Theme.s(20)))
+            Image(systemName: "aspectratio").font(.system(size: Theme.s(20), weight: .medium)).frame(width: Theme.s(40), height: Theme.s(40))
         }
         .accessibilityLabel(L.videoScale)
     }
@@ -354,28 +382,58 @@ struct PlayerView: View {
                 }
             }
         } label: {
-            Image(systemName: "gauge.with.dots.needle.67percent").font(.system(size: Theme.s(20)))
+            Group {
+                if abs(model.rate - 1) > 0.01 {
+                    Text(String(format: "%.2g×", Double(model.rate))).font(Theme.mono(14).weight(.semibold))
+                } else {
+                    Image(systemName: "gauge.with.dots.needle.67percent").font(.system(size: Theme.s(20), weight: .medium))
+                }
+            }
+            .frame(width: Theme.s(40), height: Theme.s(40))
         }
         .accessibilityLabel(L.playerSpeed)
     }
 
-    private var centerButtons: some View {
-        HStack(spacing: 56) {
-            Button { model.jump(seconds: -10); scheduleHide() } label: {
-                Image(systemName: "gobackward.10").font(.system(size: Theme.s(34)))
+    /// Ortada: iPhone'da geri/oynat/ileri; Mac ve iPad'de yalnız duraklayınca büyük oynat düğmesi.
+    @ViewBuilder
+    private var centerControls: some View {
+        if desktopLayout {
+            if !model.playing && !model.buffering && !model.failed {
+                Button { model.togglePlay(); scheduleHide() } label: {
+                    Image(systemName: "play.fill")
+                        .font(.system(size: Theme.s(30)))
+                        .frame(width: Theme.s(84), height: Theme.s(84))
+                        .glassCapsule()
+                }
+                .buttonStyle(.plain)
+                .foregroundStyle(Theme.text)
+                .accessibilityLabel(L.playerPlay)
             }
-            Button { model.togglePlay(); scheduleHide() } label: {
-                Image(systemName: model.playing ? "pause.fill" : "play.fill").font(.system(size: Theme.s(48)))
+        } else {
+            HStack(spacing: 48) {
+                Button { model.jump(seconds: -10); scheduleHide() } label: {
+                    Image(systemName: "gobackward.10").font(.system(size: Theme.s(28)))
+                        .frame(width: 60, height: 60).glassCapsule()
+                }
+                .accessibilityLabel(L.playerBack10)
+                Button { model.togglePlay(); scheduleHide() } label: {
+                    Image(systemName: model.playing ? "pause.fill" : "play.fill").font(.system(size: Theme.s(34)))
+                        .frame(width: 80, height: 80).glassCapsule()
+                }
+                .accessibilityLabel(model.playing ? L.playerPause : L.playerPlay)
+                Button { model.jump(seconds: 10); scheduleHide() } label: {
+                    Image(systemName: "goforward.10").font(.system(size: Theme.s(28)))
+                        .frame(width: 60, height: 60).glassCapsule()
+                }
+                .accessibilityLabel(L.playerForward10)
             }
-            Button { model.jump(seconds: 10); scheduleHide() } label: {
-                Image(systemName: "goforward.10").font(.system(size: Theme.s(34)))
-            }
+            .buttonStyle(.plain)
+            .foregroundStyle(Theme.text)
         }
-        .foregroundStyle(Theme.text)
     }
 
     private var bottomBar: some View {
-        VStack(spacing: 8) {
+        VStack(spacing: 10) {
             if model.next != nil && model.request.isEpisode {
                 HStack {
                     Spacer()
@@ -392,38 +450,79 @@ struct PlayerView: View {
                         .background(Theme.accent, in: Capsule())
                         .foregroundStyle(Theme.onAccent)
                     }
+                    .buttonStyle(.plain)
                     .disabled(model.resolvingNext)
                 }
             }
-            HStack(spacing: 12) {
-                Text(clockText(ms: scrubbing ? Int64(scrubValue) : model.timeMs)).font(Theme.mono(12))
-                Slider(
-                    value: Binding(
-                        get: { scrubbing ? scrubValue : Double(model.timeMs) },
-                        set: {
-                            scrubValue = $0
-                            if scrubbing { seekPreview().request(ms: Int64($0), lengthMs: model.lengthMs) }
-                        }
-                    ),
-                    in: 0...Double(max(model.lengthMs, 1)),
-                    onEditingChanged: { editing in
-                        if editing {
-                            scrubValue = Double(model.timeMs)
-                            scrubbing = true
-                            hideTask?.cancel()
-                        } else {
-                            model.seek(toMs: Int64(scrubValue))
-                            scrubbing = false
-                            preview?.clear()
-                            scheduleHide()
-                        }
+            SeekBar(
+                position: scrubbing ? scrubValue : Double(model.timeMs),
+                length: Double(max(model.lengthMs, 1)),
+                label: L.playerPosition,
+                valueText: clockText(ms: scrubbing ? Int64(scrubValue) : model.timeMs),
+                onStart: {
+                    scrubValue = Double(model.timeMs)
+                    scrubbing = true
+                    hideTask?.cancel()
+                },
+                onChange: { value in
+                    scrubValue = value
+                    seekPreview().request(ms: Int64(value), lengthMs: model.lengthMs)
+                },
+                onEnd: { value in
+                    model.seek(toMs: Int64(value))
+                    scrubbing = false
+                    preview?.clear()
+                    scheduleHide()
+                }
+            )
+            .overlay(alignment: .topLeading) { previewFrame }
+            HStack(spacing: Theme.s(6)) {
+                controlButton(model.playing ? "pause.fill" : "play.fill", model.playing ? L.playerPause : L.playerPlay, size: 22) {
+                    model.togglePlay(); scheduleHide()
+                }
+                if desktopLayout {
+                    controlButton("gobackward.10", L.playerBack10) { model.jump(seconds: -10); scheduleHide() }
+                    controlButton("goforward.10", L.playerForward10) { model.jump(seconds: 10); scheduleHide() }
+                    volumeControl
+                }
+                Text("\(clockText(ms: scrubbing ? Int64(scrubValue) : model.timeMs)) / \(clockText(ms: model.lengthMs))")
+                    .font(Theme.mono(13))
+                    .foregroundStyle(Theme.text.opacity(0.85))
+                    .padding(.leading, 6)
+                    .lineLimit(1)
+                    .fixedSize()
+                Spacer(minLength: 8)
+                subtitleMenu
+                audioMenu
+                speedMenu
+                scaleMenu
+                controlButton("camera.filters", L.videoStudio) { openPanel(.video) }
+                controlButton(model.info == nil ? "info.circle" : "info.circle.fill", L.playbackInfo) { model.setInfoVisible(model.info == nil) }
+                if !model.request.url.isFileURL {
+                    ExternalPlayerMenu(stream: model.request.url, opened: { dismiss() }, failed: { externalError = $0 }) {
+                        Image(systemName: "arrow.up.forward.app").font(.system(size: Theme.s(20), weight: .medium)).frame(width: Theme.s(40), height: Theme.s(40))
                     }
-                )
-                .tint(Theme.accent)
-                .overlay(alignment: .topLeading) { previewFrame }
-                Text(clockText(ms: model.lengthMs)).font(Theme.mono(12))
+                    .accessibilityLabel(L.openExternal)
+                }
             }
             .foregroundStyle(Theme.text)
+        }
+    }
+
+    /// Ses: simge (dokununca sessiz / önceki) ve kaydırıcı (VLC %0–200).
+    private var volumeControl: some View {
+        HStack(spacing: 4) {
+            controlButton(model.volume == 0 ? "speaker.slash.fill" : (model.volume < 100 ? "speaker.wave.1.fill" : "speaker.wave.2.fill"), L.playerVolume) {
+                if model.volume == 0 { model.volume = lastVolume } else { lastVolume = model.volume; model.volume = 0 }
+                scheduleHide()
+            }
+            Slider(
+                value: Binding(get: { Double(model.volume) }, set: { model.volume = Int32($0); scheduleHide() }),
+                in: 0...200
+            )
+            .tint(Theme.text)
+            .frame(width: Theme.s(96))
+            .accessibilityLabel(L.playerVolume)
         }
     }
 
@@ -723,5 +822,69 @@ struct TrackPanel: View {
             }
         }
         .listRowBackground(Theme.glass)
+    }
+}
+
+/// İnce sarma çubuğu (Stremio gibi): oynanan kısım turuncu; imleç üstündeyken ya da sürüklerken kalınlaşır ve tutamak görünür.
+struct SeekBar: View {
+    let position: Double
+    let length: Double
+    let label: String
+    let valueText: String
+    let onStart: () -> Void
+    let onChange: (Double) -> Void
+    let onEnd: (Double) -> Void
+    @State private var dragging = false
+    @State private var hovering = false
+
+    var body: some View {
+        GeometryReader { geo in
+            let fraction = length > 0 ? min(max(position / length, 0), 1) : 0
+            let active = dragging || hovering
+            let height: CGFloat = active ? 6 : 4
+            ZStack(alignment: .leading) {
+                Capsule().fill(Color.white.opacity(0.22)).frame(height: height)
+                Capsule().fill(Theme.accent).frame(width: geo.size.width * fraction, height: height)
+                Circle()
+                    .fill(Theme.text)
+                    .frame(width: active ? 16 : 0, height: active ? 16 : 0)
+                    .offset(x: geo.size.width * fraction - (active ? 8 : 0))
+            }
+            .frame(maxHeight: .infinity)
+            .contentShape(Rectangle())
+            .gesture(
+                DragGesture(minimumDistance: 0)
+                    .onChanged { value in
+                        if !dragging {
+                            dragging = true
+                            onStart()
+                        }
+                        onChange(Self.value(at: value.location.x, width: geo.size.width, length: length))
+                    }
+                    .onEnded { value in
+                        dragging = false
+                        onEnd(Self.value(at: value.location.x, width: geo.size.width, length: length))
+                    }
+            )
+            .onHover { hovering = $0 }
+            .animation(.easeOut(duration: 0.15), value: active)
+        }
+        .frame(height: 26)
+        .accessibilityElement()
+        .accessibilityLabel(label)
+        .accessibilityValue(valueText)
+        .accessibilityAdjustableAction { direction in
+            let step = 10_000.0
+            switch direction {
+            case .increment: onEnd(min(length, position + step))
+            case .decrement: onEnd(max(0, position - step))
+            @unknown default: break
+            }
+        }
+    }
+
+    private static func value(at x: CGFloat, width: CGFloat, length: Double) -> Double {
+        guard width > 0 else { return 0 }
+        return Double(min(max(x / width, 0), 1)) * length
     }
 }

@@ -205,6 +205,12 @@ yapım sayfasında üstte görselin açık payı (`topSpace`), bilgi sütunu (`i
 ekranda dizide sağda cam sezon/bölüm paneli (`seasons`, genişlik `episodesPanelWidth`), sezon seçici açılır menü; bölüm satırı geniş kare,
 kod rozeti, süre, ad ve iki satır özet; kaynak satırı cam kart (solda eklenti ve çözünürlük, ortada ad ve özellikler, sağda turuncu oynat),
 üstte yapım adı ve bölüm. Simülatör denetimi iPad'de dizi sayfasının görüntüsünü de alır (`-alpflixOpen tv:1396`).
+3.31 (kullanıcı isteği: Stremio gibi şık oynatıcı, özellikle Mac): VLC oynatıcı denetimleri yeniden — üstte cam geri düğmesi, ad ve turuncu
+bölüm kodu; altta ince sarma çubuğu (`SeekBar`: imleçte/sürüklerken kalınlaşır, tutamak, erişilebilirlikte ±10 sn) ve tek sıra düğmeler
+(`controlButton`: oynat/duraklat; Mac/iPad'de ±10 sn ve ses kaydırıcısı, süre "geçen / toplam"; sağda altyazı, ses, hız (1× değilse değer yazılır),
+ölçek, görüntü stüdyosu, bilgi, harici); ortada iPhone'da cam geri/oynat/ileri, Mac/iPad'de yalnız duraklayınca büyük oynat (`desktopLayout`).
+Ses/altyazı/görüntü panelleri sağdan açılan cam çekmece (sheet değil; dışına dokununca ya da Esc ile kapanır). Mac'te fare hareketi denetimleri
+gösterir (`onContinuousHover`), 4 sn sonra gizlenir.
 Hesap ve sunucu yok; veri cihazda tek JSON (`LibraryStore`).
 
 ## Kurallar (Android ile aynı)
