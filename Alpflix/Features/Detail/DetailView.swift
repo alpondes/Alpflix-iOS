@@ -70,7 +70,7 @@ struct DetailView: View {
     @Environment(\.openURL) private var openURL
     @State private var model = DetailModel()
     @Environment(\.horizontalSizeClass) private var sizeClass
-    private var downloads = DownloadStore.shared
+    var downloads = DownloadStore.shared
     @State private var confirmSeason = false
     @State private var notice: String?
     /// Tarih seçilerek izlendi işaretlenecek: film ya da bölüm(ler).

@@ -66,7 +66,7 @@ struct DownloadRow: View {
     let item: DownloadItem
     let wifi: Bool
     let onPlay: () -> Void
-    private var downloads = DownloadStore.shared
+    var downloads = DownloadStore.shared
 
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
