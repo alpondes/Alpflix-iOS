@@ -11,6 +11,13 @@ on:
       - '**.md'
       - 'docs/**'
   workflow_dispatch:
+    inputs:
+      runner:
+        description: "Makine (xcode-27 dolu olduğunda macos-26)"
+        required: false
+        default: xcode-27
+        type: choice
+        options: [xcode-27, macos-26]
 
 concurrency:
   group: denetim-${{ github.ref }}
@@ -20,7 +27,7 @@ jobs:
   # Simülatörde açılış denetimi (uygulama açılıyor mu, çökmüyor mu; ekran görüntüleri günlükte), sonra cihaz derlemesi.
   denetim:
     if: ${{ !github.event.repository.private }}
-    runs-on: xcode-27
+    runs-on: ${{ inputs.runner || 'xcode-27' }}
     timeout-minutes: 75
     steps:
       - uses: actions/checkout@v5
