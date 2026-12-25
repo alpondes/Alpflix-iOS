@@ -226,6 +226,12 @@ sürüm adı basılı tutunca menüde. Sürüm grupları (`SourceGroups`, 8.9) e
 koyu geometrik "A", bacakları arasında küçük oynat (`AppIcon.appiconset/icon-1024.png`, Ayarlar'da "Varsayılan"); diğer simgeler aynı.
 TestFlight işi elle başlatılırken makine seçilir (`workflow_dispatch` girdisi `runner`): `xcode-27` (varsayılan) dolu kaldığında `macos-26`
 (Xcode 26, iOS 26 SDK; App Store Nisan 2027'ye kadar kabul eder). Push'ta hep `xcode-27`.
+3.32.1–3.32.2 (kullanıcı geri bildirimi: "C tasarımı böyle değildi"): Mac her zaman geniş düzen (`wide`: `Platform.isMac` ya da regular).
+Geniş yapım sayfası taslağa uyar (`wideContent`): ilk ekran sabit, solda `wideInfo` (logo, tek satır bilgi, en çok 2 rozet, 4 satır özet) ve küçük
+düğmeler (`wideActions`: içeriğe göre turuncu "S02B05 oynat", durum hapı, listeye ekle dairesi, "…" menüsü: fragman, kaynak seç, rastgele bölüm,
+izledim/tarihli, sabitle, ilgilenmiyorum), altta sekmeler (`DetailLowerTab`: Oyuncular, Benzerleri, Ödüller, Ekstralar; seçilenin içeriği ilk
+ekranın altında); sağda pencere boyu panel; sol sütun genişliği hesaplanır (`infoWidth`, panel kenara yapışmaz); gezinme başlığı boş. Sıradaki
+bölüm turuncu vurgulu ve "SIRADAKİ" (`EpisodeRow(isNext:)`).
 Hesap ve sunucu yok; veri cihazda tek JSON (`LibraryStore`).
 
 ## Kurallar (Android ile aynı)

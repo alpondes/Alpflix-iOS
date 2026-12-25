@@ -81,6 +81,8 @@ struct DetailView: View {
     @AppStorage(SettingsKeys.sourceAutoPick) private var sourceAutoPick = true
     /// Sağ panel (tasarım C): kaynaklar sekmesi açık mı ve hangi bölümün kaynakları.
     @State private var panelShowsSources = false
+    /// Geniş ekranda alt sekme (tasarım C).
+    @State private var lowerTab: DetailLowerTab = .cast
     @State private var panelRoute: SourcesRoute?
 
     var body: some View {
@@ -97,7 +99,8 @@ struct DetailView: View {
         .onGeometryChange(for: CGSize.self) { $0.size } action: { viewport = $0 }
         // Stremio gibi (3.30): yapımın görseli sayfanın sabit zemini, içerik üstünde kayar.
         .background(BackdropBackground(path: model.detail?.backdropPath ?? ref.backdropPath))
-        .navigationTitle(model.detail?.displayTitle ?? ref.title)
+        // Geniş ekranda ad sol sütunda; üstte ikinci kez yazılmaz.
+        .navigationTitle(wide ? "" : (model.detail?.displayTitle ?? ref.title))
         .navigationBarTitleDisplayMode(.inline)
         .task { if model.detail == nil { await model.load(ref, store: store) } }
         .onAppear { rollRandomEpisode() }
@@ -154,25 +157,15 @@ struct DetailView: View {
     @ViewBuilder
     private func content(_ d: TMDBDetail) -> some View {
         let full = model.full(d, ref.type)
-        VStack(alignment: .leading, spacing: wide ? Theme.s(32) : 22) {
+        if wide {
+            wideContent(d, full)
+        } else {
+        VStack(alignment: .leading, spacing: 22) {
             // Görsel sayfanın sabit zemininde; üstte görselin açık kalan payı.
             Color.clear.frame(height: topSpace)
-            if wide {
-                // Tasarım C (3.32): ilk ekran sabit; solda bilgiler, sağda Bölümler / Kaynaklar paneli.
-                HStack(alignment: .top, spacing: Theme.s(36)) {
-                    info(d, full).frame(maxWidth: Theme.s(560), alignment: .leading)
-                    Spacer(minLength: 0)
-                    sidePanel(d, full)
-                        .frame(width: episodesPanelWidth, height: panelHeight)
-                        .padding(.top, -topSpace + Theme.s(16))
-                }
+            info(d, full)
                 .padding(.horizontal, side)
-            } else {
-                info(d, full)
-                    .frame(maxWidth: wide ? Theme.s(760) : .infinity, alignment: .leading)
-                    .padding(.horizontal, side)
-                if ref.type == .tv { seasons(d, full).padding(.horizontal, side) }
-            }
+            if ref.type == .tv { seasons(d, full).padding(.horizontal, side) }
             cast(d)
             // Ödüller ve gerçek hikâyesi (3.7, Android ile aynı).
             VStack(alignment: .leading, spacing: 20) {
@@ -191,6 +184,207 @@ struct DetailView: View {
             MediaRow(title: L.recommendations, items: model.recommendations, gutter: side)
         }
         .padding(.bottom, 32)
+        }
+    }
+
+    /// Tasarım C (Mac/iPad, 3.32.2): ilk ekran sabit — solda ad, bilgi, kısa özet ve küçük düğmeler, altta bölüm sekmeleri
+    /// (Oyuncular, Benzerleri, Ödüller, Ekstralar); sağda pencere boyu cam panel. Seçili sekmenin içeriği ilk ekranın altında.
+    @ViewBuilder
+    private func wideContent(_ d: TMDBDetail, _ full: MediaRef) -> some View {
+        VStack(alignment: .leading, spacing: Theme.s(28)) {
+            HStack(alignment: .top, spacing: Theme.s(32)) {
+                VStack(alignment: .leading, spacing: 0) {
+                    Spacer(minLength: Theme.s(24))
+                    wideInfo(d, full)
+                    Spacer(minLength: Theme.s(24))
+                    lowerTabBar
+                }
+                .frame(width: infoWidth, height: panelHeight, alignment: .leading)
+                sidePanel(d, full).frame(width: episodesPanelWidth, height: panelHeight)
+            }
+            .padding(.horizontal, side)
+            .padding(.top, Theme.s(16))
+            lowerContent(d, full)
+        }
+        .padding(.bottom, 32)
+    }
+
+    /// Sol sütunun genişliği: pencereden kenar boşlukları, panel ve aralık düşülür (taşmaz).
+    private var infoWidth: CGFloat {
+        let width = viewport.width > 0 ? viewport.width : 1100
+        return max(Theme.s(240), width - side * 2 - episodesPanelWidth - Theme.s(32))
+    }
+
+    /// Sol sütun: logo ya da ad, bilgi satırı, rozetler, en çok 4 satır özet, küçük düğmeler, platformlar.
+    @ViewBuilder
+    private func wideInfo(_ d: TMDBDetail, _ full: MediaRef) -> some View {
+        VStack(alignment: .leading, spacing: Theme.s(14)) {
+            TitleLogo(path: d.logoPath, title: full.title, font: Theme.title(44), height: Theme.s(110), maxWidth: min(Theme.s(420), infoWidth))
+            Text(meta(d)).font(Theme.mono(13)).foregroundStyle(Theme.text.opacity(0.8)).lineLimit(1)
+            let badges = SeriesBadges.of(d)
+            if ref.type == .tv && !badges.isEmpty {
+                HStack(spacing: 8) {
+                    ForEach(badges.prefix(2), id: \.self) { badge in
+                        Text(badge)
+                            .font(Theme.mono(11).weight(.semibold))
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 4)
+                            .background(Theme.accent.opacity(0.18), in: RoundedRectangle(cornerRadius: 6))
+                            .foregroundStyle(Theme.accent)
+                    }
+                }
+            }
+            if store.isHidden(full) {
+                Label(L.hiddenNotice, systemImage: "eye.slash").font(Theme.body(13)).foregroundStyle(Theme.textSecondary)
+            }
+            if let overview = d.overview, !overview.isEmpty {
+                Text(overview)
+                    .font(Theme.body(16))
+                    .lineSpacing(4)
+                    .foregroundStyle(Theme.text.opacity(0.85))
+                    .lineLimit(4)
+            }
+            wideActions(d, full).padding(.top, 6)
+            if !model.providers.isEmpty { providerRow }
+        }
+        .frame(maxWidth: min(Theme.s(560), infoWidth), alignment: .leading)
+    }
+
+    /// Küçük düğmeler: turuncu oynat (içeriğe göre genişlik), durum hapı, listeye ekle, "…" menüsü (fragman, kaynak seç,
+    /// rastgele bölüm, tarihli izledim, sabitle, ilgilenmiyorum).
+    @ViewBuilder
+    private func wideActions(_ d: TMDBDetail, _ full: MediaRef) -> some View {
+        HStack(spacing: 10) {
+            if let route = playRoute(d, full) {
+                NavigationLink(value: route) {
+                    Label(playLabel(route), systemImage: "play.fill")
+                        .font(Theme.body(16).weight(.semibold))
+                        .lineLimit(1)
+                        .padding(.horizontal, Theme.s(22))
+                        .frame(height: Theme.s(46))
+                        .background(Theme.accent, in: Capsule())
+                        .foregroundStyle(Theme.onAccent)
+                }
+                .buttonStyle(.plain)
+            }
+            Menu {
+                ForEach(TitleStatus.allCases) { status in
+                    Button { store.setStatus(full, status, imdbId: d.imdb) } label: {
+                        if store.status(full) == status { Label(status.label, systemImage: "checkmark") } else { Text(status.label) }
+                    }
+                }
+                if store.status(full) != nil {
+                    Button(L.removeStatus, role: .destructive) { store.setStatus(full, nil) }
+                }
+            } label: {
+                Text(store.status(full)?.label ?? L.status)
+                    .font(Theme.body(15))
+                    .lineLimit(1)
+                    .padding(.horizontal, Theme.s(18))
+                    .frame(height: Theme.s(46))
+                    .background(Theme.glassHigh, in: Capsule())
+                    .overlay(Capsule().strokeBorder(Color.white.opacity(0.18), lineWidth: 1))
+                    .foregroundStyle(Theme.text)
+            }
+            AddToListMenu(ref: full)
+                .frame(width: Theme.s(46), height: Theme.s(46))
+                .background(Theme.glassHigh, in: Circle())
+                .overlay(Circle().strokeBorder(Color.white.opacity(0.18), lineWidth: 1))
+                .accessibilityLabel(L.listAdd)
+            Menu {
+                if let trailer = d.trailerURL {
+                    Button { openURL(trailer) } label: { Label(L.trailer, systemImage: "play.rectangle") }
+                }
+                if ref.type == .tv {
+                    Button { panelShowsSources = true } label: { Label(L.chooseSource, systemImage: "list.bullet") }
+                    if let random = randomEpisode {
+                        Button {
+                            lastRandom = random
+                            panelRoute = SourcesRoute(ref: full, imdbId: d.imdb, season: random.season, episode: random.episode)
+                            panelShowsSources = true
+                        } label: { Label(L.randomEpisode, systemImage: "shuffle") }
+                    }
+                } else {
+                    let watched = store.isMovieWatched(ref.tmdbId)
+                    Button { store.setWatched(full, watched: !watched, imdbId: d.imdb) } label: {
+                        Label(watched ? L.markUnwatched : L.markWatched, systemImage: watched ? "checkmark.circle.fill" : "checkmark.circle")
+                    }
+                    Button { dating = WatchDateTarget(title: model.title ?? d.displayTitle, episodes: []) } label: {
+                        Label(L.markWatchedOnDate, systemImage: "calendar")
+                    }
+                }
+                Button { store.togglePin(full) } label: {
+                    if store.isPinned(full) { Label(L.unpinFromHome, systemImage: "pin.slash") } else { Label(L.pinToHome, systemImage: "pin") }
+                }
+                Button { store.setHidden(full, !store.isHidden(full)) } label: {
+                    if store.isHidden(full) { Label(L.unhide, systemImage: "eye") } else { Label(L.notInterested, systemImage: "eye.slash") }
+                }
+            } label: {
+                Image(systemName: "ellipsis")
+                    .font(.system(size: Theme.s(17), weight: .semibold))
+                    .foregroundStyle(Theme.text)
+                    .frame(width: Theme.s(46), height: Theme.s(46))
+                    .background(Theme.glassHigh, in: Circle())
+                    .overlay(Circle().strokeBorder(Color.white.opacity(0.18), lineWidth: 1))
+            }
+            .accessibilityLabel(L.more)
+        }
+    }
+
+    /// "S02B05 oynat", kaldığı yerden "Devam et", filmde "Oynat".
+    private func playLabel(_ route: SourcesRoute) -> String {
+        if route.startMs > 0 { return L.resume }
+        if let s = route.season, let e = route.episode { return L.playEpisodeCode(episodeCode(s, e)) }
+        return L.play
+    }
+
+    /// Alt sekmeler: Oyuncular, Benzerleri, Ödüller, Ekstralar (taslaktaki gibi; seçili olanın içeriği aşağıda).
+    private var lowerTabBar: some View {
+        HStack(spacing: Theme.s(26)) {
+            ForEach(DetailLowerTab.allCases) { tab in
+                Button { lowerTab = tab } label: {
+                    VStack(spacing: 6) {
+                        Text(tab.label)
+                            .font(Theme.body(15).weight(lowerTab == tab ? .semibold : .regular))
+                            .foregroundStyle(lowerTab == tab ? Theme.text : Theme.textSecondary)
+                        Capsule().fill(lowerTab == tab ? Theme.accent : Color.clear).frame(height: 2)
+                    }
+                    .fixedSize()
+                }
+                .buttonStyle(.plain)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func lowerContent(_ d: TMDBDetail, _ full: MediaRef) -> some View {
+        switch lowerTab {
+        case .cast:
+            cast(d)
+        case .similar:
+            VStack(alignment: .leading, spacing: 24) {
+                if ref.type == .movie, let collection = d.belongsToCollection {
+                    SeriesSection(collectionId: collection.id, currentId: ref.tmdbId)
+                        .frame(maxWidth: readableWidth, alignment: .leading)
+                        .padding(.horizontal, side)
+                }
+                MediaRow(title: L.recommendations, items: model.recommendations, gutter: side)
+            }
+        case .awards:
+            VStack(alignment: .leading, spacing: 20) {
+                TitleAwardsSection(ref: full)
+                TrueStorySection(detail: d, type: ref.type)
+            }
+            .frame(maxWidth: readableWidth, alignment: .leading)
+            .padding(.horizontal, side)
+        case .extras:
+            VStack(alignment: .leading, spacing: 20) {
+                ExtrasSection(detail: d)
+                SoundtrackSection(detail: d, type: ref.type, title: d.displayTitle)
+            }
+            .frame(maxWidth: readableWidth, alignment: .leading)
+            .padding(.horizontal, side)
+        }
     }
 
     /// Ad, bilgi satırı, rozetler, eylemler, platformlar ve özet (Stremio'daki bilgi sütunu).
@@ -301,7 +495,7 @@ struct DetailView: View {
     /// Sezon ve bölümler paneli (geniş ekran): pencerenin %42'sini geçmez.
     private var episodesPanelWidth: CGFloat {
         let width = viewport.width > 0 ? viewport.width : 1100
-        return min(Theme.s(460), width * 0.42)
+        return min(Theme.s(440), width * 0.4)
     }
 
     private func meta(_ d: TMDBDetail) -> String {
@@ -555,6 +749,7 @@ struct DetailView: View {
                 ProgressView().tint(Theme.accent).frame(maxWidth: .infinity).padding()
             }
             let watched = store.watchedEpisodes(ref.tmdbId)
+            let next = playRoute(d, full).flatMap { r in r.season.flatMap { s in r.episode.map { EpisodeRef(season: s, episode: $0) } } }
             LazyVStack(spacing: 6) {
                 ForEach(model.episodes) { e in
                     EpisodeRow(
@@ -562,6 +757,7 @@ struct DetailView: View {
                         watched: watched.contains(EpisodeRef(season: e.seasonNumber, episode: e.episodeNumber)),
                         downloaded: downloads.item(full, season: e.seasonNumber, episode: e.episodeNumber)?.state == .done,
                         route: SourcesRoute(ref: full, imdbId: d.imdb, season: e.seasonNumber, episode: e.episodeNumber, episodeTitle: e.name),
+                        isNext: next == EpisodeRef(season: e.seasonNumber, episode: e.episodeNumber),
                         onSelect: onSelect,
                         onToggle: { isWatched in
                             store.setWatched(full, season: e.seasonNumber, episode: e.episodeNumber, watched: !isWatched, imdbId: d.imdb)
@@ -631,6 +827,8 @@ struct EpisodeRow: View {
     let watched: Bool
     var downloaded = false
     let route: SourcesRoute
+    /// Sıradaki bölüm: turuncu vurgulu, "SIRADAKİ".
+    var isNext = false
     var onSelect: ((SourcesRoute) -> Void)? = nil
     let onToggle: (Bool) -> Void
 
@@ -656,7 +854,10 @@ struct EpisodeRow: View {
             .accessibilityLabel(watched ? L.markUnwatched : L.markWatched)
         }
         .padding(8)
-        .background(watched ? Color.clear : Theme.glass.opacity(0.5), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .background(isNext ? Theme.accent.opacity(0.12) : (watched ? Color.clear : Theme.glass.opacity(0.5)), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .overlay {
+            if isNext { RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Theme.accent.opacity(0.45), lineWidth: 1) }
+        }
     }
 
     private var rowContent: some View {
@@ -680,6 +881,9 @@ struct EpisodeRow: View {
                     .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                     .opacity(watched ? 0.5 : 1)
                     VStack(alignment: .leading, spacing: 3) {
+                        if isNext {
+                            Text(L.episodeNextBadge).font(Theme.mono(10).weight(.semibold)).foregroundStyle(Theme.accent)
+                        }
                         Text(episode.name ?? "").font(Theme.body(15).weight(.medium)).foregroundStyle(Theme.text).lineLimit(2)
                         HStack(spacing: 6) {
                             if let runtime = episode.runtime, runtime > 0 {
@@ -792,5 +996,19 @@ struct ActionIcon: View {
         .frame(maxWidth: .infinity)
         .padding(.vertical, 4)
         .contentShape(Rectangle())
+    }
+}
+
+/// Geniş yapım sayfasının alt sekmeleri (tasarım C).
+enum DetailLowerTab: String, CaseIterable, Identifiable {
+    case cast, similar, awards, extras
+    var id: String { rawValue }
+    var label: String {
+        switch self {
+        case .cast: return L.cast
+        case .similar: return L.detailTabSimilar
+        case .awards: return L.detailTabAwards
+        case .extras: return L.detailTabExtras
+        }
     }
 }

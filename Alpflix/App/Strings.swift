@@ -99,6 +99,11 @@ enum L {
     }
     static let detailEpisodesTab = "Bölümler"
     static let detailSourcesTab = "Kaynaklar"
+    static func playEpisodeCode(_ code: String) -> String { "\(code) oynat" }
+    static let episodeNextBadge = "SIRADAKİ"
+    static let detailTabSimilar = "Benzerleri"
+    static let detailTabAwards = "Ödüller"
+    static let detailTabExtras = "Ekstralar"
     static let playerPlay = "Oynat"
     static let playerPause = "Duraklat"
     static let playerBack10 = "10 saniye geri"
