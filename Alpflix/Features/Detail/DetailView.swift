@@ -61,7 +61,8 @@ struct DetailView: View {
         return sizeClass == .regular ? 860 : .infinity
     }
     /// Geniş ekranda (iPad, Mac) daha ferah düzen: geniş kenar boşluğu ve bölüm aralığı.
-    private var wide: Bool { sizeClass == .regular }
+    /// Mac'te pencere daralınca boyut sınıfı compact gelebilir: Mac her zaman geniş düzen (tasarım C).
+    private var wide: Bool { Platform.isMac || sizeClass == .regular }
     private var side: CGFloat { wide ? Theme.s(32) : Theme.gutter }
     /// Kaydırma alanının boyutu: üst görselin yüksekliği buna göre (görsel 16:9 oranında, kırpılmadan).
     @State private var viewport: CGSize = .zero

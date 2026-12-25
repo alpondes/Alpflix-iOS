@@ -344,19 +344,20 @@ struct ContinueCard: View {
 /// Üst satırdaki arama: geniş ekranda yazılı cam hap, iPhone'da cam daire; Ara sekmesini açıp alanı odaklar.
 struct HomeSearchButton: View {
     @Environment(\.horizontalSizeClass) private var sizeClass
+    private var wide: Bool { Platform.isMac || sizeClass == .regular }
 
     var body: some View {
         Button { AppNavigation.shared.showSearch() } label: {
             HStack(spacing: 8) {
                 Image(systemName: "magnifyingglass").font(.system(size: Theme.s(15), weight: .semibold))
-                if sizeClass == .regular {
+                if wide {
                     Text(L.homeSearchPrompt).font(Theme.body(14))
                     Spacer(minLength: 0)
                 }
             }
-            .foregroundStyle(sizeClass == .regular ? Theme.textSecondary : Theme.text)
-            .padding(.horizontal, sizeClass == .regular ? 16 : 0)
-            .frame(width: sizeClass == .regular ? Theme.s(260) : 42, height: 42)
+            .foregroundStyle(wide ? Theme.textSecondary : Theme.text)
+            .padding(.horizontal, wide ? 16 : 0)
+            .frame(width: wide ? Theme.s(260) : 42, height: 42)
             .glassCapsule()
         }
         .buttonStyle(.plain)
