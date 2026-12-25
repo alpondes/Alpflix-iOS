@@ -211,6 +211,11 @@ bölüm kodu; altta ince sarma çubuğu (`SeekBar`: imleçte/sürüklerken kalı
 ölçek, görüntü stüdyosu, bilgi, harici); ortada iPhone'da cam geri/oynat/ileri, Mac/iPad'de yalnız duraklayınca büyük oynat (`desktopLayout`).
 Ses/altyazı/görüntü panelleri sağdan açılan cam çekmece (sheet değil; dışına dokununca ya da Esc ile kapanır). Mac'te fare hareketi denetimleri
 gösterir (`onContinuousHover`), 4 sn sonra gizlenir.
+Ses düzeyi `PlayerModel.volume` saklanır (izlenir; ses çıkışı hazır olunca VLC'ye uygulanır), kaydırıcısı da ince `SeekBar` (beyaz).
+Simülatörde oynatıcı görüntüsü için `-alpflixPlay <adres>` (`AppNavigation.debugPlay`, örnek MKV ile VLC oynatıcı açılır).
+Kullanıcının MacBook'u (Remote Control, `~/Developer/Alpflix-iOS`) bağlanabilir: XcodeGen `~/Developer/tools/xcodegen/bin`, CocoaPods 1.15.2
+kullanıcı gem'i (`~/.gem/ruby/2.6.0/bin`, sistem Ruby 2.6); `xcodebuild -workspace Alpflix.xcworkspace -scheme Alpflix -destination
+'generic/platform=iOS Simulator' -derivedDataPath build/sim CODE_SIGNING_ALLOWED=NO build`.
 Hesap ve sunucu yok; veri cihazda tek JSON (`LibraryStore`).
 
 ## Kurallar (Android ile aynı)
