@@ -516,13 +516,18 @@ struct PlayerView: View {
                 if model.volume == 0 { model.volume = lastVolume } else { lastVolume = model.volume; model.volume = 0 }
                 scheduleHide()
             }
-            Slider(
-                value: Binding(get: { Double(model.volume) }, set: { model.volume = Int32($0); scheduleHide() }),
-                in: 0...200
+            SeekBar(
+                position: Double(model.volume),
+                length: 200,
+                label: L.playerVolume,
+                valueText: "\(model.volume)%",
+                tint: Theme.text,
+                step: 10,
+                onStart: { hideTask?.cancel() },
+                onChange: { model.volume = Int32($0) },
+                onEnd: { model.volume = Int32($0); scheduleHide() }
             )
-            .tint(Theme.text)
             .frame(width: Theme.s(96))
-            .accessibilityLabel(L.playerVolume)
         }
     }
 
@@ -831,6 +836,10 @@ struct SeekBar: View {
     let length: Double
     let label: String
     let valueText: String
+    /// Dolu kısmın rengi (sarma turuncu, ses beyaz).
+    var tint: Color = Theme.accent
+    /// Erişilebilirlikte bir adım (sarmada 10 sn).
+    var step: Double = 10_000
     let onStart: () -> Void
     let onChange: (Double) -> Void
     let onEnd: (Double) -> Void
@@ -844,7 +853,7 @@ struct SeekBar: View {
             let height: CGFloat = active ? 6 : 4
             ZStack(alignment: .leading) {
                 Capsule().fill(Color.white.opacity(0.22)).frame(height: height)
-                Capsule().fill(Theme.accent).frame(width: geo.size.width * fraction, height: height)
+                Capsule().fill(tint).frame(width: geo.size.width * fraction, height: height)
                 Circle()
                     .fill(Theme.text)
                     .frame(width: active ? 16 : 0, height: active ? 16 : 0)
@@ -874,7 +883,6 @@ struct SeekBar: View {
         .accessibilityLabel(label)
         .accessibilityValue(valueText)
         .accessibilityAdjustableAction { direction in
-            let step = 10_000.0
             switch direction {
             case .increment: onEnd(min(length, position + step))
             case .decrement: onEnd(max(0, position - step))
