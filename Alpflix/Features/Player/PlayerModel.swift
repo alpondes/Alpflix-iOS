@@ -225,6 +225,7 @@ final class PlayerModel: ObservableObject {
             startCountdown()
         }
         timeMs = newTime
+        if playing, let current = player.audio?.volume, current >= 0, current != volume { player.audio?.volume = volume }
         // Görüntü stüdyosu: renk ayarı video oynayınca kurulur; birkaç saniye sorunsuz oynayınca koruma kalkar.
         if adjustPending && newTime > 0 {
             adjustPending = false
@@ -572,9 +573,13 @@ final class PlayerModel: ObservableObject {
     }
 
     /// VLC ses düzeyi (0–200; 100 üstü yükseltme).
-    var volume: Int32 {
-        get { player.audio?.volume ?? 100 }
-        set { player.audio?.volume = max(0, min(200, newValue)) }
+    /// Ses düzeyi (VLC %0–200). Saklanır ve izlenir (arayüz kaydırıcısı anında güncellenir); ses çıkışı hazır olunca
+    /// VLC'ye uygulanır (açılışta VLC ses düzeyini henüz bildirmeyebilir).
+    var volume: Int32 = 100 {
+        didSet {
+            volume = max(0, min(200, volume))
+            player.audio?.volume = volume
+        }
     }
 
     /// Ayarlar'daki altyazı boyutu, rengi ve kalınlığı (VLC metin çizicisi; oynatma başlamadan).
