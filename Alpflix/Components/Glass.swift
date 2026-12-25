@@ -49,3 +49,40 @@ extension View {
         }
     }
 }
+
+/// Yapım sayfası ve kaynaklar için sabit zemin (Stremio gibi, 3.30): yapımın geniş görseli bütün ekranı kaplar, soldan ve
+/// alttan koyulaşır; içerik üstünde kayar. Görsel yoksa ortam zemini.
+struct BackdropBackground: View {
+    let path: String?
+
+    var body: some View {
+        if let url = TMDBImage.backdrop(path) {
+            GeometryReader { geo in
+                ZStack {
+                    Theme.background
+                    RemoteImage(url: url) { image in
+                        image.resizable().aspectRatio(contentMode: .fill)
+                    } placeholder: {
+                        Color.clear
+                    }
+                    .frame(width: geo.size.width, height: geo.size.height)
+                    .clipped()
+                    .opacity(0.55)
+                    // Okunurluk: soldan ve alttan zemine koyulaşır.
+                    LinearGradient(
+                        colors: [Theme.background.opacity(0.92), Theme.background.opacity(0.55), Theme.background.opacity(0.25)],
+                        startPoint: .leading, endPoint: .trailing
+                    )
+                    LinearGradient(
+                        stops: [.init(color: .clear, location: 0), .init(color: Theme.background.opacity(0.55), location: 0.55), .init(color: Theme.background, location: 1)],
+                        startPoint: .top, endPoint: .bottom
+                    )
+                }
+            }
+            .ignoresSafeArea()
+            .allowsHitTesting(false)
+        } else {
+            AmbientBackground()
+        }
+    }
+}

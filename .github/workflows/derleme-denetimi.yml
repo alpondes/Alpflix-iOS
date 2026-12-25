@@ -105,6 +105,11 @@ jobs:
             xcrun simctl launch "$IPAD" com.alpflix.ios -alpflixOpen movie:771
             sleep 14
             xcrun simctl io "$IPAD" screenshot "shots/ipad-detay.png"
+            # Dizi sayfası: sezon ve bölümler paneli (Breaking Bad).
+            xcrun simctl terminate "$IPAD" com.alpflix.ios 2>/dev/null || true
+            xcrun simctl launch "$IPAD" com.alpflix.ios -alpflixOpen tv:1396
+            sleep 14
+            xcrun simctl io "$IPAD" screenshot "shots/ipad-dizi.png"
           fi
 
       # Görüntüler küçültülüp günlüğe yazılır (yük dosyaları her yerden indirilemiyor).

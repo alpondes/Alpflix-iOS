@@ -199,6 +199,12 @@ açılışta stüdyo bu cihazda kapanır (`local_video_look_broken`, panelde not
 "Kaldığın yerden" kartı (`ResumeHero`) yok; üstte başlık, `HomeSearchButton` (geniş ekranda yazılı cam hap, Ara sekmesini açar), takvim ve profil;
 "İzlemeye devam et" geniş kartlarla (`ContinueCard`: 16:9 görsel, ilerleme, oynat dairesi; iPhone 260, iPad 320, Mac 400), satırlarda "Tümü ›"
 (`MediaRow(seeAll:)` → `RowGridView`, satırın yapımları ızgarada). Stremio'nun adı, logosu ve rengi kullanılmaz; renkler Cam Katmanlar.
+3.30 (kullanıcı isteği: bütün sayfalar Stremio'daki premium hissi): yapım sayfası ve kaynaklarda yapımın görseli sabit sayfa zemini
+(`BackdropBackground` in `Components/Glass.swift`: tam ekran, soldan ve alttan koyulaşır; görsel yoksa ortam zemini), içerik üstünde kayar;
+yapım sayfasında üstte görselin açık payı (`topSpace`), bilgi sütunu (`info`: logo, bilgi, rozetler, özet, eylemler, platformlar); geniş
+ekranda dizide sağda cam sezon/bölüm paneli (`seasons`, genişlik `episodesPanelWidth`), sezon seçici açılır menü; bölüm satırı geniş kare,
+kod rozeti, süre, ad ve iki satır özet; kaynak satırı cam kart (solda eklenti ve çözünürlük, ortada ad ve özellikler, sağda turuncu oynat),
+üstte yapım adı ve bölüm. Simülatör denetimi iPad'de dizi sayfasının görüntüsünü de alır (`-alpflixOpen tv:1396`).
 Hesap ve sunucu yok; veri cihazda tek JSON (`LibraryStore`).
 
 ## Kurallar (Android ile aynı)

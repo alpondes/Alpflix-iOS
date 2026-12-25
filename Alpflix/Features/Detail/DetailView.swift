@@ -91,7 +91,8 @@ struct DetailView: View {
             }
         }
         .onGeometryChange(for: CGSize.self) { $0.size } action: { viewport = $0 }
-        .background(AmbientBackground())
+        // Stremio gibi (3.30): yapımın görseli sayfanın sabit zemini, içerik üstünde kayar.
+        .background(BackdropBackground(path: model.detail?.backdropPath ?? ref.backdropPath))
         .navigationTitle(model.detail?.displayTitle ?? ref.title)
         .navigationBarTitleDisplayMode(.inline)
         .task { if model.detail == nil { await model.load(ref, store: store) } }
@@ -149,50 +150,22 @@ struct DetailView: View {
     @ViewBuilder
     private func content(_ d: TMDBDetail) -> some View {
         let full = model.full(d, ref.type)
-        VStack(alignment: .leading, spacing: wide ? Theme.s(32) : 20) {
-            header(d)
-            VStack(alignment: .leading, spacing: wide ? Theme.s(16) : 12) {
-                TitleLogo(path: d.logoPath, title: full.title, font: Theme.title(28), height: 88)
-                Text(meta(d)).font(Theme.mono(12)).foregroundStyle(Theme.textSecondary)
-                let badges = SeriesBadges.of(d)
-                if ref.type == .tv && !badges.isEmpty {
-                    ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 8) {
-                        ForEach(badges, id: \.self) { badge in
-                            Text(badge)
-                                .font(Theme.mono(11).weight(.semibold))
-                                .padding(.horizontal, 8)
-                                .padding(.vertical, 4)
-                                .background(Theme.accent.opacity(0.18), in: RoundedRectangle(cornerRadius: 6))
-                                .foregroundStyle(Theme.accent)
-                        }
-                    }
-                    }
+        VStack(alignment: .leading, spacing: wide ? Theme.s(32) : 22) {
+            // Görsel sayfanın sabit zemininde; üstte görselin açık kalan payı.
+            Color.clear.frame(height: topSpace)
+            if wide && ref.type == .tv {
+                // Geniş ekranda dizi: solda bilgiler, sağda sezon ve bölümler paneli.
+                HStack(alignment: .top, spacing: Theme.s(36)) {
+                    info(d, full).frame(maxWidth: Theme.s(600), alignment: .leading)
+                    seasons(d, full).frame(width: episodesPanelWidth)
                 }
-                if store.isHidden(full) {
-                    Label(L.hiddenNotice, systemImage: "eye.slash").font(Theme.body(13)).foregroundStyle(Theme.textSecondary)
-                }
-                if let tagline = d.tagline, !tagline.isEmpty {
-                    Text(tagline).font(Theme.body(15)).italic().foregroundStyle(Theme.textSecondary)
-                }
-                actions(d, full)
-                    .frame(maxWidth: wide ? Theme.s(560) : .infinity, alignment: .leading)
-                if !model.providers.isEmpty { providerRow }
-                if let overview = d.overview, !overview.isEmpty {
-                    Text(overview)
-                        .font(Theme.body(16))
-                        .lineSpacing(wide ? 4 : 2)
-                        .foregroundStyle(Theme.text)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .frame(maxWidth: wide ? Theme.s(820) : .infinity, alignment: .leading)
-                }
+                .padding(.horizontal, side)
+            } else {
+                info(d, full)
+                    .frame(maxWidth: wide ? Theme.s(760) : .infinity, alignment: .leading)
+                    .padding(.horizontal, side)
+                if ref.type == .tv { seasons(d, full).padding(.horizontal, side) }
             }
-            // iPad'de metin ve düğmeler okunur genişlikte kalır.
-            .frame(maxWidth: readableWidth, alignment: .leading)
-            .padding(.horizontal, side)
-            // Geniş ekranda ad ve düğmeler görselin alt kısmına biner (görsel tam görünür, sayfa sıkışmaz).
-            .padding(.top, wide ? -heroOverlap : 0)
-            if ref.type == .tv { seasons(d, full) }
             cast(d)
             // Ödüller ve gerçek hikâyesi (3.7, Android ile aynı).
             VStack(alignment: .leading, spacing: 20) {
@@ -213,29 +186,58 @@ struct DetailView: View {
         .padding(.bottom, 32)
     }
 
-    /// Üst görselin yüksekliği: iPhone'da 280; iPad/Mac'te görselin 16:9 oranı (kırpılmadan), pencerenin %75'ini geçmez.
-    private var heroHeight: CGFloat {
-        guard wide else { return 280 }
-        let width = viewport.width > 0 ? viewport.width : 900
-        let byRatio = width * 9 / 16
-        let cap = viewport.height > 0 ? viewport.height * 0.75 : byRatio
-        return max(320, min(byRatio, cap))
+    /// Ad, bilgi satırı, rozetler, eylemler, platformlar ve özet (Stremio'daki bilgi sütunu).
+    @ViewBuilder
+    private func info(_ d: TMDBDetail, _ full: MediaRef) -> some View {
+        VStack(alignment: .leading, spacing: wide ? Theme.s(16) : 12) {
+            TitleLogo(path: d.logoPath, title: full.title, font: Theme.title(30), height: wide ? Theme.s(96) : 80)
+            Text(meta(d)).font(Theme.mono(12)).foregroundStyle(Theme.text.opacity(0.8))
+            let badges = SeriesBadges.of(d)
+            if ref.type == .tv && !badges.isEmpty {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 8) {
+                        ForEach(badges, id: \.self) { badge in
+                            Text(badge)
+                                .font(Theme.mono(11).weight(.semibold))
+                                .padding(.horizontal, 8)
+                                .padding(.vertical, 4)
+                                .background(Theme.accent.opacity(0.18), in: RoundedRectangle(cornerRadius: 6))
+                                .foregroundStyle(Theme.accent)
+                        }
+                    }
+                }
+            }
+            if store.isHidden(full) {
+                Label(L.hiddenNotice, systemImage: "eye.slash").font(Theme.body(13)).foregroundStyle(Theme.textSecondary)
+            }
+            if let tagline = d.tagline, !tagline.isEmpty {
+                Text(tagline).font(Theme.body(15)).italic().foregroundStyle(Theme.textSecondary)
+            }
+            if let overview = d.overview, !overview.isEmpty {
+                Text(overview)
+                    .font(Theme.body(16))
+                    .lineSpacing(wide ? 4 : 3)
+                    .foregroundStyle(Theme.text.opacity(0.92))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            actions(d, full)
+                .frame(maxWidth: wide ? Theme.s(560) : .infinity, alignment: .leading)
+                .padding(.top, 4)
+            if !model.providers.isEmpty { providerRow }
+        }
     }
 
-    /// Ad ve düğmelerin görselin üstüne bindiği pay (geniş ekran).
-    private var heroOverlap: CGFloat { min(Theme.s(150), heroHeight * 0.3) }
+    /// Görselin açık kalan payı: iPhone'da 200, geniş ekranda pencerenin yaklaşık üçte biri.
+    private var topSpace: CGFloat {
+        guard wide else { return 200 }
+        let height = viewport.height > 0 ? viewport.height : 800
+        return max(Theme.s(180), height * 0.34)
+    }
 
-    private func header(_ d: TMDBDetail) -> some View {
-        let height = heroHeight
-        return BackdropImage(url: TMDBImage.backdrop(d.backdropPath), height: height)
-            // Görsel alta doğru saydamlaşır: arkadaki ortam zemini görünür (düz renge kararmaz).
-            .mask(
-                LinearGradient(
-                    stops: [.init(color: .black, location: 0), .init(color: .black, location: 0.45), .init(color: .black.opacity(0.35), location: 0.8), .init(color: .clear, location: 1)],
-                    startPoint: .top, endPoint: .bottom
-                )
-            )
-            .frame(height: height)
+    /// Sezon ve bölümler paneli (geniş ekran): pencerenin %42'sini geçmez.
+    private var episodesPanelWidth: CGFloat {
+        let width = viewport.width > 0 ? viewport.width : 1100
+        return min(Theme.s(460), width * 0.42)
     }
 
     private func meta(_ d: TMDBDetail) -> String {
@@ -399,87 +401,89 @@ struct DetailView: View {
         return SourcesRoute(ref: full, imdbId: d.imdb, season: next.season, episode: next.episode, auto: true)
     }
 
+    /// Sezon ve bölümler: cam panel; üstte sezon seçici (Stremio gibi açılır menü), sezon işaretleme ve indirme.
     @ViewBuilder
     private func seasons(_ d: TMDBDetail, _ full: MediaRef) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
-            SectionTitle(text: L.seasons, inset: false).padding(.horizontal, side)
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 8) {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(spacing: 10) {
+                Menu {
                     ForEach(d.regularSeasons) { s in
                         Button {
                             Task { await model.loadSeason(ref.tmdbId, s.seasonNumber) }
                         } label: {
-                            Text(L.season(s.seasonNumber))
-                                .font(Theme.body(14))
-                                .padding(.horizontal, 14)
-                                .padding(.vertical, 8)
-                                .background(model.season == s.seasonNumber ? Theme.accent : Theme.glassHigh, in: Capsule())
-                                .foregroundStyle(model.season == s.seasonNumber ? Theme.onAccent : Theme.text)
+                            if model.season == s.seasonNumber {
+                                Label(L.season(s.seasonNumber), systemImage: "checkmark")
+                            } else {
+                                Text(L.season(s.seasonNumber))
+                            }
                         }
-                        .buttonStyle(.plain)
-                    }
-                }
-                .padding(.horizontal, side)
-            }
-            let seasonAired = seasonEpisodes(model.season)
-            if !seasonAired.isEmpty {
-                let watchedAll = seasonAired.allSatisfy { store.watchedEpisodes(ref.tmdbId).contains($0) }
-                Menu {
-                    if watchedAll {
-                        Button(role: .destructive) { store.unmarkSeason(full, season: model.season) } label: {
-                            Label(L.unmarkSeason, systemImage: "xmark.circle")
-                        }
-                    } else {
-                        Button {
-                            store.markEpisodes(full, seasonAired, imdbId: d.imdb, at: Date())
-                            store.refreshSeriesStatus(full, aired: model.aired())
-                        } label: { Label(L.markSeason, systemImage: "checkmark.circle") }
-                        Button {
-                            dating = WatchDateTarget(title: L.season(model.season), episodes: seasonAired)
-                        } label: { Label(L.markWatchedOnDate, systemImage: "calendar") }
                     }
                 } label: {
-                    Label(watchedAll ? L.seasonWatched : L.markSeason, systemImage: watchedAll ? "checkmark.circle.fill" : "checkmark.circle")
-                        .font(Theme.body(14).weight(.semibold))
-                        .padding(.horizontal, 14)
-                        .padding(.vertical, 8)
-                        .background(Theme.glassHigh, in: Capsule())
-                        .foregroundStyle(watchedAll ? Theme.accent : Theme.text)
-                }
-                .padding(.horizontal, side)
-            }
-            if let job = downloads.seasonJob {
-                HStack(spacing: 8) {
-                    ProgressView().tint(Theme.accent)
-                    Text(L.downloadSeasonProgress(job.done, job.total)).font(Theme.body(13)).foregroundStyle(Theme.textSecondary)
-                }
-                .padding(.horizontal, side)
-            } else if !model.loadingEpisodes, d.imdb?.isEmpty == false, !seasonToDownload.isEmpty {
-                Button { confirmSeason = true } label: {
-                    Label(L.downloadSeason, systemImage: "arrow.down.circle")
-                        .font(Theme.body(14).weight(.semibold))
-                        .padding(.horizontal, 14)
-                        .padding(.vertical, 8)
-                        .background(Theme.glassHigh, in: Capsule())
-                        .foregroundStyle(Theme.text)
-                }
-                .buttonStyle(.plain)
-                .padding(.horizontal, side)
-                .confirmationDialog(L.downloadSeasonConfirm(model.season, seasonToDownload.count), isPresented: $confirmSeason, titleVisibility: .visible) {
-                    Button(L.downloadSeasonCount(seasonToDownload.count)) { downloadSeason(d, full, onlyUnwatched: false) }
-                    // İzlenen bölümler hariç (yalnız izlenmemişler).
-                    let unwatched = seasonToDownload.filter { !store.watchedEpisodes(ref.tmdbId).contains(EpisodeRef(season: $0.seasonNumber, episode: $0.episodeNumber)) }.count
-                    if unwatched > 0 && unwatched < seasonToDownload.count {
-                        Button(L.downloadUnwatchedCount(unwatched)) { downloadSeason(d, full, onlyUnwatched: true) }
+                    HStack(spacing: 6) {
+                        Text(L.season(model.season)).font(Theme.title(20))
+                        Image(systemName: "chevron.down").font(.system(size: Theme.s(12), weight: .semibold))
                     }
-                    Button(L.cancel, role: .cancel) {}
+                    .foregroundStyle(Theme.text)
+                }
+                Spacer(minLength: 0)
+                Text(L.episodesCount(model.episodes.count)).font(Theme.mono(11)).foregroundStyle(Theme.textSecondary)
+            }
+            HStack(spacing: 8) {
+                let seasonAired = seasonEpisodes(model.season)
+                if !seasonAired.isEmpty {
+                    let watchedAll = seasonAired.allSatisfy { store.watchedEpisodes(ref.tmdbId).contains($0) }
+                    Menu {
+                        if watchedAll {
+                            Button(role: .destructive) { store.unmarkSeason(full, season: model.season) } label: {
+                                Label(L.unmarkSeason, systemImage: "xmark.circle")
+                            }
+                        } else {
+                            Button {
+                                store.markEpisodes(full, seasonAired, imdbId: d.imdb, at: Date())
+                                store.refreshSeriesStatus(full, aired: model.aired())
+                            } label: { Label(L.markSeason, systemImage: "checkmark.circle") }
+                            Button {
+                                dating = WatchDateTarget(title: L.season(model.season), episodes: seasonAired)
+                            } label: { Label(L.markWatchedOnDate, systemImage: "calendar") }
+                        }
+                    } label: {
+                        Label(watchedAll ? L.seasonWatched : L.markSeason, systemImage: watchedAll ? "checkmark.circle.fill" : "checkmark.circle")
+                            .font(Theme.body(13).weight(.semibold))
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 7)
+                            .background(Theme.glassHigh, in: Capsule())
+                            .foregroundStyle(watchedAll ? Theme.accent : Theme.text)
+                    }
+                }
+                if let job = downloads.seasonJob {
+                    ProgressView().tint(Theme.accent)
+                    Text(L.downloadSeasonProgress(job.done, job.total)).font(Theme.body(12)).foregroundStyle(Theme.textSecondary)
+                } else if !model.loadingEpisodes, d.imdb?.isEmpty == false, !seasonToDownload.isEmpty {
+                    Button { confirmSeason = true } label: {
+                        Label(L.downloadSeason, systemImage: "arrow.down.circle")
+                            .font(Theme.body(13).weight(.semibold))
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 7)
+                            .background(Theme.glassHigh, in: Capsule())
+                            .foregroundStyle(Theme.text)
+                    }
+                    .buttonStyle(.plain)
+                    .confirmationDialog(L.downloadSeasonConfirm(model.season, seasonToDownload.count), isPresented: $confirmSeason, titleVisibility: .visible) {
+                        Button(L.downloadSeasonCount(seasonToDownload.count)) { downloadSeason(d, full, onlyUnwatched: false) }
+                        // İzlenen bölümler hariç (yalnız izlenmemişler).
+                        let unwatched = seasonToDownload.filter { !store.watchedEpisodes(ref.tmdbId).contains(EpisodeRef(season: $0.seasonNumber, episode: $0.episodeNumber)) }.count
+                        if unwatched > 0 && unwatched < seasonToDownload.count {
+                            Button(L.downloadUnwatchedCount(unwatched)) { downloadSeason(d, full, onlyUnwatched: true) }
+                        }
+                        Button(L.cancel, role: .cancel) {}
+                    }
                 }
             }
             if model.loadingEpisodes {
                 ProgressView().tint(Theme.accent).frame(maxWidth: .infinity).padding()
             }
             let watched = store.watchedEpisodes(ref.tmdbId)
-            LazyVStack(spacing: 10) {
+            LazyVStack(spacing: 6) {
                 ForEach(model.episodes) { e in
                     EpisodeRow(
                         episode: e,
@@ -505,9 +509,9 @@ struct DetailView: View {
                     }
                 }
             }
-            .frame(maxWidth: readableWidth, alignment: .leading)
-            .padding(.horizontal, side)
         }
+        .padding(Theme.s(16))
+        .glassCard(radius: Theme.s(22))
     }
 
     @ViewBuilder
@@ -550,7 +554,7 @@ struct DetailView: View {
     }
 }
 
-/// Bölüm satırı: görsel, kod ve ad; dokununca kaynaklar, sağdaki işaretle izlendi.
+/// Bölüm satırı (Stremio gibi): geniş kare, kod ve süre, ad, kısa özet; dokununca kaynaklar, sağdaki işaretle izlendi.
 struct EpisodeRow: View {
     let episode: TMDBEpisode
     let watched: Bool
@@ -558,33 +562,53 @@ struct EpisodeRow: View {
     let route: SourcesRoute
     let onToggle: (Bool) -> Void
 
+    private var stillWidth: CGFloat { PosterSize.mac(136) }
+
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
             NavigationLink(value: route) {
                 HStack(alignment: .top, spacing: 12) {
-                    RemoteImage(url: TMDBImage.still(episode.stillPath)) { image in
-                        image.resizable().aspectRatio(contentMode: .fill)
-                    } placeholder: {
-                        Theme.surfaceHigh
+                    ZStack(alignment: .bottomLeading) {
+                        RemoteImage(url: TMDBImage.still(episode.stillPath)) { image in
+                            image.resizable().aspectRatio(contentMode: .fill)
+                        } placeholder: {
+                            Theme.glassHigh
+                        }
+                        .frame(width: stillWidth, height: stillWidth * 9 / 16)
+                        .clipped()
+                        Text(episodeCode(episode.seasonNumber, episode.episodeNumber))
+                            .font(Theme.mono(10).weight(.semibold))
+                            .padding(.horizontal, 5)
+                            .padding(.vertical, 2)
+                            .background(Color.black.opacity(0.55), in: RoundedRectangle(cornerRadius: 4))
+                            .foregroundStyle(Theme.text)
+                            .padding(5)
                     }
-                    .frame(width: PosterSize.mac(128), height: PosterSize.mac(72))
-                    .clipShape(RoundedRectangle(cornerRadius: 8))
+                    .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                     .opacity(watched ? 0.5 : 1)
-                    VStack(alignment: .leading, spacing: 4) {
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(episode.name ?? "").font(Theme.body(15).weight(.medium)).foregroundStyle(Theme.text).lineLimit(2)
                         HStack(spacing: 6) {
-                            Text(episodeCode(episode.seasonNumber, episode.episodeNumber)).font(Theme.mono(12)).foregroundStyle(Theme.accent)
+                            if let runtime = episode.runtime, runtime > 0 {
+                                Text(durationText(minutes: runtime))
+                            }
+                            if let date = episode.airDate, !date.isEmpty, !episode.hasAired {
+                                Text(date)
+                            }
                             if downloaded {
-                                Image(systemName: "arrow.down.circle.fill").font(.system(size: Theme.s(12))).foregroundStyle(Theme.accent)
+                                Image(systemName: "arrow.down.circle.fill").foregroundStyle(Theme.accent)
                                     .accessibilityLabel(L.downloadDone)
                             }
                         }
-                        Text(episode.name ?? "").font(Theme.body(15)).foregroundStyle(Theme.text).lineLimit(2)
-                        if let runtime = episode.runtime, runtime > 0 {
-                            Text(durationText(minutes: runtime)).font(Theme.mono(11)).foregroundStyle(Theme.textSecondary)
+                        .font(Theme.mono(11))
+                        .foregroundStyle(Theme.textSecondary)
+                        if let overview = episode.overview, !overview.isEmpty {
+                            Text(overview).font(Theme.body(12)).foregroundStyle(Theme.textSecondary).lineLimit(2)
                         }
                     }
                     Spacer(minLength: 0)
                 }
+                .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .disabled(!episode.hasAired)
@@ -596,6 +620,8 @@ struct EpisodeRow: View {
             .buttonStyle(.plain)
             .accessibilityLabel(watched ? L.markUnwatched : L.markWatched)
         }
+        .padding(8)
+        .background(watched ? Color.clear : Theme.glass.opacity(0.5), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
     }
 }
 

@@ -62,6 +62,10 @@ struct SourcesView: View {
 
     var body: some View {
         List {
+            // Stremio gibi (3.30): üstte yapımın adı ve bölümü, arkada görseli.
+            header
+                .listRowBackground(Color.clear)
+                .listRowSeparator(.hidden)
             if model.loading {
                 HStack(spacing: 12) {
                     ProgressView().tint(Theme.accent)
@@ -127,7 +131,7 @@ struct SourcesView: View {
         }
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
-        .background(AmbientBackground())
+        .background(BackdropBackground(path: route.ref.backdropPath))
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
         .task {
@@ -146,8 +150,11 @@ struct SourcesView: View {
         } label: {
             SourceRow(candidate: candidate)
         }
+        .buttonStyle(.plain)
         .disabled(candidate.playableURL == nil)
         .listRowBackground(Color.clear)
+        .listRowSeparator(.hidden)
+        .listRowInsets(EdgeInsets(top: 5, leading: Theme.gutter, bottom: 5, trailing: Theme.gutter))
         .swipeActions(edge: .trailing) {
             if downloadable(candidate) {
                 Button { download(candidate) } label: { Label(L.download, systemImage: "arrow.down.circle") }
@@ -164,6 +171,25 @@ struct SourcesView: View {
                 }
             }
         }
+    }
+
+    /// Yapımın adı, bölüm kodu ve adı.
+    private var header: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(route.ref.title).font(Theme.title(26)).tracking(-0.4).foregroundStyle(Theme.text).lineLimit(2)
+            if let s = route.season, let e = route.episode {
+                HStack(spacing: 8) {
+                    Text(episodeCode(s, e)).font(Theme.mono(13).weight(.semibold)).foregroundStyle(Theme.accent)
+                    if let name = route.episodeTitle, !name.isEmpty {
+                        Text(name).font(Theme.body(15)).foregroundStyle(Theme.text.opacity(0.85)).lineLimit(1)
+                    }
+                }
+            } else if let year = route.ref.year {
+                Text(String(year)).font(Theme.mono(13)).foregroundStyle(Theme.textSecondary)
+            }
+        }
+        .padding(.top, 8)
+        .padding(.bottom, 4)
     }
 
     private var title: String {
@@ -223,35 +249,54 @@ struct SourcesView: View {
     }
 }
 
+/// Kaynak satırı (Stremio gibi): solda eklenti ve çözünürlük, ortada kaynağın adı ve özellikleri, sağda oynat.
 struct SourceRow: View {
     let candidate: StreamCandidate
 
+    private var playable: Bool { candidate.playableURL != nil }
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: 8) {
+        HStack(alignment: .center, spacing: 14) {
+            VStack(alignment: .leading, spacing: 6) {
+                Text(candidate.addonName)
+                    .font(Theme.body(13).weight(.semibold))
+                    .foregroundStyle(Theme.text)
+                    .lineLimit(2)
                 Text(candidate.info.resolutionLabel)
                     .font(Theme.mono(12).weight(.semibold))
                     .padding(.horizontal, 8)
                     .padding(.vertical, 3)
                     .background(Theme.accent.opacity(candidate.info.resolution >= 1080 ? 1 : 0.5), in: RoundedRectangle(cornerRadius: 6))
                     .foregroundStyle(Theme.onAccent)
-                if candidate.info.cached {
-                    Text(L.cached).font(Theme.mono(11)).foregroundStyle(Theme.accent)
-                }
-                ForEach(candidate.info.tags, id: \.self) { tag in
-                    Text(tag).font(Theme.mono(11)).foregroundStyle(Theme.textSecondary)
-                }
-                Spacer()
-                if let size = candidate.info.sizeGB {
-                    Text(String(format: "%.1f GB", size)).font(Theme.mono(12)).foregroundStyle(Theme.textSecondary)
-                }
             }
-            Text(candidate.info.torrentOnly ? L.sourceTorrentOnly : (candidate.stream.title ?? candidate.stream.description ?? candidate.stream.name ?? ""))
-                .font(Theme.body(13))
-                .foregroundStyle(candidate.playableURL == nil ? Theme.textSecondary : Theme.text)
-                .lineLimit(3)
-            Text(candidate.addonName).font(Theme.body(11)).foregroundStyle(Theme.textSecondary)
+            .frame(width: Theme.s(96), alignment: .leading)
+            VStack(alignment: .leading, spacing: 6) {
+                Text(candidate.info.torrentOnly ? L.sourceTorrentOnly : (candidate.stream.title ?? candidate.stream.description ?? candidate.stream.name ?? ""))
+                    .font(Theme.body(13))
+                    .foregroundStyle(playable ? Theme.text : Theme.textSecondary)
+                    .lineLimit(3)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                HStack(spacing: 8) {
+                    if candidate.info.cached {
+                        Label(L.cached, systemImage: "bolt.fill").font(Theme.mono(11)).foregroundStyle(Theme.accent)
+                    }
+                    ForEach(candidate.info.tags, id: \.self) { tag in
+                        Text(tag).font(Theme.mono(11)).foregroundStyle(Theme.textSecondary)
+                    }
+                    if let size = candidate.info.sizeGB {
+                        Text(String(format: "%.1f GB", size)).font(Theme.mono(11)).foregroundStyle(Theme.textSecondary)
+                    }
+                }
+                .lineLimit(1)
+            }
+            Image(systemName: "play.fill")
+                .font(.system(size: Theme.s(13), weight: .semibold))
+                .foregroundStyle(playable ? Theme.onAccent : Theme.textSecondary)
+                .frame(width: Theme.s(36), height: Theme.s(36))
+                .background(playable ? Theme.accent : Theme.glassHigh, in: Circle())
         }
-        .padding(.vertical, 6)
+        .padding(14)
+        .glassCard(radius: 18)
+        .contentShape(RoundedRectangle(cornerRadius: 18))
     }
 }
