@@ -277,6 +277,8 @@ ileri sarma bellekten), hız `PlayerModel.applyRate` ile 0,25'lik adımlarla ve 
 (yeni ses eskisinin ucuna denk gelir; 2x'te ses görüntünün ~0,18 sn gerisinde). Hızlıyken sarma 1x'te yapılır, oynayınca hıza dönülür
 (`restoreRate`). `player.rate`'i ya da `currentAudioPlaybackDelay`'i doğrudan değiştirme. Ölçüm (Linux libvlc 3.0.20 + iOS ses çıkışı mantığını
 taklit eden modül): hız değişiminde 18/18 kesintisiz, ±10 sn ~0,7 sn → ~0,03 sn; tampon doluyken 10 sn geri ağdan gelir (~0,4 sn).
+Çift dokunuş (kullanıcı isteği; Android'de zaten vardı): görüntünün soluna 10 sn geri, sağına 10 sn ileri; art arda dokunuş eklenir
+(`Features/Player/DoubleTapSeek.swift`, testli). Tek dokunuş 0,28 sn beklenip denetimleri açar/kapatır.
 Hesap ve sunucu yok; veri cihazda tek JSON (`LibraryStore`).
 
 ## Kurallar (Android ile aynı)

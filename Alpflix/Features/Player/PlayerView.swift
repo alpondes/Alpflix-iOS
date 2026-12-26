@@ -45,6 +45,9 @@ struct PlayerView: View {
     /// ±10 sn göstergesi (toplam saniye).
     @State private var seekFlash: Int?
     @State private var flashTask: Task<Void, Never>?
+    @State private var doubleTap = DoubleTapSeek()
+    /// Tek dokunuş, ikincisi gelmezse uygulanır.
+    @State private var tapTask: Task<Void, Never>?
     @GestureState private var pinch: CGFloat = 1
 
     init(request: PlayRequest) {
@@ -74,7 +77,8 @@ struct PlayerView: View {
             GeometryReader { geo in
                 Color.clear
                     .contentShape(Rectangle())
-                    .onTapGesture { toggleControls() }
+                    // Tek dokunuş: denetimler; çift dokunuş: solda 10 sn geri, sağda 10 sn ileri.
+                    .onTapGesture { point in tapped(DoubleTapSeek.side(x: point.x, width: geo.size.width)) }
                     // Solda yukarı/aşağı: parlaklık; sağda: ses.
                     .gesture(
                         DragGesture(minimumDistance: 14)
@@ -708,6 +712,18 @@ struct PlayerView: View {
             Text(label).font(Theme.mono(11)).foregroundStyle(Theme.textSecondary).frame(width: 110, alignment: .leading)
             Text(parts.compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ").ifEmpty("—"))
                 .font(Theme.mono(11)).foregroundStyle(Theme.text)
+        }
+    }
+
+    private func tapped(_ side: DoubleTapSeek.Side) {
+        tapTask?.cancel()
+        if let seconds = doubleTap.tap(side) {
+            jumpWithFlash(seconds)
+            return
+        }
+        tapTask = Task {
+            try? await Task.sleep(for: .seconds(DoubleTapSeek.singleTapDelay))
+            if !Task.isCancelled { toggleControls() }
         }
     }
 
