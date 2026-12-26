@@ -38,6 +38,7 @@ jobs:
           xcodebuild -version
           xcodegen generate
           pod install --repo-update
+          for B in $(find Pods/MobileVLCKit -name MobileVLCKit -type f); do echo "GECICI $B: $(strings - "$B" | grep -cE '^prefetch-(buffer|read)-size$') prefetch, $(strings - "$B" | grep -oE '3\.0\.[0-9]+[-a-zA-Z0-9.]*' | sort | uniq -c | sort -rn | head -2 | tr '\n' ' ')"; done
 
       # Ekran görüntülerinde gerçek içerik (afiş, öne çıkan alan) görünsün diye TMDB anahtarı; yalnız bu derlemede.
       - name: TMDB anahtarı

@@ -270,6 +270,13 @@ yenilendi, sezon tarihi belli/değişti, iptal, final, geri dönüyor; takip edi
 profil başına `<profil>.news.json`; ana sayfa açılınca 4 sn sonra, dizi 12 saatte, kişi günde bir, en çok 3 istek; en çok 100 haber. Ana sayfada zil
 (`NewsBellButton`, okunmamış sayısı) → `NewsView` (cam kartlar, tür çipi, göreli zaman, okundu/temizle). Seçili sekmeye yeniden basınca yığını köke
 döner, kök sayfanın kaydırma yeri korunur (`AppNavigation.select`, `paths`; ⌘1–5 de). Simülatörde `-alpflixOpen news`.
+3.38 (kullanıcı isteği: 2x'e geçince, 2x'ten dönünce ve ±10 sn'de ses kesilmesin): `Features/Player/SmoothPlayback.swift` (testli).
+Neden: VLC 3 hız değişince önceden hazırladığı sesi atıp araya sessizlik koyar; süresi `network-caching` ile orantılı (3000 ms'de 2x'e
+geçerken ~1 sn, dönerken ~1,6 sn). Çözüm: `network-caching` 300 ms, ağ dalgalanması için VLC `prefetch` tamponu (iPhone/iPad 96 MB, Mac 192 MB;
+ileri sarma bellekten), hız `PlayerModel.applyRate` ile 0,25'lik adımlarla ve aynı anda ses gecikmesi `360 ms × (hız − 1)` ile değişir
+(yeni ses eskisinin ucuna denk gelir; 2x'te ses görüntünün ~0,18 sn gerisinde). Hızlıyken sarma 1x'te yapılır, oynayınca hıza dönülür
+(`restoreRate`). `player.rate`'i ya da `currentAudioPlaybackDelay`'i doğrudan değiştirme. Ölçüm (Linux libvlc 3.0.20 + iOS ses çıkışı mantığını
+taklit eden modül): hız değişiminde 18/18 kesintisiz, ±10 sn ~0,7 sn → ~0,03 sn; tampon doluyken 10 sn geri ağdan gelir (~0,4 sn).
 Hesap ve sunucu yok; veri cihazda tek JSON (`LibraryStore`).
 
 ## Kurallar (Android ile aynı)

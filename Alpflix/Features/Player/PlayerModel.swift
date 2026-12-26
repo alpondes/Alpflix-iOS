@@ -38,6 +38,9 @@ final class PlayerModel: ObservableObject {
     /// Art arda ±10 sn basışları için son hedef ve zamanı.
     @ObservationIgnored private var jumpTarget: Int64 = 0
     @ObservationIgnored private var lastJumpAt = Date.distantPast
+    /// VLC'ye şu an uygulanmış hız (sarma sırasında kısa süre 1x; bkz. `restoreRate`).
+    @ObservationIgnored private var appliedRate: Float = 1
+    @ObservationIgnored private var rateTask: Task<Void, Never>?
     var lengthMs: Int64 = 0
     var audioTracks: [TrackChoice] = []
     var subtitleTracks: [TrackChoice] = []
@@ -128,6 +131,7 @@ final class PlayerModel: ObservableObject {
         // Kullanıcı kapattı (çökmedi): koruma kalkar.
         if lookArmed { disarmLook() }
         countdownTask?.cancel()
+        rateTask?.cancel()
         saveProgress(force: true)
         timer?.invalidate()
         timer = nil
@@ -167,8 +171,7 @@ final class PlayerModel: ObservableObject {
         applyNightEqualizer()
         adjustPending = true
         armLook()
-        player.play()
-        player.currentAudioPlaybackDelay = audioDelayMs * 1000
+        startPlayer(atMs: request.startMs)
         Task { await loadExtras(request) }
     }
 
@@ -376,7 +379,11 @@ final class PlayerModel: ObservableObject {
         let target = max(0, lengthMs > 0 ? min(ms, lengthMs) : ms)
         // Arayüz hemen yeni konumu gösterir (sarma çubuğu geri sıçramaz).
         timeMs = target
+        // VLC hızlıyken sarınca sesi uzun süre keser: 1x'te sarılır, oynayınca hıza dönülür.
+        let settle = wantedRate > 1 || rateTask != nil
+        if wantedRate > 1 { applyRate(1) }
         player.time = VLCTime(int: Int32(clamping: target))
+        if settle { restoreRate(afterMs: target, timeout: 4) }
     }
 
     /// ±N sn: art arda basışlar birikir (her basış bir önceki hedefin üstüne eklenir), oynatma durmaz (3.33).
@@ -391,7 +398,57 @@ final class PlayerModel: ObservableObject {
 
     func setRate(_ value: Float) {
         rate = value
-        player.rate = value
+        changeRate()
+    }
+
+    /// Kullanıcının istediği hız (basılı tutunca en az 2x).
+    private var wantedRate: Float { boosting ? max(2, rate) : rate }
+
+    /// Hız düğmesi ya da basılı tutma: hemen uygulanır; sarma sürüyorsa sarma bitince.
+    private func changeRate() {
+        if rateTask == nil { applyRate(wantedRate) }
+    }
+
+    /// Hızı ses kesilmeden değiştirir: ses saati aynı anda kaydırılır (`SmoothPlayback`).
+    private func applyRate(_ target: Float) {
+        for value in SmoothPlayback.rates(from: appliedRate, to: target) {
+            player.rate = value
+            player.currentAudioPlaybackDelay = SmoothPlayback.audioDelayMs(user: audioDelayMs, rate: value) * 1000
+        }
+        appliedRate = target
+    }
+
+    /// Yeni medya 1x'te başlar, oynayınca seçili hıza geçer.
+    private func startPlayer(atMs start: Int64) {
+        rateTask?.cancel()
+        rateTask = nil
+        appliedRate = 1
+        player.rate = 1
+        player.play()
+        player.currentAudioPlaybackDelay = audioDelayMs * 1000
+        if wantedRate != 1 { restoreRate(afterMs: start, timeout: 60) }
+    }
+
+    /// Sarma ya da açılıştan sonra oynatma hedefin yanında ilerlemeye başlayınca istenen hız geri verilir
+    /// (duraklatılmışken beklenir).
+    private func restoreRate(afterMs target: Int64, timeout: TimeInterval) {
+        rateTask?.cancel()
+        rateTask = Task { [weak self] in
+            var deadline = Date().addingTimeInterval(timeout)
+            var last: Int64 = -1
+            var moves = 0
+            while moves < 2 && Date() < deadline {
+                try? await Task.sleep(for: .milliseconds(100))
+                guard !Task.isCancelled, let self else { return }
+                if self.player.state == .paused { deadline = Date().addingTimeInterval(timeout) }
+                let now = Int64(self.player.time.intValue)
+                if now > 0 && now != last && abs(now - target) < 5_000 { moves += 1 }
+                last = now
+            }
+            guard !Task.isCancelled, let self else { return }
+            self.rateTask = nil
+            self.applyRate(self.wantedRate)
+        }
     }
 
     func selectAudio(_ id: Int32) {
@@ -410,13 +467,13 @@ final class PlayerModel: ObservableObject {
     /// Ses gecikmesi (±3 sn, 50 ms adım); VLC mikrosaniye ister.
     func setAudioDelay(_ ms: Int) {
         audioDelayMs = max(-3_000, min(3_000, ms))
-        player.currentAudioPlaybackDelay = audioDelayMs * 1000
+        player.currentAudioPlaybackDelay = SmoothPlayback.audioDelayMs(user: audioDelayMs, rate: appliedRate) * 1000
     }
 
     /// Oynayan adres için VLC medyası: önbellek, gece modu sıkıştırıcısı, görüntü stüdyosu filtreleri.
     private func makeMedia(startMs: Int64) -> VLCMedia {
         let media = VLCMedia(url: request.url)
-        media.addOption(":network-caching=3000")
+        for option in SmoothPlayback.mediaOptions(mac: Platform.isMac) { media.addOption(option) }
         // Gece modu: VLC'nin sıkıştırıcısı (modül yoksa VLC filtreyi atlayıp oynatmaya devam eder).
         if nightMode {
             media.addOption(":audio-filter=compressor")
@@ -492,10 +549,8 @@ final class PlayerModel: ObservableObject {
         applyNightEqualizer()
         adjustPending = true
         armLook()
-        player.play()
-        player.currentAudioPlaybackDelay = audioDelayMs * 1000
+        startPlayer(atMs: position)
         player.currentVideoSubTitleDelay = subtitleDelayMs * 1000
-        if rate != 1 { player.rate = rate }
         for url in slaves { _ = player.addPlaybackSlave(url, type: .subtitle, enforce: false) }
     }
 
@@ -583,7 +638,7 @@ final class PlayerModel: ObservableObject {
     func setBoost(_ on: Bool) {
         guard on != boosting else { return }
         boosting = on
-        player.rate = on ? max(2, rate) : rate
+        changeRate()
     }
 
     /// VLC ses düzeyi (0–200; 100 üstü yükseltme).
