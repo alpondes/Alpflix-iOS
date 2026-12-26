@@ -241,6 +241,11 @@ makinesi, zaman makinesi ve ödül arşivi/yapım sayfası ödülleri kaldırıl
 (`jump`, `seek` arayüzü hemen günceller), "+10 sn" göstergesi, 2x ve atlama düğmesi yaylı geçiş; denetimler gizliyken imleç gizli
 (`PointerHidden`: pencereye `UIPointerInteraction`, `.hidden()`; `pointerVisibility` iOS'ta yok). Dokunma alanları en az 44 pt
 (oynatıcı düğmeleri, bölüm işareti, üst düğmeler, sarma çubuğu 32).
+3.34 (kullanıcı isteği: diğer ekranlar yeni tarzda): ortak parçalar `Components/Glass.swift` — `PageHeader` (büyük başlık, alt satır, sağda
+cam düğmeler), `GlassTile` (turuncu tonlu `IconBadge` + ad + ok, en az 60 pt, cam), `BadgeLabelStyle` (liste/form `Label` simgesi rozette, en az
+44 pt). Kütüphane ve Keşfet: gezinme çubuğu gizli, `PageHeader`; Kütüphane kısayolları `GlassTile`, durum hapları sayılı; Keşfet'te cam film/dizi
+seçici, Platformlar başlıkta. Kişi sayfası: en popüler yapımın görseli zemin (`BackdropBackground`), büyük fotoğraf, ad Fraunces, takip 44 pt,
+biyografi 4 satır cam kartta. Ayarlar ve Takvim `BadgeLabelStyle`, Ayarlar ve Arama büyük başlık, Arama boş durumu rozetli.
 Hesap ve sunucu yok; veri cihazda tek JSON (`LibraryStore`).
 
 ## Kurallar (Android ile aynı)

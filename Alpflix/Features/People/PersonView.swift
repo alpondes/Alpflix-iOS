@@ -18,7 +18,8 @@ struct PersonView: View {
                 ProgressView().tint(Theme.accent).padding(.top, 120).frame(maxWidth: .infinity)
             }
         }
-        .background(AmbientBackground())
+        // Yeni tarz (3.34): kişinin en bilinen yapımının görseli sayfa zemini (yapım sayfasındaki gibi).
+        .background(BackdropBackground(path: person.flatMap(heroBackdrop)))
         .navigationTitle(person?.name ?? "")
         .navigationBarTitleDisplayMode(.inline)
         .task { if person == nil { await load() } }
@@ -47,6 +48,14 @@ struct PersonView: View {
         .sorted { ($0.date ?? "9999") > ($1.date ?? "9999") }
     }
 
+    /// Zemin görseli: en popüler, görseli olan yapım.
+    private func heroBackdrop(_ p: TMDBPerson) -> String? {
+        ((p.combinedCredits?.cast ?? []) + (p.combinedCredits?.crew ?? []))
+            .filter { $0.backdropPath != nil }
+            .max { ($0.popularity ?? 0) < ($1.popularity ?? 0) }?
+            .backdropPath
+    }
+
     private func isWatched(_ ref: MediaRef) -> Bool {
         ref.type == .movie ? store.isMovieWatched(ref.tmdbId) : !store.watchedEpisodes(ref.tmdbId).isEmpty
     }
@@ -56,17 +65,19 @@ struct PersonView: View {
         let list = works(p)
         let released = list.filter { credit in dateOf(credit.date).map { $0 <= Date() } ?? false }
         let watched = released.filter { credit in credit.ref.map(isWatched) ?? false }.count
-        VStack(alignment: .leading, spacing: 18) {
-            HStack(alignment: .top, spacing: 16) {
+        VStack(alignment: .leading, spacing: Theme.s(22)) {
+            Color.clear.frame(height: Theme.s(120))
+            HStack(alignment: .bottom, spacing: 18) {
                 RemoteImage(url: TMDBImage.profile(p.profilePath)) { image in
                     image.resizable().aspectRatio(contentMode: .fill)
                 } placeholder: {
                     Theme.surfaceHigh
                 }
-                .frame(width: PosterSize.mac(110), height: PosterSize.mac(150))
-                .clipShape(RoundedRectangle(cornerRadius: Theme.posterRadius))
+                .frame(width: PosterSize.mac(124), height: PosterSize.mac(170))
+                .clipShape(RoundedRectangle(cornerRadius: Theme.posterRadius, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: Theme.posterRadius, style: .continuous).strokeBorder(Color.white.opacity(0.12), lineWidth: 1))
                 VStack(alignment: .leading, spacing: 8) {
-                    Text(p.name).font(Theme.title(24)).foregroundStyle(Theme.text)
+                    Text(p.name).font(Theme.titleSerif(30)).foregroundStyle(Theme.text).lineLimit(2).minimumScaleFactor(0.8)
                     if let line = lifeLine(p) {
                         Text(line).font(Theme.body(13)).foregroundStyle(Theme.textSecondary)
                     }
@@ -82,9 +93,9 @@ struct PersonView: View {
                     } label: {
                         Label(following ? L.following : L.follow, systemImage: following ? "checkmark" : "plus")
                             .font(Theme.body(14).weight(.semibold))
-                            .padding(.horizontal, 14)
-                            .padding(.vertical, 8)
-                            .background(following ? Theme.surfaceHigh : Theme.accent, in: Capsule())
+                            .padding(.horizontal, 18)
+                            .frame(minHeight: 44)
+                            .background(following ? Theme.glassHigh : Theme.accent, in: Capsule())
                             .foregroundStyle(following ? Theme.text : Theme.onAccent)
                     }
                     .buttonStyle(.plain)
@@ -95,8 +106,12 @@ struct PersonView: View {
                 Text(bio)
                     .font(Theme.body(15))
                     .foregroundStyle(Theme.text)
-                    .lineLimit(showBio ? nil : 5)
-                    .onTapGesture { showBio.toggle() }
+                    .lineSpacing(3)
+                    .lineLimit(showBio ? nil : 4)
+                    .frame(maxWidth: Theme.s(820), alignment: .leading)
+                    .padding(16)
+                    .glassCard(radius: 18)
+                    .onTapGesture { withAnimation(.easeOut(duration: 0.2)) { showBio.toggle() } }
                     .padding(.horizontal, Theme.gutter)
             }
             SectionTitle(text: L.filmography)

@@ -35,7 +35,14 @@ struct SearchView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 if model.query.trimmingCharacters(in: .whitespaces).count < 2 {
-                    MessageView(text: L.searchHint)
+                    // Yeni tarz (3.34): sade boş durum.
+                    VStack(spacing: 14) {
+                        IconBadge(icon: "magnifyingglass", size: 56)
+                        Text(L.searchHint).font(Theme.body(15)).foregroundStyle(Theme.textSecondary).multilineTextAlignment(.center)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .padding(.top, Theme.s(80))
+                    .padding(.horizontal, Theme.gutter)
                 } else if let error = model.error {
                     MessageView(text: error)
                 } else if model.results.isEmpty && !model.searching {
@@ -58,6 +65,7 @@ struct SearchView: View {
             .padding(.vertical, 12)
         }
         .navigationTitle(L.tabSearch)
+        .navigationBarTitleDisplayMode(.large)
         .searchable(text: $model.query, placement: .navigationBarDrawer(displayMode: .always), prompt: L.searchPrompt)
         .modifier(SearchFocusOnRequest())
         .autocorrectionDisabled()

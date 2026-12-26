@@ -165,7 +165,10 @@ struct SettingsView: View {
         }
         .scrollContentBackground(.hidden)
         .background(AmbientBackground())
+        // Yeni tarz (3.34): satır simgeleri turuncu tonlu rozetlerde, satırlar en az 44 pt.
+        .labelStyle(BadgeLabelStyle())
         .navigationTitle(L.tabSettings)
+        .navigationBarTitleDisplayMode(.large)
         .toolbar { EditButton() }
         .onAppear { tokenDraft = savedToken }
         .fileExporter(

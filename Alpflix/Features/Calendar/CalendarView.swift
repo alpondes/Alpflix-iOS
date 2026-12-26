@@ -308,6 +308,7 @@ struct CalendarView: View {
         .listStyle(.insetGrouped)
         .scrollContentBackground(.hidden)
         .background(AmbientBackground())
+        .labelStyle(BadgeLabelStyle())
         .navigationTitle(L.calendar)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {

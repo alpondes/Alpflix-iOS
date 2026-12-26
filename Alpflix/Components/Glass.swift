@@ -86,3 +86,79 @@ struct BackdropBackground: View {
         }
     }
 }
+
+/// Sekme ana sayfalarının büyük başlığı (3.34, yeni tarz): solda başlık (isteğe bağlı alt satır), sağda cam düğmeler.
+struct PageHeader<Trailing: View>: View {
+    let title: String
+    var subtitle: String? = nil
+    @ViewBuilder var trailing: () -> Trailing
+
+    var body: some View {
+        HStack(alignment: .center, spacing: 10) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title).font(Theme.title(34)).tracking(-0.8).foregroundStyle(Theme.text)
+                if let subtitle {
+                    Text(subtitle).font(Theme.mono(12)).foregroundStyle(Theme.textSecondary)
+                }
+            }
+            Spacer(minLength: 8)
+            trailing()
+        }
+        .padding(.horizontal, Theme.gutter)
+    }
+}
+
+extension PageHeader where Trailing == EmptyView {
+    init(title: String, subtitle: String? = nil) {
+        self.init(title: title, subtitle: subtitle) { EmptyView() }
+    }
+}
+
+/// Cam kısayol kutusu: turuncu tonlu simge rozeti ve ad (Kütüphane, Keşfet araçları). En az 60 pt yükseklik.
+struct GlassTile: View {
+    let title: String
+    let icon: String
+
+    var body: some View {
+        HStack(spacing: 12) {
+            IconBadge(icon: icon)
+            Text(title).font(Theme.body(15).weight(.medium)).foregroundStyle(Theme.text).lineLimit(1)
+            Spacer(minLength: 0)
+            Image(systemName: "chevron.right").font(.system(size: Theme.s(12), weight: .semibold)).foregroundStyle(Theme.textSecondary)
+        }
+        .padding(.horizontal, 14)
+        .frame(minHeight: Theme.s(60))
+        .glassCard(radius: 18)
+        .contentShape(RoundedRectangle(cornerRadius: 18))
+        .hoverEffect(.lift)
+    }
+}
+
+/// Turuncu tonlu, yuvarlatılmış kare içinde simge (ayar satırları ve kısayollar).
+struct IconBadge: View {
+    let icon: String
+    var size: CGFloat = 34
+
+    var body: some View {
+        Image(systemName: icon)
+            .font(.system(size: Theme.s(size * 0.45), weight: .semibold))
+            .foregroundStyle(Theme.accent)
+            .frame(width: Theme.s(size), height: Theme.s(size))
+            .background(Theme.accent.opacity(0.14), in: RoundedRectangle(cornerRadius: Theme.s(size * 0.3), style: .continuous))
+    }
+}
+
+/// Liste ve formlardaki `Label`'lar için: simge rozet içinde, yazı yanında (Ayarlar, takvim, istatistik satırları).
+struct BadgeLabelStyle: LabelStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        HStack(spacing: 12) {
+            configuration.icon
+                .font(.system(size: Theme.s(15), weight: .semibold))
+                .foregroundStyle(Theme.accent)
+                .frame(width: Theme.s(32), height: Theme.s(32))
+                .background(Theme.accent.opacity(0.14), in: RoundedRectangle(cornerRadius: Theme.s(9), style: .continuous))
+            configuration.title
+        }
+        .frame(minHeight: 44)
+    }
+}

@@ -43,13 +43,29 @@ struct DiscoverView: View {
     @Environment(LibraryStore.self) private var store
 
     var body: some View {
+        // Yeni tarz (3.34): büyük başlık, cam film/dizi seçici, tür hapları, araçlar, ızgara.
+        GeometryReader { geo in
         ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                Picker("", selection: $model.type) {
-                    Text(L.movies).tag(MediaType.movie)
-                    Text(L.series).tag(MediaType.tv)
+            VStack(alignment: .leading, spacing: Theme.s(18)) {
+                PageHeader(title: L.tabDiscover) {
+                    NavigationLink(value: PlatformsRoute()) {
+                        Label(L.platforms, systemImage: "tv")
+                            .font(Theme.body(14).weight(.medium))
+                            .padding(.horizontal, 16)
+                            .frame(minHeight: 44)
+                            .glassCapsule()
+                            .foregroundStyle(Theme.text)
+                    }
+                    .buttonStyle(.plain)
                 }
-                .pickerStyle(.segmented)
+                .padding(.top, geo.safeAreaInsets.top + 12)
+                HStack(spacing: 4) {
+                    typeTab(L.movies, .movie)
+                    typeTab(L.series, .tv)
+                }
+                .padding(4)
+                .background(Theme.glass, in: Capsule())
+                .overlay(Capsule().strokeBorder(Color.white.opacity(0.12), lineWidth: 1))
                 .padding(.horizontal, Theme.gutter)
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 8) {
@@ -73,22 +89,30 @@ struct DiscoverView: View {
                 }
                 PosterGrid(items: store.visible(model.items), trailerPreviews: true) { Task { await model.more() } }
             }
-            .padding(.vertical, 12)
+            .padding(.bottom, 24)
+        }
+        .ignoresSafeArea(edges: .top)
         }
         .navigationTitle(L.tabDiscover)
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                NavigationLink(value: PlatformsRoute()) {
-                    Label(L.platforms, systemImage: "tv")
-                }
-            }
-        }
+        .toolbar(.hidden, for: .navigationBar)
         .task { if model.items.isEmpty { await model.reload() } }
         .onChange(of: model.type) { _, _ in
             model.genre = nil
             Task { await model.reload() }
         }
         .onChange(of: model.genre) { _, _ in Task { await model.reload() } }
+    }
+
+    private func typeTab(_ title: String, _ type: MediaType) -> some View {
+        Button { model.type = type } label: {
+            Text(title)
+                .font(Theme.body(15).weight(model.type == type ? .semibold : .regular))
+                .frame(maxWidth: .infinity, minHeight: 40)
+                .background(model.type == type ? Theme.glassHigh : Color.clear, in: Capsule())
+                .foregroundStyle(model.type == type ? Theme.text : Theme.textSecondary)
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
     }
 
     private func tool(_ title: String, _ icon: String, _ value: DiscoverTool) -> some View {
@@ -109,7 +133,7 @@ struct DiscoverView: View {
             Text(title)
                 .font(Theme.body(14))
                 .padding(.horizontal, 14)
-                .padding(.vertical, 8)
+                .frame(minHeight: 40)
                 .background(selected ? Theme.accent : Theme.glassHigh, in: Capsule())
                 .foregroundStyle(selected ? Theme.onAccent : Theme.text)
         }
