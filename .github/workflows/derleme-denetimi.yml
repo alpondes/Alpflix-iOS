@@ -74,6 +74,17 @@ jobs:
             -derivedDataPath build/sim CODE_SIGNING_ALLOWED=NO 2>&1 | tee test.log | grep -E "error:|✘|✔ Test run|Test run with|TEST (SUCCEEDED|FAILED)|failed" || true
           grep -qE "TEST SUCCEEDED|Test run with [0-9]+ tests? (in [0-9]+ suites? )?passed" test.log
 
+      # Gezinme (3.38.1): açılan sayfa en üstte mi (gerçek dokunuşlarla; TMDB anahtarı yoksa içerik gelmez, atlanır).
+      - name: Gezinme testleri
+        run: |
+          set -o pipefail
+          if git diff --quiet -- Alpflix/Core/BuildSecrets.swift; then echo "TMDB anahtarı yok, atlandı."; exit 0; fi
+          DEVICE=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for k,v in d.items() if 'iOS' in k for x in v if x['name'].startswith('iPhone')))")
+          xcrun simctl list devices | grep "$DEVICE"
+          xcodebuild test -workspace Alpflix.xcworkspace -scheme AlpflixGezinme -destination "id=$DEVICE" \
+            -derivedDataPath build/sim CODE_SIGNING_ALLOWED=NO 2>&1 | tee gezinme.log | grep -E "error:|Test Case|TEST (SUCCEEDED|FAILED)" || true
+          grep -q "TEST SUCCEEDED" gezinme.log
+
       - name: Simülatör hatalarını özetle
         if: failure()
         run: grep -E "^/.*error:" sim.log | sed 's|^.*/Alpflix/|Alpflix/|' | sort -u | head -80 || true

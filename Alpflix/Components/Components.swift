@@ -130,6 +130,7 @@ struct MediaRow: View {
                             .fixedSize()
                         }
                         .buttonStyle(.plain)
+                        .accessibilityIdentifier("row.all")
                     }
                 }
                 .padding(.horizontal, gutter)
@@ -145,6 +146,7 @@ struct MediaRow: View {
                                 }
                             }
                             .buttonStyle(.plain)
+                            .accessibilityIdentifier("row.poster")
                         }
                     }
                     .padding(.horizontal, gutter)
@@ -260,6 +262,7 @@ struct PosterGrid: View {
                     PosterCard(ref: ref, subtitle: ref.year.map { String($0) }, width: nil)
                 }
                 .buttonStyle(.plain)
+                .accessibilityIdentifier("grid.poster")
                 .modifier(TrailerPreviewMenu(ref: ref, enabled: trailerPreviews))
                 .onAppear { if ref == items.last { onAppearLast?() } }
             }

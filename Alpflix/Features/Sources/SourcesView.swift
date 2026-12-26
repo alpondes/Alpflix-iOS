@@ -124,6 +124,7 @@ struct SourcesView: View {
             Button(L.ok, role: .cancel) {}
         }
         .listStyle(.plain)
+        .accessibilityIdentifier("sources")
         .scrollContentBackground(.hidden)
         .background { if !embedded { BackdropBackground(path: route.ref.backdropPath) } }
         .navigationTitle(embedded ? "" : title)

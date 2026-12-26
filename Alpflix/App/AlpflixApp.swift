@@ -163,7 +163,14 @@ struct RootView: View {
             }
         }
         // Wi-Fi eşitlemesi yalnız uygulama ön plandayken çalışır.
-        .onAppear { LanSyncEngine.shared.configure(store: store, profiles: profiles) }
+        .onAppear {
+            LanSyncEngine.shared.configure(store: store, profiles: profiles)
+            // Simülatör denetimi: İzlemeye devam et'te örnek bir bölüm (gezinme testleri).
+            if ProcessInfo.processInfo.arguments.contains("-alpflixSampleContinue") {
+                let sample = MediaRef(tmdbId: 1396, type: .tv, title: "Breaking Bad", posterPath: nil, backdropPath: nil, year: 2008)
+                store.saveProgress(sample, imdbId: "tt0903747", season: 1, episode: 1, positionMs: 600_000, durationMs: 3_480_000)
+            }
+        }
         // Veri kaybına yol açabilecek hatalar (Aşama 4).
         .alert(L.errorTitle, isPresented: Binding(get: { alerts.message != nil }, set: { if !$0 { alerts.message = nil } })) {
             Button(L.ok, role: .cancel) {}

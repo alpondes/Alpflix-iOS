@@ -70,3 +70,25 @@ targets:
         GENERATE_INFOPLIST_FILE: YES
         PRODUCT_BUNDLE_IDENTIFIER: com.alpflix.ios.tests
         TARGETED_DEVICE_FAMILY: "1,2"
+  # Gezinme testleri (XCUITest, 3.38.1): kendi şemasında, yalnız simülatör denetiminde çalışır.
+  AlpflixUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: AlpflixUITests
+    dependencies:
+      - target: Alpflix
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: com.alpflix.ios.uitests
+        TARGETED_DEVICE_FAMILY: "1,2"
+        TEST_TARGET_NAME: Alpflix
+schemes:
+  AlpflixGezinme:
+    build:
+      targets:
+        Alpflix: all
+        AlpflixUITests: [test]
+    test:
+      targets: [AlpflixUITests]

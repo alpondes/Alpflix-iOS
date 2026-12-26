@@ -288,6 +288,7 @@ struct ContinueRow: View {
                         NavigationLink(value: item.route) {
                             ContinueCard(item: item)
                         }
+                        .accessibilityIdentifier("continue.card")
                         .overlay(alignment: .topTrailing) {
                             // İzlemeye devam et'ten kaldır (kullanıcı isteği, 3.33): görselin sağ üstünde.
                             Button { onRemove(item) } label: {
@@ -309,6 +310,7 @@ struct ContinueRow: View {
                             Button { onDetails(item) } label: {
                                 Label(item.ref.type == .tv ? L.seriesDetails : L.movieDetails, systemImage: "info.circle")
                             }
+                            .accessibilityIdentifier("continue.details")
                             Button(role: .destructive) { onRemove(item) } label: {
                                 Label(L.removeFromContinue, systemImage: "xmark.circle")
                             }

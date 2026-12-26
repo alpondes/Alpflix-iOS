@@ -255,6 +255,7 @@ struct DetailView: View {
                         .foregroundStyle(Theme.onAccent)
                 }
                 .buttonStyle(.plain)
+                .accessibilityIdentifier("detail.play")
             }
             Menu {
                 ForEach(TitleStatus.allCases) { status in
