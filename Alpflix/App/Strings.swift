@@ -1,3 +1,5 @@
+import Foundation
+
 /// Arayüz metinleri (Türkçe). Sabit kodlanmış metin yok; hepsi burada.
 enum L {
     static let sidebarBrowse = "Göz at"
@@ -105,6 +107,43 @@ enum L {
     static let detailTabSeries = "Seri"
     static let searchPeople = "Kişiler"
     static func statsSubtitle(_ movies: Int, _ episodes: Int) -> String { "\(movies) film · \(episodes) bölüm" }
+    // Haberler (3.37)
+    static let newsTitle = "Haberler"
+    static let newsMarkAll = "Tümünü okundu say"
+    static let newsClear = "Temizle"
+    static let newsEmpty = "Henüz haber yok."
+    static let newsEmptyBody = "Takip ettiğin diziler yenilendiğinde, iptal edildiğinde ya da yeni sezon tarihi belli olduğunda; takip ettiğin kişilerin yeni projesi çıktığında burada görünür."
+    static func newsUnread(_ n: Int) -> String { n == 0 ? "Okunmamış haber yok" : "\(n) okunmamış" }
+    static func newsRenewed(_ season: Int, _ date: String?) -> String {
+        "\(season). sezon onaylandı!" + (date.map { " Başlangıç: \($0)." } ?? "")
+    }
+    static func newsPremiere(_ season: Int, _ date: String, moved: Bool) -> String {
+        "\(season). sezonun başlangıç tarihi \(moved ? "değişti" : "belli oldu"): \(date)."
+    }
+    static let newsCanceled = "İptal edildi. Yeni sezon gelmeyecek."
+    static func newsEnded(_ season: Int) -> String { season > 0 ? "Sona erdi — \(season). sezon final sezonu oldu." : "Sona erdi." }
+    static let newsReturning = "Geri dönüyor! Dizi yeniden devam edecek."
+    static func newsNewProject(_ title: String) -> String { "Yeni bir projede: \(title)" }
+    static func newsKind(_ kind: NewsKind) -> String {
+        switch kind {
+        case .renewed: return "Yenilendi"
+        case .premiereDate: return "Tarih belli"
+        case .returning: return "Geri dönüyor"
+        case .ended: return "Final"
+        case .canceled: return "İptal"
+        case .newProject: return "Yeni proje"
+        }
+    }
+    static func newsAgo(_ date: Date, now: Date = Date()) -> String {
+        let s = now.timeIntervalSince(date)
+        if s < 3600 { return "\(max(1, Int(s / 60))) dk önce" }
+        if s < 86400 { return "\(Int(s / 3600)) sa önce" }
+        if s < 86400 * 7 { return "\(Int(s / 86400)) gün önce" }
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "tr_TR")
+        f.dateFormat = "d MMM"
+        return f.string(from: date)
+    }
     static let calendarAlertsTitle = "Yeni bölüm bildirimi"
     static let detailTabEpisodes = "Bölümler"
     static func libraryCount(_ n: Int) -> String { "\(n) yapım" }

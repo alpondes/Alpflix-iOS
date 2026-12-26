@@ -54,13 +54,19 @@ extension View {
 /// alttan koyulaşır; içerik üstünde kayar. Görsel yoksa ortam zemini.
 struct BackdropBackground: View {
     let path: String?
+    /// Görselin baskın rengi (3.37): ortam ışığı afişten renk alır; turuncu vurgu düğmelerde kalır.
+    @State private var tint: Color?
 
     var body: some View {
-        if let url = TMDBImage.backdrop(path) {
+        if let url = TMDBImage.backdropLarge(path) {
             GeometryReader { geo in
                 ZStack {
                     Theme.background
-                    RemoteImage(url: url) { image in
+                    RemoteImage(url: url, onImage: { image in
+                        guard let path else { return }
+                        ImageTint.record(image, path: path)
+                        if tint == nil { withAnimation(.easeOut(duration: 0.5)) { tint = ImageTint.color(for: path) } }
+                    }) { image in
                         image.resizable().aspectRatio(contentMode: .fill)
                     } placeholder: {
                         Color.clear
@@ -77,10 +83,18 @@ struct BackdropBackground: View {
                         stops: [.init(color: .clear, location: 0), .init(color: Theme.background.opacity(0.55), location: 0.55), .init(color: Theme.background, location: 1)],
                         startPoint: .top, endPoint: .bottom
                     )
+                    // Afişin renginde sabit, yumuşak ışık: solda altta ve sağda ortada (animasyonsuz).
+                    if let tint {
+                        RadialGradient(colors: [tint.opacity(0.42), tint.opacity(0)], center: UnitPoint(x: 0.08, y: 0.92),
+                                       startRadius: 0, endRadius: max(geo.size.width, geo.size.height) * 0.75)
+                        RadialGradient(colors: [tint.opacity(0.22), tint.opacity(0)], center: UnitPoint(x: 0.95, y: 0.45),
+                                       startRadius: 0, endRadius: max(geo.size.width, geo.size.height) * 0.55)
+                    }
                 }
             }
             .ignoresSafeArea()
             .allowsHitTesting(false)
+            .onAppear { if tint == nil { tint = ImageTint.color(for: path) } }
         } else {
             AmbientBackground()
         }

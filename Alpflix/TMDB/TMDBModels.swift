@@ -250,6 +250,8 @@ struct TMDBProvidersResponse: Decodable {
 enum TMDBImage {
     static func poster(_ path: String?, size: String = "w342") -> URL? { url(path, size) }
     static func backdrop(_ path: String?) -> URL? { url(path, "w1280") }
+    /// Tam ekran zeminler: Mac'te özgün boy (3.37).
+    static func backdropLarge(_ path: String?) -> URL? { url(path, Platform.isMac ? "original" : "w1280") }
     static func still(_ path: String?) -> URL? { url(path, "w300") }
     static func profile(_ path: String?) -> URL? { url(path, "w185") }
     static func logo(_ path: String?) -> URL? { url(path, "w92") }

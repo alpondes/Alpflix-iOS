@@ -458,7 +458,11 @@ struct PlatformsView: View {
         .pickerStyle(.segmented)
         if let chart = model.chart {
             Text(L.weekEnding(chart.week)).font(Theme.mono(12)).foregroundStyle(Theme.textSecondary)
-            ForEach(chart.entries) { entry in rankRow(entry, chart.category) }
+            // Netflix'teki gibi numaralı büyük afişler (3.37).
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: PosterSize.rowWidth(regular: false) * 1.55), spacing: 12, alignment: .bottomLeading)],
+                      alignment: .leading, spacing: 20) {
+                ForEach(chart.entries) { entry in rankCard(entry, chart.category) }
+            }
         } else if model.top10Failed {
             MessageView(text: L.top10Failed) { Task { await model.load(force: true) } }
         } else {
@@ -525,27 +529,19 @@ struct PlatformsView: View {
     }
 
     @ViewBuilder
-    private func rankRow(_ entry: Top10Entry, _ category: Top10Category) -> some View {
+    private func rankCard(_ entry: Top10Entry, _ category: Top10Category) -> some View {
         let match = model.matches["\(category.rawValue)|\(entry.row.title)"]
-        let row = HStack(spacing: 12) {
-            Text("\(entry.row.rank)")
-                .font(Theme.title(38))
-                .foregroundStyle(entry.row.rank == 1 ? Theme.accent : Theme.textSecondary)
-                .frame(width: 46)
-            PosterImage(path: match?.posterPath, title: entry.row.label).frame(width: PosterSize.mac(52))
-            VStack(alignment: .leading, spacing: 4) {
-                Text(match?.title ?? entry.row.label).font(Theme.body(15).weight(.semibold)).foregroundStyle(Theme.text).lineLimit(2)
-                movement(entry)
-            }
-            Spacer(minLength: 0)
+        let ref = match ?? MediaRef(tmdbId: 0, type: category == .films ? .movie : .tv, title: entry.row.label, posterPath: nil, backdropPath: nil, year: nil)
+        let card = VStack(alignment: .leading, spacing: 6) {
+            RankedPosterCard(rank: entry.row.rank, ref: ref, title: match?.title ?? entry.row.label)
+            movement(entry).padding(.leading, 6)
         }
-        .padding(10)
-        .background(Theme.tile, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-        .overlay(GlassBorder(radius: 16))
-        if let match {
-            NavigationLink(value: match) { row }.buttonStyle(.plain)
-        } else {
-            row
+        return Group {
+            if let match {
+                NavigationLink(value: match) { card }.buttonStyle(.plain)
+            } else {
+                card
+            }
         }
     }
 

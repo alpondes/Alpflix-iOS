@@ -17,10 +17,14 @@ struct RemoteImage<Content: View, Placeholder: View>: View {
     let url: URL?
     let content: (Image) -> Content
     let placeholder: () -> Placeholder
+    /// Görsel hazır olunca (baskın renk için; 3.37).
+    var onImage: ((UIImage) -> Void)? = nil
     @State private var image: UIImage?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    init(url: URL?, @ViewBuilder content: @escaping (Image) -> Content, @ViewBuilder placeholder: @escaping () -> Placeholder) {
+    init(url: URL?, onImage: ((UIImage) -> Void)? = nil, @ViewBuilder content: @escaping (Image) -> Content, @ViewBuilder placeholder: @escaping () -> Placeholder) {
         self.url = url
+        self.onImage = onImage
         self.content = content
         self.placeholder = placeholder
         _image = State(initialValue: url.flatMap { ImageMemory.cache.object(forKey: $0 as NSURL) })
@@ -29,7 +33,7 @@ struct RemoteImage<Content: View, Placeholder: View>: View {
     var body: some View {
         Group {
             if let image {
-                content(Image(uiImage: image))
+                content(Image(uiImage: image)).transition(.opacity)
             } else {
                 placeholder()
             }
@@ -44,6 +48,7 @@ struct RemoteImage<Content: View, Placeholder: View>: View {
         }
         if let cached = ImageMemory.cache.object(forKey: url as NSURL) {
             image = cached
+            onImage?(cached)
             return
         }
         image = nil
@@ -52,7 +57,9 @@ struct RemoteImage<Content: View, Placeholder: View>: View {
             if let data = try? await HTTP.data(url, timeout: 20), let decoded = UIImage(data: data) {
                 ImageMemory.cache.setObject(decoded, forKey: url as NSURL)
                 if !Task.isCancelled {
-                    withAnimation(.easeOut(duration: 0.18)) { image = decoded }
+                    // Görsel birden belirmez: yer tutucunun üstünde yumuşakça açılır (Hareketi azalt açıksa anında).
+                    withAnimation(reduceMotion ? nil : .easeOut(duration: 0.32)) { image = decoded }
+                    onImage?(decoded)
                 }
                 return
             }

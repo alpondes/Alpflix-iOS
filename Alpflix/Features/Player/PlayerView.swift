@@ -21,6 +21,8 @@ struct PlayerView: View {
     @Environment(LibraryStore.self) private var store
     @StateObject private var model: PlayerModel
     @State private var controls = true
+    /// Açılış ekranı (3.37): ilk kare gelene kadar yapımın görseli ve logosu.
+    @State private var started = false
     /// Açık seçim paneli (ses / altyazı). Açıkken denetimler gizlenmez; panel denetimlerden bağımsızdır.
     @State private var panel: PlayerPanel?
     @GestureState private var holding = false
@@ -47,6 +49,16 @@ struct PlayerView: View {
 
     init(request: PlayRequest) {
         _model = StateObject(wrappedValue: PlayerModel(request: request))
+    }
+
+    /// Açılış ekranı ya da arabellek göstergesi (3.37).
+    @ViewBuilder
+    private var loadingLayer: some View {
+        if !started && !model.failed {
+            PlayerIntro(request: model.request, onClose: { dismiss() }).transition(.opacity)
+        } else if model.buffering && !model.failed {
+            ProgressView().tint(Theme.accent).scaleEffect(1.4)
+        }
     }
 
     var body: some View {
@@ -137,15 +149,13 @@ struct PlayerView: View {
                 .padding(.top, 70)
                 .padding(.leading, 20)
             }
-            if model.buffering && !model.failed {
-                ProgressView().tint(Theme.accent).scaleEffect(1.4)
-            }
+            loadingLayer
             if model.failed {
                 MessageView(text: L.playerFailed)
                     .background(Theme.surface.opacity(0.9), in: RoundedRectangle(cornerRadius: 12))
                     .padding(40)
             }
-            if controls { overlay.transition(.opacity) }
+            if controls && (started || model.failed) { overlay.transition(.opacity) }
             // Giriş/özet/jenerik atlama: denetimler gizliyken de görünür.
             if let skip = model.skip, model.countdown == nil {
                 VStack {
@@ -230,6 +240,10 @@ struct PlayerView: View {
             if ended { controls = true }
         }
         .onChange(of: holding) { _, on in model.setBoost(on) }
+        // İlk kare oynayınca açılış ekranı solar (3.37).
+        .onChange(of: model.playing && !model.buffering) { _, live in
+            if live && !started { withAnimation(.easeOut(duration: 0.45)) { started = true } }
+        }
         .alert(L.stillWatchingTitle, isPresented: $model.stillWatching) {
             Button(L.stillWatchingContinue) { model.continueWatching() }
             Button(L.stillWatchingStop, role: .cancel) { dismiss() }
@@ -992,6 +1006,58 @@ private struct PointerHider: UIViewRepresentable {
 
         func pointerInteraction(_ interaction: UIPointerInteraction, styleFor region: UIPointerRegion) -> UIPointerStyle? {
             hidden ? .hidden() : nil
+        }
+    }
+}
+
+
+/// Oynatıcı açılışı (3.37, Stremio/Nuvio'daki gibi): siyah ekran yerine yapımın koyulaştırılmış görseli, ortada logo (yoksa ad),
+/// altında bölüm ve ince yükleniyor göstergesi; video oynamaya başlayınca solarak kaybolur.
+struct PlayerIntro: View {
+    let request: PlayRequest
+    var onClose: () -> Void = {}
+    @State private var logo: String?
+
+    var body: some View {
+        ZStack {
+            Color.black
+            if let url = TMDBImage.backdropLarge(request.ref.backdropPath) {
+                RemoteImage(url: url) { image in
+                    image.resizable().aspectRatio(contentMode: .fill)
+                } placeholder: {
+                    Color.clear
+                }
+                .opacity(0.45)
+                .ignoresSafeArea()
+            }
+            LinearGradient(colors: [.black.opacity(0.35), .black.opacity(0.8)], startPoint: .top, endPoint: .bottom).ignoresSafeArea()
+            VStack(spacing: 18) {
+                TitleLogo(path: logo, title: request.ref.title, font: Theme.title(34), height: Theme.s(110), maxWidth: Theme.s(420))
+                    .multilineTextAlignment(.center)
+                if let season = request.season, let episode = request.episode {
+                    Text([episodeCode(season, episode), request.episodeTitle].compactMap { $0 }.joined(separator: " · "))
+                        .font(Theme.mono(14)).foregroundStyle(Theme.text.opacity(0.85)).lineLimit(1)
+                }
+                ProgressView().tint(Theme.accent).padding(.top, 6)
+            }
+            .padding(32)
+            .allowsHitTesting(false)
+            // Yüklenirken de çıkılabilsin.
+            VStack {
+                HStack {
+                    Button(action: onClose) { GlassCircleIcon(icon: "chevron.left") }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(L.playerClose)
+                    Spacer()
+                }
+                Spacer()
+            }
+            .padding(.horizontal, 16)
+            .padding(.top, 52)
+        }
+        .ignoresSafeArea()
+        .task {
+            if let d = try? await TMDBClient.shared.detail(request.ref.type, request.ref.tmdbId) { logo = d.logoPath }
         }
     }
 }

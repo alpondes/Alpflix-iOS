@@ -110,11 +110,7 @@ struct StatsView: View {
         // Yeni tarz (3.36): büyük başlık, cam dönem seçici, cam kutular.
         ScrollView {
             VStack(alignment: .leading, spacing: Theme.tileGap) {
-                PageHeader(title: L.stats, subtitle: L.statsSubtitle(summary.movies, summary.episodes)) {
-                    NavigationLink(value: LibraryRoute.achievements) { GlassCircleIcon(icon: "rosette") }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel(L.achievementsTitle)
-                }
+                PageHeader(title: L.stats, subtitle: L.statsSubtitle(summary.movies, summary.episodes))
                 .padding(.top, 4)
                 GlassSegmented(options: StatsPeriod.allCases.map { ($0.label, $0) }, selection: $period)
                     .frame(maxWidth: 520)
