@@ -279,6 +279,10 @@ ileri sarma bellekten), hız `PlayerModel.applyRate` ile 0,25'lik adımlarla ve 
 taklit eden modül): hız değişiminde 18/18 kesintisiz, ±10 sn ~0,7 sn → ~0,03 sn; tampon doluyken 10 sn geri ağdan gelir (~0,4 sn).
 Çift dokunuş (kullanıcı isteği; Android'de zaten vardı): görüntünün soluna 10 sn geri, sağına 10 sn ileri; art arda dokunuş eklenir
 (`Features/Player/DoubleTapSeek.swift`, testli). Tek dokunuş 0,28 sn beklenip denetimleri açar/kapatır.
+3.38.1 (kullanıcı geri bildirimi: yeni sayfa eskisinin altında açılıyordu): sayfalar yalnız değerle açılır (`NavigationLink(value:)` +
+`AppDestinations`, ya da `AppNavigation` yoluna ekleme). Yollu `NavigationStack`'te `NavigationLink { Görünüm }` ve
+`navigationDestination(item:)` KULLANMA. "Tümü ›" `RowGridRoute`, Profiller `LibraryRoute.profiles`, devam kartında Detaylar `homePath.append`.
+Gezinme testleri `AlpflixUITests` (şema `AlpflixGezinme`, yalnız simülatör denetiminde; `-alpflixSampleContinue` örnek devam kartı koyar).
 Hesap ve sunucu yok; veri cihazda tek JSON (`LibraryStore`).
 
 ## Kurallar (Android ile aynı)

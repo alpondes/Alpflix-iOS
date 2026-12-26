@@ -146,8 +146,6 @@ struct HomeView: View {
     @Environment(LibraryStore.self) private var store
     @Environment(ProfileStore.self) private var profiles
     @State private var model = HomeModel()
-    /// "İzlemeye devam et"te basılı tutup Detaylar: yapımın sayfası.
-    @State private var detailsRef: MediaRef?
     var network = NetworkStatus.shared
     var downloads = DownloadStore.shared
     @State private var playingLocal: PlayRequest?
@@ -185,7 +183,6 @@ struct HomeView: View {
             await model.refreshContinue(store)
         }
         .task { await model.load() }
-        .navigationDestination(item: $detailsRef) { DetailView(ref: $0) }
         .fullScreenCover(item: $playingLocal) { request in PlaybackScreen(request: request).environment(store) }
         .onChange(of: network.online) { _, online in
             // Bağlantı gelince boş kalan satırlar yeniden yüklenir.
@@ -258,7 +255,7 @@ extension HomeView {
         case .continueWatching:
             let items = model.continueItems.filter { !store.isHidden($0.ref) }
             if !items.isEmpty {
-                ContinueRow(items: items, onDetails: { detailsRef = $0.ref }) { store.dismissContinue($0.ref.id) }
+                ContinueRow(items: items, onDetails: { AppNavigation.shared.homePath.append($0.ref) }) { store.dismissContinue($0.ref.id) }
             }
         case .watchlist: MediaRow(title: L.watchlist, items: store.titles(with: .PLAN_TO_WATCH).map(\.ref), seeAll: true)
         case .seasonal: MediaRow(title: model.seasonalTitle ?? "", items: store.visible(model.seasonal), seeAll: true)
@@ -407,7 +404,7 @@ struct HomeTopButtons: View {
                     .modifier(GlassCircle(enabled: glass))
             }
             .accessibilityLabel(L.calendar)
-            NavigationLink { ProfilesView() } label: {
+            NavigationLink(value: LibraryRoute.profiles) {
                 ProfileAvatar(profile: profiles.active, size: 32)
                     .frame(width: 44, height: 44)
                     .modifier(GlassCircle(enabled: glass))

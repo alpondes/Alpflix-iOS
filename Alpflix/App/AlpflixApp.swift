@@ -125,7 +125,7 @@ struct PersonRoute: Hashable, Identifiable {
 
 /// Kütüphane alt sayfaları.
 enum LibraryRoute: Hashable {
-    case lists, list(UUID), following, calendar, stats, hidden, homeLayout, traktImport, downloads, sync, sourceRules, gazette, news
+    case lists, list(UUID), following, calendar, stats, hidden, homeLayout, traktImport, downloads, sync, sourceRules, gazette, news, profiles
 }
 
 struct SourcesRoute: Hashable {
@@ -266,7 +266,9 @@ struct RootView: View {
     }
 }
 
-/// Bütün sekmelerin ortak gezinme hedefleri.
+/// Bütün sekmelerin ortak gezinme hedefleri. Sayfa yalnız değerle açılır (`NavigationLink(value:)` ya da yola ekleme):
+/// `NavigationLink { Görünüm }` ve `navigationDestination(item:)` yolun dışında kalır, sonra açılan sayfa onun ALTINA girer
+/// (eski ekran görünür, yenisi ancak geri çıkınca; 3.38.1).
 struct AppDestinations: ViewModifier {
     func body(content: Content) -> some View {
         content
@@ -275,6 +277,7 @@ struct AppDestinations: ViewModifier {
             .navigationDestination(for: PlatformsRoute.self) { PlatformsView(initialTab: $0.tab) }
             .navigationDestination(for: DownloadsRoute.self) { _ in DownloadsView() }
             .navigationDestination(for: PersonRoute.self) { PersonView(personId: $0.id) }
+            .navigationDestination(for: RowGridRoute.self) { RowGridView(title: $0.title, items: $0.items) }
             .navigationDestination(for: NewsTarget.self) { $0.destination }
             .navigationDestination(for: DiscoverTool.self) { tool in
                 switch tool {
@@ -296,6 +299,7 @@ struct AppDestinations: ViewModifier {
                 case .sourceRules: SourceRulesView()
                 case .news: NewsView()
                 case .gazette: GazetteView()
+                case .profiles: ProfilesView()
                 }
             }
     }

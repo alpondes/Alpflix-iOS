@@ -118,9 +118,7 @@ struct MediaRow: View {
                 HStack(alignment: .firstTextBaseline) {
                     SectionTitle(text: title, inset: false)
                     if seeAll && items.count > 4 {
-                        NavigationLink {
-                            RowGridView(title: title, items: items)
-                        } label: {
+                        NavigationLink(value: RowGridRoute(title: title, items: items)) {
                             HStack(spacing: 3) {
                                 Text(L.seeAll)
                                 Image(systemName: "chevron.right").font(.system(size: Theme.s(11), weight: .semibold))
@@ -226,6 +224,12 @@ enum PosterSize {
         if Platform.isMac { return [GridItem(.adaptive(minimum: 180, maximum: 240), spacing: 16, alignment: .top)] }
         return [GridItem(.adaptive(minimum: 110, maximum: 160), spacing: 12, alignment: .top)]
     }
+}
+
+/// "Tümü ›" rotası (değer tabanlı; bkz. `AppDestinations`).
+struct RowGridRoute: Hashable {
+    let title: String
+    let items: [MediaRef]
 }
 
 /// Bir satırın bütün yapımları ızgarada ("Tümü ›").
