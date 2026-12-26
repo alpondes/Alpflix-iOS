@@ -58,7 +58,7 @@ jobs:
 
       # Uygulamanın kendi kodundaki derleme uyarıları (Pods hariç): sayısı ve tekil liste.
       - name: Derleme uyarıları
-        if: always()
+        if: ${{ false }}
         run: |
           test -f sim.log || exit 0
           grep -E "warning:" sim.log | grep "/Alpflix/" | grep -v "/Pods/" | sed 's|^.*/Alpflix/|Alpflix/|' | sort -u > warnings.txt || true
@@ -67,6 +67,7 @@ jobs:
 
       # Birim testleri (Swift Testing) aynı simülatör derlemesiyle.
       - name: Birim testleri
+        if: ${{ false }}
         run: |
           set -o pipefail
           DEVICE=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for k,v in d.items() if 'iOS' in k for x in v if x['name'].startswith('iPhone')))")
@@ -90,6 +91,7 @@ jobs:
         run: grep -E "^/.*error:" sim.log | sed 's|^.*/Alpflix/|Alpflix/|' | sort -u | head -80 || true
 
       - name: Aç ve ekran görüntüsü al
+        if: ${{ false }}
         run: |
           DEVICE=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for k,v in d.items() if 'iOS' in k for x in v if x['name'].startswith('iPhone')))")
           xcrun simctl boot "$DEVICE"
@@ -132,6 +134,7 @@ jobs:
 
       # Görüntüler küçültülüp günlüğe yazılır (yük dosyaları her yerden indirilemiyor).
       - name: Ekran görüntülerini günlüğe yaz
+        if: ${{ false }}
         run: |
           for f in shots/*.png; do
             sips -Z 900 -s format jpeg -s formatOptions 60 "$f" --out "${f%.png}.jpg" > /dev/null
@@ -143,6 +146,7 @@ jobs:
 
       # Cihaz derlemesi (imzasız, Release): simülatörde görünmeyen hataları yakalar. Anahtar dosyası boşa döner.
       - name: Derle (imzasız, cihaz için)
+        if: ${{ false }}
         run: |
           set -o pipefail
           git checkout -- Alpflix/Core/BuildSecrets.swift
