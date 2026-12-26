@@ -24,13 +24,24 @@ final class AppNavigation {
         case "stats": return NavigationPath([LibraryRoute.stats])
         case "calendar": return NavigationPath([LibraryRoute.calendar])
         case "lists": return NavigationPath([LibraryRoute.lists])
-        case "achievements": return NavigationPath([LibraryRoute.achievements])
+        case "news": return NavigationPath([LibraryRoute.news])
         default: break
         }
         let parts = args[i + 1].split(separator: ":")
         guard parts.count == 2, let type = MediaType(rawValue: String(parts[0])), let id = Int(parts[1]) else { return NavigationPath() }
         return NavigationPath([MediaRef(tmdbId: id, type: type, title: "", posterPath: nil, backdropPath: nil, year: nil)])
     }()
+
+    /// Diğer sekmelerin yığınları (1–4; Ana Sayfa `homePath`).
+    var paths: [Int: NavigationPath] = [:]
+
+    /// Sekme seçimi: zaten seçili sekmeye basılırsa yığını köke döner (3.37).
+    func select(_ tab: Int) {
+        if tab == selection {
+            if tab == 0 { homePath = NavigationPath() } else { paths[tab] = NavigationPath() }
+        }
+        selection = tab
+    }
 
     func open(_ ref: MediaRef) {
         selection = 0
@@ -67,11 +78,11 @@ final class AppNavigation {
 struct AlpflixCommands: Commands {
     var body: some Commands {
         CommandMenu(L.menuGo) {
-            Button(L.tabHome) { AppNavigation.shared.selection = 0 }.keyboardShortcut("1", modifiers: .command)
-            Button(L.tabDiscover) { AppNavigation.shared.selection = 1 }.keyboardShortcut("2", modifiers: .command)
-            Button(L.tabSearch) { AppNavigation.shared.selection = 2 }.keyboardShortcut("3", modifiers: .command)
-            Button(L.tabLibrary) { AppNavigation.shared.selection = 3 }.keyboardShortcut("4", modifiers: .command)
-            Button(L.tabSettings) { AppNavigation.shared.selection = 4 }.keyboardShortcut("5", modifiers: .command)
+            Button(L.tabHome) { AppNavigation.shared.select(0) }.keyboardShortcut("1", modifiers: .command)
+            Button(L.tabDiscover) { AppNavigation.shared.select(1) }.keyboardShortcut("2", modifiers: .command)
+            Button(L.tabSearch) { AppNavigation.shared.select(2) }.keyboardShortcut("3", modifiers: .command)
+            Button(L.tabLibrary) { AppNavigation.shared.select(3) }.keyboardShortcut("4", modifiers: .command)
+            Button(L.tabSettings) { AppNavigation.shared.select(4) }.keyboardShortcut("5", modifiers: .command)
             Divider()
             Button(L.menuFind) { AppNavigation.shared.showSearch() }.keyboardShortcut("f", modifiers: .command)
         }

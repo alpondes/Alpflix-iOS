@@ -125,7 +125,7 @@ struct PersonRoute: Hashable, Identifiable {
 
 /// Kütüphane alt sayfaları.
 enum LibraryRoute: Hashable {
-    case lists, list(UUID), following, calendar, stats, hidden, homeLayout, traktImport, downloads, sync, sourceRules, achievements, tournament, cards, gazette
+    case lists, list(UUID), following, calendar, stats, hidden, homeLayout, traktImport, downloads, sync, sourceRules, gazette, news
 }
 
 struct SourcesRoute: Hashable {
@@ -194,12 +194,18 @@ struct RootView: View {
         }
     }
 
+    /// Seçili sekmeye yeniden basınca (Mac kenar çubuğu, iPad, iPhone) o sekmenin yığını köke döner; kökteki sayfa
+    /// (ör. Ana Sayfa) canlı kaldığı için kaydırma yeri korunur (3.37).
     private var selection: Binding<Int> {
-        Binding(get: { nav.selection }, set: { nav.selection = $0 })
+        Binding(get: { nav.selection }, set: { nav.select($0) })
     }
 
     private var homePath: Binding<NavigationPath> {
         Binding(get: { nav.homePath }, set: { nav.homePath = $0 })
+    }
+
+    private func path(_ tab: Int) -> Binding<NavigationPath> {
+        Binding(get: { nav.paths[tab] ?? NavigationPath() }, set: { nav.paths[tab] = $0 })
     }
 
     /// Widget'a dokunuldu (8.1): yapım sayfası Ana Sayfa'da açılır.
@@ -218,28 +224,28 @@ struct RootView: View {
                 // Alptrack'teki gibi gruplu kenar çubuğu (iPad, Mac); iPhone'da alt çubuk aynı.
                 TabSection(L.sidebarBrowse) {
                     Tab(L.tabHome, systemImage: "house", value: 0) { stack(HomeView(), path: homePath) }
-                    Tab(L.tabDiscover, systemImage: "safari", value: 1) { stack(DiscoverView()) }
-                    Tab(L.tabSearch, systemImage: "magnifyingglass", value: 2) { stack(SearchView()) }
+                    Tab(L.tabDiscover, systemImage: "safari", value: 1) { stack(DiscoverView(), path: path(1)) }
+                    Tab(L.tabSearch, systemImage: "magnifyingglass", value: 2) { stack(SearchView(), path: path(2)) }
                 }
                 TabSection(L.sidebarYou) {
-                    Tab(L.tabLibrary, systemImage: "rectangle.stack", value: 3) { stack(LibraryView()) }
-                    Tab(L.tabSettings, systemImage: "gearshape", value: 4) { stack(SettingsView()) }
+                    Tab(L.tabLibrary, systemImage: "rectangle.stack", value: 3) { stack(LibraryView(), path: path(3)) }
+                    Tab(L.tabSettings, systemImage: "gearshape", value: 4) { stack(SettingsView(), path: path(4)) }
                 }
             }
             .tabViewStyle(.sidebarAdaptable)
         } else {
             TabView(selection: selection) {
                 stack(HomeView(), path: homePath).tabItem { Label(L.tabHome, systemImage: "house") }.tag(0)
-                tab(DiscoverView(), L.tabDiscover, "safari").tag(1)
-                tab(SearchView(), L.tabSearch, "magnifyingglass").tag(2)
-                tab(LibraryView(), L.tabLibrary, "rectangle.stack").tag(3)
-                tab(SettingsView(), L.tabSettings, "gearshape").tag(4)
+                tab(DiscoverView(), L.tabDiscover, "safari", 1).tag(1)
+                tab(SearchView(), L.tabSearch, "magnifyingglass", 2).tag(2)
+                tab(LibraryView(), L.tabLibrary, "rectangle.stack", 3).tag(3)
+                tab(SettingsView(), L.tabSettings, "gearshape", 4).tag(4)
             }
         }
     }
 
-    private func tab<V: View>(_ content: V, _ title: String, _ icon: String) -> some View {
-        stack(content).tabItem { Label(title, systemImage: icon) }
+    private func tab<V: View>(_ content: V, _ title: String, _ icon: String, _ index: Int) -> some View {
+        stack(content, path: path(index)).tabItem { Label(title, systemImage: icon) }
     }
 
     /// Sekme yığını; Ana Sayfa'nınki widget bağlantıları için yol tutar (8.1).
@@ -262,6 +268,7 @@ struct AppDestinations: ViewModifier {
             .navigationDestination(for: PlatformsRoute.self) { PlatformsView(initialTab: $0.tab) }
             .navigationDestination(for: DownloadsRoute.self) { _ in DownloadsView() }
             .navigationDestination(for: PersonRoute.self) { PersonView(personId: $0.id) }
+            .navigationDestination(for: NewsTarget.self) { $0.destination }
             .navigationDestination(for: DiscoverTool.self) { tool in
                 switch tool {
                 case .shorts: ShortsView()
@@ -280,9 +287,7 @@ struct AppDestinations: ViewModifier {
                 case .downloads: DownloadsView()
                 case .sync: SyncView()
                 case .sourceRules: SourceRulesView()
-                case .achievements: AchievementsView()
-                case .tournament: TournamentView()
-                case .cards: CardsView()
+                case .news: NewsView()
                 case .gazette: GazetteView()
                 }
             }

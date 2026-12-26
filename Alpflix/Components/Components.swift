@@ -6,12 +6,20 @@ struct PosterImage: View {
     let title: String
     var size: String = "w342"
 
+    /// Mac'te afişler büyük: bir üst boy (net görünsün; 3.37).
+    private var resolvedSize: String { Platform.isMac && size == "w342" ? "w500" : size }
+
     var body: some View {
         ZStack {
-            RoundedRectangle(cornerRadius: Theme.posterRadius).fill(Theme.surfaceHigh)
-            RemoteImage(url: TMDBImage.poster(path, size: size)) { image in
-                image.resizable().aspectRatio(contentMode: .fill)
-            } placeholder: {
+            // Yüklenirken afişin kendi renginde sakin bir zemin (bilinmiyorsa yoldan türetilen ton); ad yalnız afiş yoksa.
+            RoundedRectangle(cornerRadius: Theme.posterRadius).fill(ImageTint.placeholder(for: path))
+            if let url = TMDBImage.poster(path, size: resolvedSize) {
+                RemoteImage(url: url, onImage: { image in if let path { ImageTint.record(image, path: path) } }) { image in
+                    image.resizable().aspectRatio(contentMode: .fill)
+                } placeholder: {
+                    Color.clear
+                }
+            } else {
                 Text(title)
                     .font(Theme.body(12))
                     .foregroundStyle(Theme.textSecondary)
@@ -101,6 +109,8 @@ struct MediaRow: View {
     var gutter: CGFloat = Theme.gutter
     /// Başlığın sağında "Tümü ›": satırın yapımları ızgarada (ana sayfa, 3.29).
     var seeAll = false
+    /// İlk 10 numaralı büyük kartlarla (Netflix'teki gibi; 3.37).
+    var ranked = false
 
     var body: some View {
         if !items.isEmpty {
@@ -125,9 +135,14 @@ struct MediaRow: View {
                 .padding(.horizontal, gutter)
                 ScrollView(.horizontal, showsIndicators: false) {
                     LazyHStack(alignment: .top, spacing: 14) {
-                        ForEach(items) { ref in
+                        // Afiş altında yalnız ad (3.37: yıl gibi tekrar eden yazılar kaldırıldı; afiş konuşsun).
+                        ForEach(Array((ranked ? Array(items.prefix(10)) : items).enumerated()), id: \.element.id) { index, ref in
                             NavigationLink(value: ref) {
-                                PosterCard(ref: ref, subtitle: ref.year.map { String($0) })
+                                if ranked {
+                                    RankedPosterCard(rank: index + 1, ref: ref)
+                                } else {
+                                    PosterCard(ref: ref)
+                                }
                             }
                             .buttonStyle(.plain)
                         }
@@ -137,6 +152,54 @@ struct MediaRow: View {
                 }
             }
         }
+    }
+}
+
+/// Numaralı afiş (Top 10, 3.37): afişin solunda, kısmen arkasında iri, dış çizgili sıra numarası.
+struct RankedPosterCard: View {
+    let rank: Int
+    let ref: MediaRef
+    var title: String? = nil
+    @Environment(\.horizontalSizeClass) private var sizeClass
+
+    var body: some View {
+        let width = PosterSize.rowWidth(regular: sizeClass == .regular)
+        HStack(alignment: .bottom, spacing: -width * 0.16) {
+            RankNumeral(rank: rank, height: width * 1.05)
+            PosterImage(path: ref.posterPath, title: title ?? ref.title)
+                .frame(width: width)
+                .shadow(color: .black.opacity(0.45), radius: 10, x: -4, y: 4)
+        }
+        .padding(.bottom, 4)
+        .contentShape(Rectangle())
+        .hoverEffect(.lift)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(rank). \(title ?? ref.title)")
+    }
+}
+
+/// İri sıra numarası: koyu dolgu, gri dış çizgi (çizgi, metnin sekiz yöne kaydırılmış kopyalarıyla).
+struct RankNumeral: View {
+    let rank: Int
+    let height: CGFloat
+
+    var body: some View {
+        let font = Font.custom("Geist", size: height).weight(.black)
+        let stroke = max(1.5, height / 70)
+        ZStack {
+            ForEach(0..<8, id: \.self) { i in
+                let angle = Double(i) * .pi / 4
+                Text("\(rank)").font(font)
+                    .foregroundStyle(rank == 1 ? Theme.accent.opacity(0.9) : Theme.textSecondary.opacity(0.75))
+                    .offset(x: cos(angle) * stroke, y: sin(angle) * stroke)
+            }
+            Text("\(rank)").font(font).foregroundStyle(Theme.background)
+        }
+        .tracking(-height * 0.08)
+        .lineLimit(1)
+        .fixedSize()
+        .frame(height: height * 0.82, alignment: .bottom)
+        .offset(y: height * 0.1)
     }
 }
 

@@ -193,6 +193,12 @@ struct HomeView: View {
         }
         .task(id: store.followingPeople.count) { await model.loadFollowing(store.following) }
         .task { await EpisodeAlerts.refreshIfNeeded(store) }
+        // Haberler (3.37): açılıştan birkaç saniye sonra, sayfanın kendi istekleri önce gitsin.
+        .task {
+            NewsStore.shared.load(for: store)
+            try? await Task.sleep(nanoseconds: 4_000_000_000)
+            await NewsStore.shared.refresh(store)
+        }
         .task { await store.fillMissingPosters() }
         .task(id: continueKey) { await model.refreshContinue(store) }
     }
@@ -256,7 +262,7 @@ extension HomeView {
             }
         case .watchlist: MediaRow(title: L.watchlist, items: store.titles(with: .PLAN_TO_WATCH).map(\.ref), seeAll: true)
         case .seasonal: MediaRow(title: model.seasonalTitle ?? "", items: store.visible(model.seasonal), seeAll: true)
-        case .trending: MediaRow(title: L.trending, items: store.visible(model.trending), seeAll: true)
+        case .trending: MediaRow(title: L.trending, items: store.visible(model.trending), seeAll: true, ranked: true)
         case .turkeyPlatforms: MediaRow(title: L.homeTurkeyPlatforms, items: store.visible(model.turkeyPlatforms), seeAll: true)
         case .turkishSeries: MediaRow(title: L.homeTurkishSeries, items: store.visible(model.turkishSeries), seeAll: true)
         case .turkishMovies: MediaRow(title: L.homeTurkishMovies, items: store.visible(model.turkishMovies), seeAll: true)
@@ -390,6 +396,7 @@ struct HomeTopButtons: View {
 
     var body: some View {
         HStack(spacing: 10) {
+            NewsBellButton(glass: glass)
             NavigationLink(value: LibraryRoute.calendar) {
                 Image(systemName: "calendar")
                     .font(.system(size: Theme.s(17), weight: .semibold))
@@ -406,6 +413,34 @@ struct HomeTopButtons: View {
             .accessibilityLabel(L.profiles)
         }
         .buttonStyle(.plain)
+    }
+}
+
+/// Ana sayfa üstündeki zil: okunmamış haber sayısı rozetli.
+struct NewsBellButton: View {
+    let glass: Bool
+    var news = NewsStore.shared
+
+    var body: some View {
+        NavigationLink(value: LibraryRoute.news) {
+            Image(systemName: news.unread > 0 ? "bell.badge" : "bell")
+                .font(.system(size: Theme.s(17), weight: .semibold))
+                .foregroundStyle(Theme.text)
+                .frame(width: 44, height: 44)
+                .modifier(GlassCircle(enabled: glass))
+                .overlay(alignment: .topTrailing) {
+                    if news.unread > 0 {
+                        Text(news.unread > 9 ? "9+" : "\(news.unread)")
+                            .font(Theme.mono(10).weight(.bold))
+                            .foregroundStyle(Theme.onAccent)
+                            .padding(.horizontal, 4)
+                            .frame(minWidth: 17, minHeight: 17)
+                            .background(Theme.accent, in: Capsule())
+                            .offset(x: 3, y: -3)
+                    }
+                }
+        }
+        .accessibilityLabel(news.unread > 0 ? "\(L.newsTitle), \(L.newsUnread(news.unread))" : L.newsTitle)
     }
 }
 

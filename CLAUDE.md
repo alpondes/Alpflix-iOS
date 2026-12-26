@@ -258,6 +258,18 @@ saydam çubuk, geri düğmesi kalır, başlık içerikte `PageHeader`), `formPag
 (başlık + dönem seçici + cam kutular, Başarılar başlıkta), Takvim (List yerine kaydırma: görünüm seçici, ‹ › düğmeleri, günler cam kartta, boş gün tek
 satır, bildirim cam kartta), Başarılar, Turnuva, Kartlar, Gazete, Platformlar, "Tümü" ızgarası, liste ayrıntısı `glassPage`; Listeler, İndirilenler,
 Takip, Gizlenenler, Profiller, Eşitleme, Kaynak seçimi, Ana sayfa düzeni, Trakt `formPage`. Simülatörde `-alpflixOpen stats|calendar|lists|achievements`.
+3.37 (kullanıcı isteği: Nuvio/Stremio gibi premium his): görseller birden belirmez — `RemoteImage(onImage:)` 0,32 sn solarak açılır (Hareketi
+azalt açıksa anında); afiş yer tutucusu afişin kendi renginde (`Components/ImageTint.swift`: 1×1 ortalama renk, doygunluk/parlaklık sınırlı,
+`local_image_tints`'te en çok 1500 yol; bilinmiyorsa yoldan türetilen sakin ton), ad yalnız afiş yoksa; Mac'te afiş w500, tam ekran zemin
+`TMDBImage.backdropLarge` (Mac'te original). `BackdropBackground` (yapım, kaynaklar) afişin renginde iki sabit radyal ışık. Satır kartlarında yalnız ad
+(yıl kaldırıldı); Gündemdekiler satırı ve Platformlar Top 10 numaralı büyük kartlarla (`RankedPosterCard`, `RankNumeral`: dış çizgili iri numara,
+1 turuncu). Oynatıcı açılışı `PlayerIntro`: koyulaştırılmış görsel, logo/ad, bölüm, yükleniyor; ilk kare oynayınca solar, o zamana kadar denetimler gizli,
+geri düğmesi var. Sinema kartları, eleme turnuvası ve başarılar ekranları kaldırıldı (mantık `Achievements.swift`, `Galaxy.swift` testler ve Gazete
+için kalır). Haberler (Alptrack'teki gibi, `Features/News/`): `ShowNews` (testli) takip edilen dizilerin durumunu önceki kontrolle karşılaştırır —
+yenilendi, sezon tarihi belli/değişti, iptal, final, geri dönüyor; takip edilen kişilerin yeni projeleri; ilk kontrol yalnız temel kayıt. `NewsStore`
+profil başına `<profil>.news.json`; ana sayfa açılınca 4 sn sonra, dizi 12 saatte, kişi günde bir, en çok 3 istek; en çok 100 haber. Ana sayfada zil
+(`NewsBellButton`, okunmamış sayısı) → `NewsView` (cam kartlar, tür çipi, göreli zaman, okundu/temizle). Seçili sekmeye yeniden basınca yığını köke
+döner, kök sayfanın kaydırma yeri korunur (`AppNavigation.select`, `paths`; ⌘1–5 de). Simülatörde `-alpflixOpen news`.
 Hesap ve sunucu yok; veri cihazda tek JSON (`LibraryStore`).
 
 ## Kurallar (Android ile aynı)

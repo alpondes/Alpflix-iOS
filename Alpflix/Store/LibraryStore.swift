@@ -76,6 +76,8 @@ final class LibraryStore {
     @ObservationIgnored var onChange: (() -> Void)?
 
     @ObservationIgnored private var fileURL: URL
+    /// Etkin profilin veri dosyasının adı (haberler aynı adla ayrı dosyada; 3.37).
+    var dataFileName: String { fileURL.lastPathComponent }
 
     @ObservationIgnored private var saveTask: Task<Void, Never>?
 
