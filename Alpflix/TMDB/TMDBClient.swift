@@ -150,6 +150,15 @@ actor TMDBClient {
         return result.genres
     }
 
+    /// Kişi araması (oyuncu, yönetmen); fotoğrafı olanlar önde, popülerliğe göre (3.35).
+    func searchPeople(_ text: String) async throws -> [TMDBPersonHit] {
+        let result: TMDBPage<TMDBPersonHit> = try await get("search/person", ["query": text, "include_adult": "false"])
+        return result.results.sorted { a, b in
+            if (a.profilePath != nil) != (b.profilePath != nil) { return a.profilePath != nil }
+            return (a.popularity ?? 0) > (b.popularity ?? 0)
+        }
+    }
+
     func search(_ text: String) async throws -> [MediaRef] {
         let result: TMDBPage<TMDBItem> = try await get("search/multi", ["query": text, "include_adult": "false"])
         return await names(result.results, fallback: nil)

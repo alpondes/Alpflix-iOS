@@ -247,6 +247,11 @@ cam düğmeler), `GlassTile` (turuncu tonlu `IconBadge` + ad + ok, en az 60 pt, 
 seçici, Platformlar başlıkta. Kişi sayfası: en popüler yapımın görseli zemin (`BackdropBackground`), büyük fotoğraf, ad Fraunces, takip 44 pt,
 biyografi 4 satır cam kartta. Ayarlar ve Takvim `BadgeLabelStyle`, Ayarlar ve Arama büyük başlık, Arama boş durumu rozetli.
 3.34.1 (kullanıcı isteği): afiş ve kart adları kalın düz Geist (`Theme.titleSerif` artık Geist Bold); Fraunces kaldırıldı.
+3.35 (kullanıcı isteği): tasarım C iPhone'da — üstte görsel payı, `wideInfo` (dar ekranda tam genişlik; durum düğmesi simge dairesi), yatay
+kaydırılan sekmeler (`DetailLowerTab`: dizide önce Bölümler, sonra Oyuncular, Seri, Benzerleri, Ekstralar; seçilmediyse ilk sekme, `currentTab`),
+seçilenin içeriği; bölüme dokununca kaynaklar sayfası. Aramada kişiler: `TMDBClient.searchPeople` (search/person, fotoğraflılar önde),
+sonuçların başında yuvarlak fotoğraflı "Kişiler" satırı (`SearchView.peopleRow`) → kişi sayfası; search/multi kişileri ref'e çeviremediği için
+önceden kişi sonucu çıkmıyordu.
 Hesap ve sunucu yok; veri cihazda tek JSON (`LibraryStore`).
 
 ## Kurallar (Android ile aynı)

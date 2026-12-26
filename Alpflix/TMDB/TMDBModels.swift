@@ -261,6 +261,15 @@ enum TMDBImage {
     }
 }
 
+/// Kişi araması sonucu (3.35; search/person).
+struct TMDBPersonHit: Decodable, Hashable, Identifiable {
+    let id: Int
+    let name: String
+    let profilePath: String?
+    let knownForDepartment: String?
+    let popularity: Double?
+}
+
 struct TMDBPerson: Decodable {
     let id: Int
     let name: String

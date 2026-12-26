@@ -103,6 +103,8 @@ enum L {
     static let episodeNextBadge = "SIRADAKİ"
     static let detailTabSimilar = "Benzerleri"
     static let detailTabSeries = "Seri"
+    static let searchPeople = "Kişiler"
+    static let detailTabEpisodes = "Bölümler"
     static func libraryCount(_ n: Int) -> String { "\(n) yapım" }
     static let detailTabExtras = "Ekstralar"
     static let playerPlay = "Oynat"

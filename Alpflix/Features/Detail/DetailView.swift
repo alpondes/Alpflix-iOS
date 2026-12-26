@@ -82,7 +82,8 @@ struct DetailView: View {
     /// Sağ panel (tasarım C): kaynaklar sekmesi açık mı ve hangi bölümün kaynakları.
     @State private var panelShowsSources = false
     /// Geniş ekranda alt sekme (tasarım C).
-    @State private var lowerTab: DetailLowerTab = .cast
+    /// Seçili alt sekme; seçilmediyse iPhone'da dizide Bölümler, başka durumda Oyuncular (`currentTab`).
+    @State private var lowerTab: DetailLowerTab?
     @State private var panelRoute: SourcesRoute?
 
     var body: some View {
@@ -160,29 +161,17 @@ struct DetailView: View {
         if wide {
             wideContent(d, full)
         } else {
-        VStack(alignment: .leading, spacing: 22) {
-            // Görsel sayfanın sabit zemininde; üstte görselin açık kalan payı.
-            Color.clear.frame(height: topSpace)
-            info(d, full)
-                .padding(.horizontal, side)
-            if ref.type == .tv { seasons(d, full).padding(.horizontal, side) }
-            cast(d)
-            // Ödüller ve gerçek hikâyesi (3.7, Android ile aynı).
-            VStack(alignment: .leading, spacing: 20) {
-                TrueStorySection(detail: d, type: ref.type)
-                SoundtrackSection(detail: d, type: ref.type, title: d.displayTitle)
-                ExtrasSection(detail: d)
+            // Tasarım C iPhone'da (3.35): görsel zeminde ad, kısa bilgi ve küçük düğmeler; altında sekmeler (Bölümler, Oyuncular,
+            // Seri, Benzerleri, Ekstralar), seçilenin içeriği. Bölüme dokununca kaynaklar sayfası açılır.
+            VStack(alignment: .leading, spacing: 22) {
+                Color.clear.frame(height: topSpace)
+                wideInfo(d, full).padding(.horizontal, side)
+                ScrollView(.horizontal, showsIndicators: false) {
+                    lowerTabBar.padding(.horizontal, side)
+                }
+                lowerContent(d, full)
             }
-            .frame(maxWidth: readableWidth, alignment: .leading)
-            .padding(.horizontal, side)
-            if ref.type == .movie, let collection = d.belongsToCollection {
-                SeriesSection(collectionId: collection.id, currentId: ref.tmdbId)
-                    .frame(maxWidth: readableWidth, alignment: .leading)
-                    .padding(.horizontal, side)
-            }
-            MediaRow(title: L.recommendations, items: model.recommendations, gutter: side)
-        }
-        .padding(.bottom, 32)
+            .padding(.bottom, 32)
         }
     }
 
@@ -211,6 +200,7 @@ struct DetailView: View {
     /// Sol sütunun genişliği: pencereden kenar boşlukları, panel ve aralık düşülür (taşmaz).
     private var infoWidth: CGFloat {
         let width = viewport.width > 0 ? viewport.width : 1100
+        guard wide else { return max(200, width - side * 2) }
         return max(Theme.s(240), width - side * 2 - episodesPanelWidth - Theme.s(32))
     }
 
@@ -276,15 +266,26 @@ struct DetailView: View {
                     Button(L.removeStatus, role: .destructive) { store.setStatus(full, nil) }
                 }
             } label: {
-                Text(store.status(full)?.label ?? L.status)
-                    .font(Theme.body(15))
-                    .lineLimit(1)
-                    .padding(.horizontal, Theme.s(18))
-                    .frame(height: Theme.s(46))
-                    .background(Theme.glassHigh, in: Capsule())
-                    .overlay(Capsule().strokeBorder(Color.white.opacity(0.18), lineWidth: 1))
-                    .foregroundStyle(Theme.text)
+                // iPhone'da dar: durum simge dairesi (seçiliyse dolu, turuncu).
+                Group {
+                    if wide {
+                        Text(store.status(full)?.label ?? L.status)
+                            .font(Theme.body(15))
+                            .lineLimit(1)
+                            .padding(.horizontal, Theme.s(18))
+                    } else {
+                        Image(systemName: store.status(full) == nil ? "bookmark" : "bookmark.fill")
+                            .font(.system(size: Theme.s(17), weight: .semibold))
+                            .foregroundStyle(store.status(full) == nil ? Theme.text : Theme.accent)
+                            .frame(width: Theme.s(46))
+                    }
+                }
+                .frame(height: Theme.s(46))
+                .background(Theme.glassHigh, in: Capsule())
+                .overlay(Capsule().strokeBorder(Color.white.opacity(0.18), lineWidth: 1))
+                .foregroundStyle(Theme.text)
             }
+            .accessibilityLabel(store.status(full)?.label ?? L.status)
             AddToListMenu(ref: full)
                 .frame(width: Theme.s(46), height: Theme.s(46))
                 .background(Theme.glassHigh, in: Circle())
@@ -338,8 +339,20 @@ struct DetailView: View {
     }
 
     /// Filmde seri varsa "Seri" sekmesi de görünür (kullanıcı isteği, 3.33).
+    /// iPhone'da dizide "Bölümler" de sekme (geniş ekranda bölümler sağ panelde).
     private var lowerTabs: [DetailLowerTab] {
-        model.detail?.belongsToCollection == nil ? DetailLowerTab.allCases.filter { $0 != .series } : DetailLowerTab.allCases
+        DetailLowerTab.allCases.filter { tab in
+            switch tab {
+            case .episodes: return !wide && ref.type == .tv
+            case .series: return model.detail?.belongsToCollection != nil
+            default: return true
+            }
+        }
+    }
+
+    private var currentTab: DetailLowerTab {
+        if let lowerTab, lowerTabs.contains(lowerTab) { return lowerTab }
+        return lowerTabs.first ?? .cast
     }
 
     /// Alt sekmeler: Oyuncular, Seri, Benzerleri, Ekstralar (taslaktaki gibi; seçili olanın içeriği aşağıda).
@@ -349,11 +362,13 @@ struct DetailView: View {
                 Button { lowerTab = tab } label: {
                     VStack(spacing: 6) {
                         Text(tab.label)
-                            .font(Theme.body(15).weight(lowerTab == tab ? .semibold : .regular))
-                            .foregroundStyle(lowerTab == tab ? Theme.text : Theme.textSecondary)
-                        Capsule().fill(lowerTab == tab ? Theme.accent : Color.clear).frame(height: 2)
+                            .font(Theme.body(15).weight(currentTab == tab ? .semibold : .regular))
+                            .foregroundStyle(currentTab == tab ? Theme.text : Theme.textSecondary)
+                        Capsule().fill(currentTab == tab ? Theme.accent : Color.clear).frame(height: 2)
                     }
                     .fixedSize()
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
             }
@@ -362,7 +377,9 @@ struct DetailView: View {
 
     @ViewBuilder
     private func lowerContent(_ d: TMDBDetail, _ full: MediaRef) -> some View {
-        switch lowerTab {
+        switch currentTab {
+        case .episodes:
+            seasons(d, full).padding(.horizontal, side)
         case .cast:
             cast(d)
         case .series:
@@ -1000,13 +1017,14 @@ struct ActionIcon: View {
 
 /// Geniş yapım sayfasının alt sekmeleri (tasarım C).
 enum DetailLowerTab: String, CaseIterable, Identifiable {
-    case cast, series, similar, extras
+    case episodes, cast, series, similar, extras
     var id: String { rawValue }
     var label: String {
         switch self {
         case .cast: return L.cast
         case .similar: return L.detailTabSimilar
         case .series: return L.detailTabSeries
+        case .episodes: return L.detailTabEpisodes
         case .extras: return L.detailTabExtras
         }
     }

@@ -5,6 +5,8 @@ import SwiftUI
 final class SearchModel {
     var query = ""
     var results: [MediaRef] = []
+    /// Kişiler (oyuncu, yönetmen; 3.35).
+    var people: [TMDBPersonHit] = []
     var searching = false
     var error: String?
 
@@ -12,6 +14,7 @@ final class SearchModel {
         let text = query.trimmingCharacters(in: .whitespacesAndNewlines)
         guard text.count >= 2 else {
             results = []
+            people = []
             return
         }
         // Yazarken her harfte değil, kısa bir duraksamadan sonra.
@@ -20,7 +23,10 @@ final class SearchModel {
         searching = true
         defer { searching = false }
         do {
-            results = try await TMDBClient.shared.search(text)
+            async let titles = TMDBClient.shared.search(text)
+            async let persons = try? TMDBClient.shared.searchPeople(text)
+            results = try await titles
+            people = Array((await persons ?? []).prefix(20))
             error = nil
         } catch {
             if !Task.isCancelled { self.error = errorText(error) }
@@ -45,8 +51,11 @@ struct SearchView: View {
                     .padding(.horizontal, Theme.gutter)
                 } else if let error = model.error {
                     MessageView(text: error)
-                } else if model.results.isEmpty && !model.searching {
+                } else if model.results.isEmpty && model.people.isEmpty && !model.searching {
                     MessageView(text: L.searchEmpty)
+                }
+                if !model.people.isEmpty && model.query.trimmingCharacters(in: .whitespaces).count >= 2 {
+                    peopleRow
                 }
                 // Gruplu sonuç (8.9): diziler ve filmler ayrı.
                 ForEach(SearchGroups.make(model.results)) { group in
@@ -71,6 +80,48 @@ struct SearchView: View {
         .autocorrectionDisabled()
         .task(id: model.query) { await model.search() }
     }
+
+    /// Kişiler: yuvarlak fotoğraf, ad ve alan; dokununca kişi sayfası.
+    private var peopleRow: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Text(L.searchPeople).font(Theme.title(22)).tracking(-0.2).foregroundStyle(Theme.text)
+                Text("\(model.people.count)").font(Theme.mono(12)).foregroundStyle(Theme.textSecondary)
+                Spacer(minLength: 0)
+            }
+            .padding(.horizontal, Theme.gutter)
+            ScrollView(.horizontal, showsIndicators: false) {
+                LazyHStack(alignment: .top, spacing: Theme.s(14)) {
+                    ForEach(model.people) { person in
+                        NavigationLink(value: PersonRoute(id: person.id)) {
+                            VStack(spacing: 6) {
+                                RemoteImage(url: TMDBImage.profile(person.profilePath)) { image in
+                                    image.resizable().aspectRatio(contentMode: .fill)
+                                } placeholder: {
+                                    Image(systemName: "person.fill").font(.system(size: Theme.s(28))).foregroundStyle(Theme.textSecondary)
+                                        .frame(maxWidth: .infinity, maxHeight: .infinity).background(Theme.glassHigh)
+                                }
+                                .frame(width: PosterSize.mac(84), height: PosterSize.mac(84))
+                                .clipShape(Circle())
+                                .overlay(Circle().strokeBorder(Color.white.opacity(0.12), lineWidth: 1))
+                                Text(person.name).font(Theme.body(13).weight(.semibold)).foregroundStyle(Theme.text)
+                                    .lineLimit(2, reservesSpace: true).multilineTextAlignment(.center)
+                                if let dept = person.knownForDepartment {
+                                    Text(dept == "Acting" ? L.departmentActing : (dept == "Directing" ? L.departmentDirecting : dept))
+                                        .font(Theme.body(11)).foregroundStyle(Theme.textSecondary).lineLimit(1)
+                                }
+                            }
+                            .frame(width: PosterSize.mac(96))
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+                .padding(.horizontal, Theme.gutter)
+            }
+        }
+    }
+
 }
 
 /// ⌘F (Mac menüsü): arama alanını odaklar (iOS 18+; öncesinde yalnız sekme açılır).
@@ -87,4 +138,5 @@ private struct SearchFocusOnRequest: ViewModifier {
             content
         }
     }
+
 }
