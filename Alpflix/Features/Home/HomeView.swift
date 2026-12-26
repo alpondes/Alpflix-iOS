@@ -135,7 +135,9 @@ final class HomeModel {
                                             progress: item.progress, startMs: item.startMs, subtitle: item.subtitle, at: item.at)
             }
         }
-        continueItems = items.sorted { $0.at > $1.at }
+        // Aynı yapımın birden çok yarım bölümü tek kart (aynı kimlik satırda boş kart bırakıyordu).
+        var seen = Set<String>()
+        continueItems = items.sorted { $0.at > $1.at }.filter { seen.insert($0.id).inserted }
         WidgetFeed.update(continue: continueItems)
     }
 }
@@ -280,6 +282,22 @@ struct ContinueRow: View {
                         NavigationLink(value: item.route) {
                             ContinueCard(item: item)
                         }
+                        .overlay(alignment: .topTrailing) {
+                            // İzlemeye devam et'ten kaldır (kullanıcı isteği, 3.33): görselin sağ üstünde.
+                            Button { onRemove(item) } label: {
+                                Image(systemName: "xmark")
+                                    .font(.system(size: Theme.s(12), weight: .bold))
+                                    .foregroundStyle(Theme.text)
+                                    .frame(width: Theme.s(30), height: Theme.s(30))
+                                    .background(Color.black.opacity(0.55), in: Circle())
+                                    .overlay(Circle().strokeBorder(Color.white.opacity(0.2), lineWidth: 1))
+                                    .frame(width: 44, height: 44)
+                                    .contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain)
+                            .padding(2)
+                            .accessibilityLabel(L.removeFromContinue)
+                        }
                         .buttonStyle(.plain)
                         .contextMenu {
                             Button { onDetails(item) } label: {
@@ -333,7 +351,7 @@ struct ContinueCard: View {
             .clipShape(RoundedRectangle(cornerRadius: Theme.posterRadius, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: Theme.posterRadius, style: .continuous).strokeBorder(Color.white.opacity(0.08), lineWidth: 1))
             .hoverEffect(.lift)
-            Text(item.ref.title).font(Theme.body(15).weight(.medium)).foregroundStyle(Theme.text).lineLimit(1)
+            Text(item.ref.title).font(Theme.titleSerif(16)).foregroundStyle(Theme.text).lineLimit(1).padding(.top, 4)
             Text(item.subtitle).font(Theme.mono(11)).foregroundStyle(Theme.textSecondary).lineLimit(1)
         }
         .frame(width: width, alignment: .leading)
@@ -357,7 +375,7 @@ struct HomeSearchButton: View {
             }
             .foregroundStyle(wide ? Theme.textSecondary : Theme.text)
             .padding(.horizontal, wide ? 16 : 0)
-            .frame(width: wide ? Theme.s(260) : 42, height: 42)
+            .frame(width: wide ? Theme.s(260) : 44, height: 44)
             .glassCapsule()
         }
         .buttonStyle(.plain)
@@ -376,13 +394,13 @@ struct HomeTopButtons: View {
                 Image(systemName: "calendar")
                     .font(.system(size: Theme.s(17), weight: .semibold))
                     .foregroundStyle(Theme.text)
-                    .frame(width: 42, height: 42)
+                    .frame(width: 44, height: 44)
                     .modifier(GlassCircle(enabled: glass))
             }
             .accessibilityLabel(L.calendar)
             NavigationLink { ProfilesView() } label: {
                 ProfileAvatar(profile: profiles.active, size: 32)
-                    .frame(width: 42, height: 42)
+                    .frame(width: 44, height: 44)
                     .modifier(GlassCircle(enabled: glass))
             }
             .accessibilityLabel(L.profiles)

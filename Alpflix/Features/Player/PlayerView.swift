@@ -40,6 +40,9 @@ struct PlayerView: View {
     @State private var preview: SeekPreview?
     /// Sessize almadan önceki ses (alt çubuktaki ses simgesi).
     @State private var lastVolume: Int32 = 100
+    /// ±10 sn göstergesi (toplam saniye).
+    @State private var seekFlash: Int?
+    @State private var flashTask: Task<Void, Never>?
     @GestureState private var pinch: CGFloat = 1
 
     init(request: PlayRequest) {
@@ -92,14 +95,24 @@ struct PlayerView: View {
                 VStack {
                     Label(L.playerBoost, systemImage: "forward.fill")
                         .font(Theme.mono(13).weight(.semibold))
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 6)
-                        .background(Theme.surface.opacity(0.9), in: Capsule())
+                        .padding(.horizontal, 14)
+                        .padding(.vertical, 7)
+                        .background(.ultraThinMaterial, in: Capsule())
                         .foregroundStyle(Theme.text)
                     Spacer()
                 }
                 .padding(.top, 24)
                 .allowsHitTesting(false)
+                .transition(.move(edge: .top).combined(with: .opacity))
+            }
+            // ±10 sn göstergesi: kısa, yumuşak (akışı kesmez).
+            if let flash = seekFlash {
+                HStack {
+                    if flash < 0 { seekFlashLabel(flash); Spacer() } else { Spacer(); seekFlashLabel(flash) }
+                }
+                .padding(.horizontal, Theme.s(60))
+                .allowsHitTesting(false)
+                .transition(.opacity.combined(with: .scale(scale: 0.9)))
             }
             if let indicator = swipeIndicator {
                 Label("\(indicator.percent)%", systemImage: indicator.icon)
@@ -190,6 +203,10 @@ struct PlayerView: View {
             }
         }
         .animation(.easeOut(duration: 0.2), value: controls)
+        .animation(.spring(response: 0.3, dampingFraction: 0.85), value: model.boosting)
+        .animation(.easeOut(duration: 0.18), value: seekFlash)
+        .animation(.easeOut(duration: 0.25), value: model.skip?.kind)
+        .modifier(PointerHidden(hidden: !controls && panel == nil))
         .animation(.easeOut(duration: 0.22), value: panel)
         // Mac (ve iPad imleci): fare hareket edince denetimler görünür, durunca gizlenir.
         .onContinuousHover { phase in
@@ -249,8 +266,8 @@ struct PlayerView: View {
     private var keyboardShortcuts: some View {
         ZStack {
             Button("") { model.togglePlay(); showControlsBriefly() }.keyboardShortcut(.space, modifiers: [])
-            Button("") { model.jump(seconds: -10); showControlsBriefly() }.keyboardShortcut(.leftArrow, modifiers: [])
-            Button("") { model.jump(seconds: 10); showControlsBriefly() }.keyboardShortcut(.rightArrow, modifiers: [])
+            Button("") { jumpWithFlash(-10); showControlsBriefly() }.keyboardShortcut(.leftArrow, modifiers: [])
+            Button("") { jumpWithFlash(10); showControlsBriefly() }.keyboardShortcut(.rightArrow, modifiers: [])
             Button("") { changeVolume(10) }.keyboardShortcut(.upArrow, modifiers: [])
             Button("") { changeVolume(-10) }.keyboardShortcut(.downArrow, modifiers: [])
             Button("") { if model.skip != nil { model.skipSegment() } }.keyboardShortcut("s", modifiers: [])
@@ -269,6 +286,27 @@ struct PlayerView: View {
             try? await Task.sleep(nanoseconds: 1_000_000_000)
             if swipeIndicator?.percent == Int(next) { withAnimation(.easeOut(duration: 0.2)) { swipeIndicator = nil } }
         }
+    }
+
+    /// ±10 sn: arka arkaya basışlar toplanır, gösterge 0,8 sn sonra kaybolur.
+    private func jumpWithFlash(_ seconds: Int64) {
+        model.jump(seconds: seconds)
+        let total = (seekFlash.map { ($0 < 0) == (seconds < 0) ? $0 : 0 } ?? 0) + Int(seconds)
+        seekFlash = total
+        flashTask?.cancel()
+        flashTask = Task {
+            try? await Task.sleep(nanoseconds: 800_000_000)
+            if !Task.isCancelled { seekFlash = nil }
+        }
+    }
+
+    private func seekFlashLabel(_ seconds: Int) -> some View {
+        Label(L.playerSeekFlash(seconds), systemImage: seconds < 0 ? "gobackward" : "goforward")
+            .font(Theme.mono(15).weight(.semibold))
+            .padding(.horizontal, 16)
+            .padding(.vertical, 10)
+            .background(.ultraThinMaterial, in: Capsule())
+            .foregroundStyle(Theme.text)
     }
 
     private func showControlsBriefly() {
@@ -334,7 +372,7 @@ struct PlayerView: View {
         Button(action: action) {
             Image(systemName: icon)
                 .font(.system(size: Theme.s(size), weight: .medium))
-                .frame(width: Theme.s(40), height: Theme.s(40))
+                .frame(width: Theme.s(44), height: Theme.s(44))
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -411,7 +449,7 @@ struct PlayerView: View {
             }
         } else {
             HStack(spacing: 48) {
-                Button { model.jump(seconds: -10); scheduleHide() } label: {
+                Button { jumpWithFlash(-10); scheduleHide() } label: {
                     Image(systemName: "gobackward.10").font(.system(size: Theme.s(28)))
                         .frame(width: 60, height: 60).glassCapsule()
                 }
@@ -421,7 +459,7 @@ struct PlayerView: View {
                         .frame(width: 80, height: 80).glassCapsule()
                 }
                 .accessibilityLabel(model.playing ? L.playerPause : L.playerPlay)
-                Button { model.jump(seconds: 10); scheduleHide() } label: {
+                Button { jumpWithFlash(10); scheduleHide() } label: {
                     Image(systemName: "goforward.10").font(.system(size: Theme.s(28)))
                         .frame(width: 60, height: 60).glassCapsule()
                 }
@@ -481,8 +519,8 @@ struct PlayerView: View {
                     model.togglePlay(); scheduleHide()
                 }
                 if desktopLayout {
-                    controlButton("gobackward.10", L.playerBack10) { model.jump(seconds: -10); scheduleHide() }
-                    controlButton("goforward.10", L.playerForward10) { model.jump(seconds: 10); scheduleHide() }
+                    controlButton("gobackward.10", L.playerBack10) { jumpWithFlash(-10); scheduleHide() }
+                    controlButton("goforward.10", L.playerForward10) { jumpWithFlash(10); scheduleHide() }
                     volumeControl
                 }
                 Text("\(clockText(ms: scrubbing ? Int64(scrubValue) : model.timeMs)) / \(clockText(ms: model.lengthMs))")
@@ -878,7 +916,7 @@ struct SeekBar: View {
             .onHover { hovering = $0 }
             .animation(.easeOut(duration: 0.15), value: active)
         }
-        .frame(height: 26)
+        .frame(height: 32)
         .accessibilityElement()
         .accessibilityLabel(label)
         .accessibilityValue(valueText)
@@ -894,5 +932,66 @@ struct SeekBar: View {
     private static func value(at x: CGFloat, width: CGFloat, length: Double) -> Double {
         guard width > 0 else { return 0 }
         return Double(min(max(x / width, 0), 1)) * length
+    }
+}
+
+/// Denetimler gizliyken fare imleci de gizlenir (Mac'te "Designed for iPad" ve iPad imleci). Pencereye bir imleç etkileşimi
+/// eklenir; gizliyken imleç stili `.hidden()`. Fare oynayınca denetimler görünür, imleç de geri gelir.
+struct PointerHidden: ViewModifier {
+    let hidden: Bool
+
+    func body(content: Content) -> some View {
+        content.background(PointerHider(hidden: hidden).allowsHitTesting(false))
+    }
+}
+
+private struct PointerHider: UIViewRepresentable {
+    let hidden: Bool
+
+    func makeCoordinator() -> Coordinator { Coordinator() }
+
+    func makeUIView(context: Context) -> HostView {
+        let view = HostView()
+        view.coordinator = context.coordinator
+        view.isUserInteractionEnabled = false
+        return view
+    }
+
+    func updateUIView(_ view: HostView, context: Context) {
+        context.coordinator.hidden = hidden
+        context.coordinator.interaction?.invalidate()
+    }
+
+    static func dismantleUIView(_ view: HostView, coordinator: Coordinator) {
+        coordinator.detach()
+    }
+
+    final class HostView: UIView {
+        weak var coordinator: Coordinator?
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            if let window { coordinator?.attach(to: window) } else { coordinator?.detach() }
+        }
+    }
+
+    final class Coordinator: NSObject, UIPointerInteractionDelegate {
+        var hidden = false
+        var interaction: UIPointerInteraction?
+
+        func attach(to window: UIWindow) {
+            guard interaction == nil else { return }
+            let interaction = UIPointerInteraction(delegate: self)
+            window.addInteraction(interaction)
+            self.interaction = interaction
+        }
+
+        func detach() {
+            if let interaction { interaction.view?.removeInteraction(interaction) }
+            interaction = nil
+        }
+
+        func pointerInteraction(_ interaction: UIPointerInteraction, styleFor region: UIPointerRegion) -> UIPointerStyle? {
+            hidden ? .hidden() : nil
+        }
     }
 }

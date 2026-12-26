@@ -35,6 +35,9 @@ final class PlayerModel: ObservableObject {
     var failed = false
     var ended = false
     var timeMs: Int64 = 0
+    /// Art arda ±10 sn basışları için son hedef ve zamanı.
+    @ObservationIgnored private var jumpTarget: Int64 = 0
+    @ObservationIgnored private var lastJumpAt = Date.distantPast
     var lengthMs: Int64 = 0
     var audioTracks: [TrackChoice] = []
     var subtitleTracks: [TrackChoice] = []
@@ -370,10 +373,21 @@ final class PlayerModel: ObservableObject {
 
     func seek(toMs ms: Int64) {
         noteInteraction()
-        player.time = VLCTime(int: Int32(clamping: max(0, ms)))
+        let target = max(0, lengthMs > 0 ? min(ms, lengthMs) : ms)
+        // Arayüz hemen yeni konumu gösterir (sarma çubuğu geri sıçramaz).
+        timeMs = target
+        player.time = VLCTime(int: Int32(clamping: target))
     }
 
-    func jump(seconds: Int64) { seek(toMs: timeMs + seconds * 1000) }
+    /// ±N sn: art arda basışlar birikir (her basış bir önceki hedefin üstüne eklenir), oynatma durmaz (3.33).
+    func jump(seconds: Int64) {
+        let now = Date()
+        let base = (now.timeIntervalSince(lastJumpAt) < 1.2) ? jumpTarget : timeMs
+        lastJumpAt = now
+        jumpTarget = base + seconds * 1000
+        seek(toMs: jumpTarget)
+        jumpTarget = timeMs
+    }
 
     func setRate(_ value: Float) {
         rate = value

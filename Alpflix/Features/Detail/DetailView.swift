@@ -169,7 +169,6 @@ struct DetailView: View {
             cast(d)
             // Ödüller ve gerçek hikâyesi (3.7, Android ile aynı).
             VStack(alignment: .leading, spacing: 20) {
-                TitleAwardsSection(ref: full)
                 TrueStorySection(detail: d, type: ref.type)
                 SoundtrackSection(detail: d, type: ref.type, title: d.displayTitle)
                 ExtrasSection(detail: d)
@@ -338,10 +337,15 @@ struct DetailView: View {
         return L.play
     }
 
-    /// Alt sekmeler: Oyuncular, Benzerleri, Ödüller, Ekstralar (taslaktaki gibi; seçili olanın içeriği aşağıda).
+    /// Filmde seri varsa "Seri" sekmesi de görünür (kullanıcı isteği, 3.33).
+    private var lowerTabs: [DetailLowerTab] {
+        model.detail?.belongsToCollection == nil ? DetailLowerTab.allCases.filter { $0 != .series } : DetailLowerTab.allCases
+    }
+
+    /// Alt sekmeler: Oyuncular, Seri, Benzerleri, Ekstralar (taslaktaki gibi; seçili olanın içeriği aşağıda).
     private var lowerTabBar: some View {
         HStack(spacing: Theme.s(26)) {
-            ForEach(DetailLowerTab.allCases) { tab in
+            ForEach(lowerTabs) { tab in
                 Button { lowerTab = tab } label: {
                     VStack(spacing: 6) {
                         Text(tab.label)
@@ -361,24 +365,17 @@ struct DetailView: View {
         switch lowerTab {
         case .cast:
             cast(d)
+        case .series:
+            if let collection = d.belongsToCollection {
+                SeriesSection(collectionId: collection.id, currentId: ref.tmdbId)
+                    .frame(maxWidth: readableWidth, alignment: .leading)
+                    .padding(.horizontal, side)
+            }
         case .similar:
-            VStack(alignment: .leading, spacing: 24) {
-                if ref.type == .movie, let collection = d.belongsToCollection {
-                    SeriesSection(collectionId: collection.id, currentId: ref.tmdbId)
-                        .frame(maxWidth: readableWidth, alignment: .leading)
-                        .padding(.horizontal, side)
-                }
-                MediaRow(title: L.recommendations, items: model.recommendations, gutter: side)
-            }
-        case .awards:
-            VStack(alignment: .leading, spacing: 20) {
-                TitleAwardsSection(ref: full)
-                TrueStorySection(detail: d, type: ref.type)
-            }
-            .frame(maxWidth: readableWidth, alignment: .leading)
-            .padding(.horizontal, side)
+            MediaRow(title: L.recommendations, items: model.recommendations, gutter: side)
         case .extras:
             VStack(alignment: .leading, spacing: 20) {
+                TrueStorySection(detail: d, type: ref.type)
                 ExtrasSection(detail: d)
                 SoundtrackSection(detail: d, type: ref.type, title: d.displayTitle)
             }
@@ -849,6 +846,8 @@ struct EpisodeRow: View {
                 Image(systemName: watched ? "checkmark.circle.fill" : "checkmark.circle")
                     .font(.system(size: Theme.s(22)))
                     .foregroundStyle(watched ? Theme.accent : Theme.textSecondary)
+                    .frame(width: 44, height: 44)
+                    .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityLabel(watched ? L.markUnwatched : L.markWatched)
@@ -1001,13 +1000,13 @@ struct ActionIcon: View {
 
 /// Geniş yapım sayfasının alt sekmeleri (tasarım C).
 enum DetailLowerTab: String, CaseIterable, Identifiable {
-    case cast, similar, awards, extras
+    case cast, series, similar, extras
     var id: String { rawValue }
     var label: String {
         switch self {
         case .cast: return L.cast
         case .similar: return L.detailTabSimilar
-        case .awards: return L.detailTabAwards
+        case .series: return L.detailTabSeries
         case .extras: return L.detailTabExtras
         }
     }

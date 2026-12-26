@@ -102,13 +102,14 @@ enum L {
     static func playEpisodeCode(_ code: String) -> String { "\(code) oynat" }
     static let episodeNextBadge = "SIRADAKİ"
     static let detailTabSimilar = "Benzerleri"
-    static let detailTabAwards = "Ödüller"
+    static let detailTabSeries = "Seri"
     static let detailTabExtras = "Ekstralar"
     static let playerPlay = "Oynat"
     static let playerPause = "Duraklat"
     static let playerBack10 = "10 saniye geri"
     static let playerForward10 = "10 saniye ileri"
     static let playerPosition = "Konum"
+    static func playerSeekFlash(_ s: Int) -> String { s < 0 ? "\(s) sn" : "+\(s) sn" }
     static let playerVolume = "Ses düzeyi"
     static let skipIntro = "Girişi atla"
     static let skipRecap = "Özeti atla"

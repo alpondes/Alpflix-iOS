@@ -41,7 +41,7 @@ struct PosterCard: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: 4) {
             ZStack(alignment: .bottom) {
                 PosterImage(path: ref.posterPath, title: ref.title)
                 if let progress {
@@ -58,9 +58,10 @@ struct PosterCard: View {
             }
             // Ada her zaman iki satır ayrılır: kısa ve uzun adlı kartlar aynı boyda, afişler aynı hizada.
             Text(ref.title)
-                .font(Theme.body(14))
+                .font(Theme.titleSerif(15))
                 .foregroundStyle(Theme.text)
                 .lineLimit(2, reservesSpace: true)
+                .padding(.top, 6)
                 .multilineTextAlignment(.leading)
             if let subtitle {
                 Text(subtitle)
@@ -132,6 +133,7 @@ struct MediaRow: View {
                         }
                     }
                     .padding(.horizontal, gutter)
+                    .padding(.bottom, 6)
                 }
             }
         }

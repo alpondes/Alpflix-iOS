@@ -19,6 +19,5 @@ struct TimeMachineTests {
         #expect(feb.from == "2024-02-01" && feb.to == "2024-02-29")
         #expect(TimeMachine.monthRange(year: 2026, month: 12).to == "2026-12-31")
         #expect(TimeMachine.interleave([1, 2, 3], [10]) == [1, 10, 2, 3])
-        #expect(StoryEras.all.allSatisfy { L.storyEraNames[$0.key] != nil })
     }
 }

@@ -232,6 +232,15 @@ düğmeler (`wideActions`: içeriğe göre turuncu "S02B05 oynat", durum hapı, 
 izledim/tarihli, sabitle, ilgilenmiyorum), altta sekmeler (`DetailLowerTab`: Oyuncular, Benzerleri, Ödüller, Ekstralar; seçilenin içeriği ilk
 ekranın altında); sağda pencere boyu panel; sol sütun genişliği hesaplanır (`infoWidth`, panel kenara yapışmaz); gezinme başlığı boş. Sıradaki
 bölüm turuncu vurgulu ve "SIRADAKİ" (`EpisodeRow(isNext:)`).
+3.33 (kullanıcı isteği): İzlemeye devam et'te aynı yapımın birden çok yarım bölümü tek kart (aynı kimlik `LazyHStack`'te boş kart bırakıyordu);
+kartın sağ üstünde çarpı (44 pt alan) kaldırır. Afiş ve kart adları Fraunces SemiBold (`Theme.titleSerif`, `Resources/Fonts/Fraunces-SemiBold.ttf`,
+OFL; değişken fonttan wght 600 / opsz 24 sabit örnek), ad üstünde 6 pt, satır altında 6 pt boşluk. Sinema galaksisi, dünya haritası, dönem
+makinesi, zaman makinesi ve ödül arşivi/yapım sayfası ödülleri kaldırıldı (Keşfet araçlarında yalnız Kısa videolar; `TimeMachine` yalnız
+`interleave` vb. hesaplar, `Awards` mantığı Gerçek hikâyesi için kalır). Geniş yapım sayfasında filmde seri varsa "Seri" sekmesi
+(`DetailLowerTab.series`); Ödüller sekmesi yok, Gerçek hikâyesi Ekstralar'da. Oynatıcı: ±10 sn art arda basışlar birikir ve hemen görünür
+(`jump`, `seek` arayüzü hemen günceller), "+10 sn" göstergesi, 2x ve atlama düğmesi yaylı geçiş; denetimler gizliyken imleç gizli
+(`PointerHidden`: pencereye `UIPointerInteraction`, `.hidden()`; `pointerVisibility` iOS'ta yok). Dokunma alanları en az 44 pt
+(oynatıcı düğmeleri, bölüm işareti, üst düğmeler, sarma çubuğu 32).
 Hesap ve sunucu yok; veri cihazda tek JSON (`LibraryStore`).
 
 ## Kurallar (Android ile aynı)
