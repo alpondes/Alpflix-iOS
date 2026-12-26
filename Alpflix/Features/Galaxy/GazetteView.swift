@@ -142,8 +142,7 @@ struct GazetteView: View {
             .frame(maxWidth: 900)
             .frame(maxWidth: .infinity)
         }
-        .background(AmbientBackground())
-        .navigationTitle(L.gazetteTitle)
+        .glassPage(L.gazetteTitle)
         .onAppear { profiles.start(store) }
         .task(id: weekOffset) { await loadBadges() }
         .task {

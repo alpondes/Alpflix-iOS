@@ -19,6 +19,14 @@ final class AppNavigation {
     var homePath: NavigationPath = {
         let args = ProcessInfo.processInfo.arguments
         guard let i = args.firstIndex(of: "-alpflixOpen"), i + 1 < args.count else { return NavigationPath() }
+        // Simülatör denetimi: "stats", "calendar" gibi kütüphane sayfaları da (3.36).
+        switch args[i + 1] {
+        case "stats": return NavigationPath([LibraryRoute.stats])
+        case "calendar": return NavigationPath([LibraryRoute.calendar])
+        case "lists": return NavigationPath([LibraryRoute.lists])
+        case "achievements": return NavigationPath([LibraryRoute.achievements])
+        default: break
+        }
         let parts = args[i + 1].split(separator: ":")
         guard parts.count == 2, let type = MediaType(rawValue: String(parts[0])), let id = Int(parts[1]) else { return NavigationPath() }
         return NavigationPath([MediaRef(tmdbId: id, type: type, title: "", posterPath: nil, backdropPath: nil, year: nil)])

@@ -61,9 +61,7 @@ struct SyncView: View {
                 Text(L.syncWhat).font(Theme.body(12)).foregroundStyle(Theme.textSecondary)
             }
         }
-        .scrollContentBackground(.hidden)
-        .background(AmbientBackground())
-        .navigationTitle(L.syncTitle)
+        .formPage(L.syncTitle)
         .alert(L.syncCodeTitle, isPresented: Binding(get: { shownCode != nil }, set: { if !$0 { shownCode = nil } })) {
             Button(L.ok, role: .cancel) {}
         } message: {

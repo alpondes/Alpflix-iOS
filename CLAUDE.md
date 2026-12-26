@@ -252,6 +252,12 @@ kaydırılan sekmeler (`DetailLowerTab`: dizide önce Bölümler, sonra Oyuncula
 seçilenin içeriği; bölüme dokununca kaynaklar sayfası. Aramada kişiler: `TMDBClient.searchPeople` (search/person, fotoğraflılar önde),
 sonuçların başında yuvarlak fotoğraflı "Kişiler" satırı (`SearchView.peopleRow`) → kişi sayfası; search/multi kişileri ref'e çeviremediği için
 önceden kişi sonucu çıkmıyordu.
+3.36 (kullanıcı isteği: bütün sayfalar yeni tarzda): ortak parçalar `Components/Glass.swift` — `GlassSegmented` (cam bölümlü seçici), `GlassChip`,
+`GlassCircleIcon` / `GlassPillLabel` (başlık düğmeleri, 44 pt), `GlassSectionLabel`, `GlassList` (satırlı cam kart), `glassPage(_:)` (itilen sayfa:
+saydam çubuk, geri düğmesi kalır, başlık içerikte `PageHeader`), `formPage(_:)` (liste/form sayfası: büyük başlık, rozetli simgeler). İstatistikler
+(başlık + dönem seçici + cam kutular, Başarılar başlıkta), Takvim (List yerine kaydırma: görünüm seçici, ‹ › düğmeleri, günler cam kartta, boş gün tek
+satır, bildirim cam kartta), Başarılar, Turnuva, Kartlar, Gazete, Platformlar, "Tümü" ızgarası, liste ayrıntısı `glassPage`; Listeler, İndirilenler,
+Takip, Gizlenenler, Profiller, Eşitleme, Kaynak seçimi, Ana sayfa düzeni, Trakt `formPage`. Simülatörde `-alpflixOpen stats|calendar|lists|achievements`.
 Hesap ve sunucu yok; veri cihazda tek JSON (`LibraryStore`).
 
 ## Kurallar (Android ile aynı)

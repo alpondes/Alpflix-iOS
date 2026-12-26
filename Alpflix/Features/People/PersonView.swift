@@ -160,7 +160,7 @@ struct FollowingView: View {
     var body: some View {
         List {
             if store.following.isEmpty {
-                Text(L.followingEmpty).font(Theme.body(15)).foregroundStyle(Theme.textSecondary).listRowBackground(Color.clear)
+                Text(L.followingEmpty).font(Theme.body(15)).foregroundStyle(Theme.textSecondary)
             }
             ForEach(store.following) { person in
                 NavigationLink(value: PersonRoute(id: person.id)) {
@@ -182,16 +182,14 @@ struct FollowingView: View {
                         }
                     }
                 }
-                .listRowBackground(Color.clear)
+                
                 .swipeActions {
                     Button(role: .destructive) { store.toggleFollow(person) } label: { Label(L.unfollow, systemImage: "person.badge.minus") }
                 }
             }
         }
-        .listStyle(.plain)
-        .scrollContentBackground(.hidden)
-        .background(AmbientBackground())
-        .navigationTitle(L.followingTitle)
+        .listStyle(.insetGrouped)
+        .formPage(L.followingTitle)
     }
 }
 
@@ -202,7 +200,7 @@ struct HiddenTitlesView: View {
     var body: some View {
         List {
             if store.hiddenTitles.isEmpty {
-                Text(L.hiddenEmpty).font(Theme.body(15)).foregroundStyle(Theme.textSecondary).listRowBackground(Color.clear)
+                Text(L.hiddenEmpty).font(Theme.body(15)).foregroundStyle(Theme.textSecondary)
             }
             ForEach(store.hiddenTitles) { ref in
                 NavigationLink(value: ref) {
@@ -210,15 +208,13 @@ struct HiddenTitlesView: View {
                         .font(Theme.body(15))
                         .foregroundStyle(Theme.text)
                 }
-                .listRowBackground(Color.clear)
+                
                 .swipeActions {
                     Button { store.setHidden(ref, false) } label: { Label(L.unhide, systemImage: "eye") }.tint(Theme.accent)
                 }
             }
         }
-        .listStyle(.plain)
-        .scrollContentBackground(.hidden)
-        .background(AmbientBackground())
-        .navigationTitle(L.hiddenTitle)
+        .listStyle(.insetGrouped)
+        .formPage(L.hiddenTitle)
     }
 }

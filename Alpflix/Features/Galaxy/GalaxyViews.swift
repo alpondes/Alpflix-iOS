@@ -30,12 +30,10 @@ struct CardsView: View {
         let cards = Cards.collection(watched, profiles.profiles)
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
-                Picker("", selection: $tab) {
-                    Text(L.cardsTabCollection).tag(0)
-                    Text(L.cardsTabAlbums).tag(1)
-                    Text(L.cardsTabPack).tag(2)
-                }
-                .pickerStyle(.segmented)
+                PageHeader(title: L.cardsTitle, subtitle: cards.isEmpty ? nil : L.cardsCount(cards.count))
+                    .padding(.horizontal, -Theme.gutter)
+                GlassSegmented(options: [(L.cardsTabCollection, 0), (L.cardsTabAlbums, 1), (L.cardsTabPack, 2)], selection: $tab)
+                    .frame(maxWidth: 520)
                 if let p = profiles.progress { Text(L.cardsProgress(p.done, p.total)).font(Theme.body(11)).foregroundStyle(Theme.textSecondary) }
                 if cards.isEmpty {
                     Text(L.cardsEmpty).font(Theme.title(20)).foregroundStyle(Theme.text)
@@ -58,8 +56,7 @@ struct CardsView: View {
             }
             .padding(Theme.gutter)
         }
-        .background(AmbientBackground())
-        .navigationTitle(L.cardsTitle)
+        .glassPage(L.cardsTitle)
         .task { await genres.load() }
         .onAppear { profiles.start(store) }
     }

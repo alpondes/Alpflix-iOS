@@ -39,9 +39,7 @@ struct SourceRulesView: View {
                 }
             }
         }
-        .scrollContentBackground(.hidden)
-        .background(AmbientBackground())
-        .navigationTitle(L.sourceRulesTitle)
+        .formPage(L.sourceRulesTitle)
         .toolbar { if autoPick { EditButton() } }
         .onChange(of: rules) { _, new in SourceRules.stored = new }
     }

@@ -107,13 +107,18 @@ struct StatsView: View {
 
     var body: some View {
         let summary = StatsSummary.make(store, period: period)
+        // Yeni tarz (3.36): büyük başlık, cam dönem seçici, cam kutular.
         ScrollView {
             VStack(alignment: .leading, spacing: Theme.tileGap) {
-                Picker("", selection: $period) {
-                    ForEach(StatsPeriod.allCases) { Text($0.label).tag($0) }
+                PageHeader(title: L.stats, subtitle: L.statsSubtitle(summary.movies, summary.episodes)) {
+                    NavigationLink(value: LibraryRoute.achievements) { GlassCircleIcon(icon: "rosette") }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(L.achievementsTitle)
                 }
-                .pickerStyle(.segmented)
-                .padding(.horizontal, Theme.gutter)
+                .padding(.top, 4)
+                GlassSegmented(options: StatsPeriod.allCases.map { ($0.label, $0) }, selection: $period)
+                    .frame(maxWidth: 520)
+                    .padding(.horizontal, Theme.gutter)
                 if filling {
                     HStack(spacing: 8) {
                         ProgressView().tint(Theme.accent)
@@ -138,7 +143,7 @@ struct StatsView: View {
                         }
                         .chartYAxis {
                             AxisMarks { _ in
-                                AxisGridLine().foregroundStyle(Theme.surfaceHigh)
+                                AxisGridLine().foregroundStyle(Theme.hairline)
                                 AxisValueLabel().font(Theme.mono(10)).foregroundStyle(Theme.textSecondary)
                             }
                         }
@@ -162,7 +167,7 @@ struct StatsView: View {
                                         Text(share.name).font(Theme.body(14)).foregroundStyle(Theme.text).frame(width: PosterSize.mac(110), alignment: .leading)
                                         GeometryReader { geo in
                                             ZStack(alignment: .leading) {
-                                                Capsule().fill(Theme.surfaceHigh)
+                                                Capsule().fill(Theme.glassHigh)
                                                 Capsule()
                                                     .fill(Theme.accent)
                                                     .frame(width: max(6, geo.size.width * Double(minutes) / maxMinutes))
@@ -212,18 +217,19 @@ struct StatsView: View {
                     .padding(.horizontal, Theme.gutter)
                 }
                 if summary.movies + summary.episodes == 0 {
-                    MessageView(text: L.statsEmpty)
+                    VStack(spacing: 12) {
+                        IconBadge(icon: "chart.bar", size: 56)
+                        Text(L.statsEmpty).font(Theme.body(15)).foregroundStyle(Theme.textSecondary).multilineTextAlignment(.center)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 40)
+                    .glassCard()
+                    .padding(.horizontal, Theme.gutter)
                 }
             }
-            .padding(.vertical, 16)
+            .padding(.bottom, 24)
         }
-        .background(AmbientBackground())
-        .navigationTitle(L.stats)
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                NavigationLink(value: LibraryRoute.achievements) { Label(L.achievementsTitle, systemImage: "rosette") }
-            }
-        }
+        .glassPage(L.stats)
         .task { await fillFacts() }
         .fullScreenCover(item: $wrapped) { period in
             WrappedView(period: period).environment(store)

@@ -52,9 +52,7 @@ struct ProfilesView: View {
                 Button(L.profileAdd) { newName = ""; adding = true }
             }
         }
-        .scrollContentBackground(.hidden)
-        .background(AmbientBackground())
-        .navigationTitle(L.profiles)
+        .formPage(L.profiles)
         .alert(L.profileAdd, isPresented: $adding) {
             TextField(L.profileName, text: $newName)
             Button(L.ok) { profiles.add(newName) }

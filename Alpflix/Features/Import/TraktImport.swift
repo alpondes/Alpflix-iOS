@@ -419,9 +419,7 @@ struct TraktImportView: View {
                 }
             }
         }
-        .scrollContentBackground(.hidden)
-        .background(AmbientBackground())
-        .navigationTitle(L.traktImport)
+        .formPage(L.traktImport)
         .fileImporter(
             isPresented: Binding(get: { picking != nil }, set: { if !$0 { picking = nil } }),
             allowedContentTypes: picking == .trakt ? [.zip, .json] : [.commaSeparatedText, .zip, .plainText],

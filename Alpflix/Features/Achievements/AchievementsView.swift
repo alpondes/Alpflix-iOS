@@ -101,6 +101,7 @@ struct AchievementsView: View {
         ScrollView {
             if model.loaded {
                 VStack(alignment: .leading, spacing: Theme.tileGap) {
+                    PageHeader(title: L.achievementsTitle).padding(.horizontal, -Theme.gutter).padding(.top, 4)
                     summary
                     if model.filling {
                         HStack(spacing: 8) {
@@ -125,8 +126,7 @@ struct AchievementsView: View {
                 ProgressView().tint(Theme.accent).padding(.top, 60)
             }
         }
-        .background(AmbientBackground())
-        .navigationTitle(L.achievementsTitle)
+        .glassPage(L.achievementsTitle)
         .task { await model.load(store) }
     }
 
@@ -176,9 +176,10 @@ struct AchievementsView: View {
                     let label = L.achievementsScope(name(s), list.reduce(0) { $0 + $1.earnedTiers }, list.reduce(0) { $0 + $1.tiers.count })
                     Button { scope = s } label: {
                         Text(label)
-                            .font(Theme.body(14))
-                            .padding(.horizontal, 14).padding(.vertical, 8)
-                            .background(scope == s ? Theme.accent : Theme.glassHigh, in: Capsule())
+                            .font(Theme.body(14).weight(scope == s ? .semibold : .regular))
+                            .padding(.horizontal, 16).frame(minHeight: 40)
+                            .background(scope == s ? Theme.accent : Theme.glass, in: Capsule())
+                            .overlay(Capsule().strokeBorder(scope == s ? Color.clear : Color.white.opacity(0.12), lineWidth: 1))
                             .foregroundStyle(scope == s ? Theme.onAccent : Theme.text)
                     }
                     .buttonStyle(.plain)
@@ -287,6 +288,7 @@ struct TournamentView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 18) {
+                PageHeader(title: L.tournamentTitle).padding(.horizontal, -Theme.gutter)
                 if let t = tournament {
                     if let winner = t.winner {
                         winnerView(winner)
@@ -306,8 +308,7 @@ struct TournamentView: View {
             .padding(Theme.gutter)
             .frame(maxWidth: .infinity)
         }
-        .background(AmbientBackground())
-        .navigationTitle(L.tournamentTitle)
+        .glassPage(L.tournamentTitle)
     }
 
     private var setup: some View {

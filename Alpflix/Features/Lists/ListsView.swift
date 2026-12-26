@@ -13,9 +13,7 @@ struct ListsView: View {
             ForEach(store.lists) { list in
                 NavigationLink(value: LibraryRoute.list(list.id)) {
                     HStack(spacing: 12) {
-                        Image(systemName: list.isSmart ? "sparkles" : "list.bullet")
-                            .foregroundStyle(Theme.accent)
-                            .frame(width: 24)
+                        IconBadge(icon: list.isSmart ? "sparkles" : "list.bullet")
                         VStack(alignment: .leading, spacing: 2) {
                             Text(list.name).font(Theme.body(16)).foregroundStyle(Theme.text)
                             Text(list.isSmart ? L.listSmart : L.listCount(list.items.count))
@@ -24,17 +22,15 @@ struct ListsView: View {
                         }
                     }
                 }
-                .listRowBackground(Color.clear)
+                .frame(minHeight: 44)
                 .swipeActions(edge: .trailing) {
                     Button(role: .destructive) { store.deleteList(list.id) } label: { Label(L.delete, systemImage: "trash") }
                 }
             }
             .onMove { store.moveLists(from: $0, to: $1) }
         }
-        .listStyle(.plain)
-        .scrollContentBackground(.hidden)
-        .background(AmbientBackground())
-        .navigationTitle(L.lists)
+        .listStyle(.insetGrouped)
+        .formPage(L.lists)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
@@ -106,6 +102,13 @@ struct ListDetailView: View {
     var body: some View {
         ScrollView {
             if let list {
+                PageHeader(title: list.name, subtitle: list.isSmart ? L.listSmart : L.listCount(list.items.count)) {
+                    Button { editing = ListEditorTarget(listId: listId, smart: list.isSmart) } label: { GlassCircleIcon(icon: "slider.horizontal.3") }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(L.listEdit)
+                }
+                .padding(.top, 4)
+                .padding(.bottom, 8)
                 if let rule = list.rule {
                     let shown = store.visible(smart.items).filter { !rule.hideKnown || !store.isKnown($0) }
                     if let error = smart.error, shown.isEmpty {
@@ -122,17 +125,7 @@ struct ListDetailView: View {
                 }
             }
         }
-        .background(AmbientBackground())
-        .navigationTitle(list?.name ?? L.lists)
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                Button { editing = ListEditorTarget(listId: listId, smart: list?.isSmart ?? false) } label: {
-                    Image(systemName: "slider.horizontal.3")
-                }
-                .accessibilityLabel(L.listEdit)
-            }
-        }
+        .glassPage(list?.name ?? L.lists)
         .sheet(item: $editing) { target in
             ListEditorView(target: target).environment(store)
         }

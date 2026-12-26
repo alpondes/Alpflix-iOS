@@ -170,11 +170,13 @@ struct RowGridView: View {
 
     var body: some View {
         ScrollView {
-            PosterGrid(items: items, trailerPreviews: true).padding(.vertical, 12)
+            VStack(alignment: .leading, spacing: Theme.s(14)) {
+                PageHeader(title: title, subtitle: L.libraryCount(items.count)).padding(.top, 4)
+                PosterGrid(items: items, trailerPreviews: true)
+            }
+            .padding(.bottom, 24)
         }
-        .background(AmbientBackground())
-        .navigationTitle(title)
-        .navigationBarTitleDisplayMode(.inline)
+        .glassPage(title)
     }
 }
 

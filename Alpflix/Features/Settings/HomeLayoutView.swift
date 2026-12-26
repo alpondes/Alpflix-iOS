@@ -37,9 +37,7 @@ struct HomeLayoutView: View {
             }
         }
         .environment(\.editMode, .constant(.active))
-        .scrollContentBackground(.hidden)
-        .background(AmbientBackground())
-        .navigationTitle(L.homeLayout)
+        .formPage(L.homeLayout)
         .onAppear {
             order = store.homeRows
             hidden = Set(HomeRow.allCases.filter { store.isHomeRowHidden($0) })

@@ -213,108 +213,43 @@ struct CalendarView: View {
     }
 
     var body: some View {
-        List {
-            Section {
-                Toggle(L.episodeAlertsToggle, isOn: $alerts)
-                    .tint(Theme.accent)
-                    .listRowBackground(Theme.glass)
-                if alerts {
-                    DatePicker(L.episodeAlertsTime, selection: Binding(
-                        get: { EpisodeAlerts.date(minutes: alertMinutes) },
-                        set: { alertMinutes = EpisodeAlerts.minuteOfDay($0) }
-                    ), displayedComponents: .hourAndMinute)
-                    .tint(Theme.accent)
-                    .listRowBackground(Theme.glass)
+        // Yeni tarz (3.36): büyük başlık, cam görünüm seçici, cam tarih gezgini; günler cam kartlarda.
+        ScrollView {
+            VStack(alignment: .leading, spacing: Theme.s(18)) {
+                PageHeader(title: L.calendar, subtitle: rangeTitle) {
+                    Button { anchor = calendar.startOfDay(for: Date()) } label: { GlassPillLabel(title: L.calendarToday) }
+                        .buttonStyle(.plain)
                 }
-            } footer: {
-                Text(L.episodeAlertsHint)
-            }
-            Section {
-                Picker("", selection: $mode) {
-                    ForEach(CalendarMode.allCases) { Text($0.label).tag($0) }
-                }
-                .pickerStyle(.segmented)
-                HStack {
-                    Button { move(-1) } label: { Image(systemName: "chevron.left") }
-                        .accessibilityLabel(L.calendarPrevious)
-                    Spacer()
-                    Text(rangeTitle).font(Theme.title(17)).foregroundStyle(Theme.text)
-                    Spacer()
-                    Button { move(1) } label: { Image(systemName: "chevron.right") }
-                        .accessibilityLabel(L.calendarNext)
-                }
-                .buttonStyle(.borderless)
-                .foregroundStyle(Theme.accent)
-            }
-            .listRowBackground(Color.clear)
-            if let entries {
-                let byDay = Dictionary(grouping: entries) { calendar.startOfDay(for: $0.date) }
-                switch mode {
-                case .agenda:
-                    let days = CalendarMath.agenda(entries, date: \.date, from: anchor, calendar: calendar)
-                    if days.isEmpty {
-                        Text(L.calendarEmptyAgenda).font(Theme.body(15)).foregroundStyle(Theme.textSecondary).listRowBackground(Color.clear)
-                    }
-                    ForEach(days) { group in
-                        Section {
-                            ForEach(group.items) { entry in
-                                NavigationLink(value: entry.ref) { row(entry) }.listRowBackground(Color.clear)
-                            }
-                        } header: {
-                            dayHeader(group.day)
-                        }
-                    }
-                case .week:
-                    if entries.isEmpty {
-                        Text(L.calendarEmptyWeek).font(Theme.body(15)).foregroundStyle(Theme.textSecondary).listRowBackground(Color.clear)
-                    }
-                    ForEach(CalendarMath.week(anchor, calendar: calendar), id: \.self) { day in
-                        Section {
-                            let items = byDay[day] ?? []
-                            if items.isEmpty {
-                                Text("—").font(Theme.mono(12)).foregroundStyle(Theme.textSecondary.opacity(0.6)).listRowBackground(Color.clear)
-                            }
-                            ForEach(items) { entry in
-                                NavigationLink(value: entry.ref) { row(entry) }.listRowBackground(Color.clear)
-                            }
-                        } header: {
-                            dayHeader(day)
-                        }
-                    }
-                case .month:
-                    Section {
-                        monthGrid(byDay).listRowBackground(Color.clear)
-                    }
-                    Section {
-                        let items = byDay[anchor] ?? []
-                        if items.isEmpty {
-                            Text(L.calendarDayEmpty).font(Theme.body(14)).foregroundStyle(Theme.textSecondary).listRowBackground(Color.clear)
-                        }
-                        ForEach(items) { entry in
-                            NavigationLink(value: entry.ref) { row(entry) }.listRowBackground(Color.clear)
-                        }
-                    } header: {
-                        dayHeader(anchor)
-                    }
-                }
-            } else {
+                .padding(.top, 4)
                 HStack(spacing: 10) {
-                    ProgressView().tint(Theme.accent)
-                    Text(L.calendarLoading).font(Theme.body(14)).foregroundStyle(Theme.textSecondary)
+                    GlassSegmented(options: CalendarMode.allCases.map { ($0.label, $0) }, selection: $mode)
+                        .frame(maxWidth: 420)
+                    Spacer(minLength: 0)
+                    Button { move(-1) } label: { GlassCircleIcon(icon: "chevron.left") }
+                        .buttonStyle(.plain).accessibilityLabel(L.calendarPrevious)
+                    Button { move(1) } label: { GlassCircleIcon(icon: "chevron.right") }
+                        .buttonStyle(.plain).accessibilityLabel(L.calendarNext)
                 }
-                .listRowBackground(Color.clear)
+                .padding(.horizontal, Theme.gutter)
+                Group {
+                    if let entries {
+                        days(entries)
+                    } else {
+                        HStack(spacing: 10) {
+                            ProgressView().tint(Theme.accent)
+                            Text(L.calendarLoading).font(Theme.body(14)).foregroundStyle(Theme.textSecondary)
+                        }
+                        .padding(.vertical, 20)
+                    }
+                }
+                .padding(.horizontal, Theme.gutter)
+                alertsCard.padding(.horizontal, Theme.gutter)
             }
+            .frame(maxWidth: 900, alignment: .leading)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.bottom, 24)
         }
-        .listStyle(.insetGrouped)
-        .scrollContentBackground(.hidden)
-        .background(AmbientBackground())
-        .labelStyle(BadgeLabelStyle())
-        .navigationTitle(L.calendar)
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                Button(L.calendarToday) { anchor = calendar.startOfDay(for: Date()) }
-            }
-        }
+        .glassPage(L.calendar)
         .task(id: "\(mode.rawValue)-\(range.from.timeIntervalSince1970)") { await reload() }
         .refreshable { await reload() }
         .onChange(of: alerts) { _, on in
@@ -327,6 +262,86 @@ struct CalendarView: View {
         .onChange(of: alertMinutes) { _, _ in
             Task { await EpisodeAlerts.schedule(await EpisodeCalendar.load(store)) }
         }
+    }
+
+    @ViewBuilder
+    private func days(_ entries: [CalendarEntry]) -> some View {
+        let byDay = Dictionary(grouping: entries) { calendar.startOfDay(for: $0.date) }
+        VStack(alignment: .leading, spacing: Theme.s(18)) {
+            switch mode {
+            case .agenda:
+                let days = CalendarMath.agenda(entries, date: \.date, from: anchor, calendar: calendar)
+                if days.isEmpty { emptyCard(L.calendarEmptyAgenda) }
+                ForEach(days) { group in daySection(group.day, group.items) }
+            case .week:
+                if entries.isEmpty { emptyCard(L.calendarEmptyWeek) }
+                ForEach(CalendarMath.week(anchor, calendar: calendar), id: \.self) { day in
+                    let items = byDay[day] ?? []
+                    if items.isEmpty {
+                        // Boş gün: tek satırda soluk başlık (sayfa kısalır).
+                        dayHeader(day).opacity(0.55)
+                    } else {
+                        daySection(day, items)
+                    }
+                }
+            case .month:
+                monthGrid(byDay).padding(12).glassCard()
+                let items = byDay[anchor] ?? []
+                if items.isEmpty {
+                    VStack(alignment: .leading, spacing: 8) {
+                        dayHeader(anchor)
+                        Text(L.calendarDayEmpty).font(Theme.body(14)).foregroundStyle(Theme.textSecondary)
+                    }
+                } else {
+                    daySection(anchor, items)
+                }
+            }
+        }
+    }
+
+    private func daySection(_ day: Date, _ items: [CalendarEntry]) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            dayHeader(day)
+            GlassList(items: items) { entry in
+                NavigationLink(value: entry.ref) { row(entry).contentShape(Rectangle()) }
+                    .buttonStyle(.plain)
+            }
+        }
+    }
+
+    private func emptyCard(_ text: String) -> some View {
+        HStack(spacing: 12) {
+            IconBadge(icon: "calendar")
+            Text(text).font(Theme.body(14)).foregroundStyle(Theme.textSecondary)
+            Spacer(minLength: 0)
+        }
+        .padding(14)
+        .glassCard(radius: 18)
+    }
+
+    /// Yeni bölüm bildirimi ve saati (cam kart).
+    private var alertsCard: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Toggle(isOn: $alerts) {
+                Label(L.calendarAlertsTitle, systemImage: "bell")
+            }
+            .tint(Theme.accent)
+            if alerts {
+                DatePicker(selection: Binding(
+                    get: { EpisodeAlerts.date(minutes: alertMinutes) },
+                    set: { alertMinutes = EpisodeAlerts.minuteOfDay($0) }
+                ), displayedComponents: .hourAndMinute) {
+                    Label(L.episodeAlertsTime, systemImage: "clock")
+                }
+                .tint(Theme.accent)
+            }
+            Text(L.episodeAlertsHint).font(Theme.body(12)).foregroundStyle(Theme.textSecondary)
+        }
+        .labelStyle(BadgeLabelStyle())
+        .font(Theme.body(15))
+        .foregroundStyle(Theme.text)
+        .padding(14)
+        .glassCard(radius: 18)
     }
 
     private func move(_ delta: Int) {
@@ -403,7 +418,7 @@ struct CalendarView: View {
                                 Circle().fill(count > 0 ? Theme.accent : .clear).frame(width: 5, height: 5)
                             }
                             .frame(maxWidth: .infinity, minHeight: 44)
-                            .background(selected ? Theme.surfaceHigh : Theme.glass, in: RoundedRectangle(cornerRadius: 10))
+                            .background(selected ? Theme.accent.opacity(0.18) : Theme.glass, in: RoundedRectangle(cornerRadius: 10))
                             .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(selected ? Theme.accent : Theme.hairline, lineWidth: selected ? 1.5 : 1))
                         }
                         .buttonStyle(.plain)
@@ -414,7 +429,6 @@ struct CalendarView: View {
                 }
             }
         }
-        .padding(.vertical, 4)
     }
 
     private func dayLabel(_ day: Date) -> String {

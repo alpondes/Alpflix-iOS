@@ -104,6 +104,8 @@ enum L {
     static let detailTabSimilar = "Benzerleri"
     static let detailTabSeries = "Seri"
     static let searchPeople = "Kişiler"
+    static func statsSubtitle(_ movies: Int, _ episodes: Int) -> String { "\(movies) film · \(episodes) bölüm" }
+    static let calendarAlertsTitle = "Yeni bölüm bildirimi"
     static let detailTabEpisodes = "Bölümler"
     static func libraryCount(_ n: Int) -> String { "\(n) yapım" }
     static let detailTabExtras = "Ekstralar"

@@ -201,6 +201,7 @@ struct PlatformsView: View {
 
     var body: some View {
         VStack(spacing: 0) {
+            PageHeader(title: L.platforms).padding(.top, 4).padding(.bottom, 10)
             tabBar
             if model.tab == .added || model.tab == .upcoming { filterBar }
             ScrollView {
@@ -221,8 +222,7 @@ struct PlatformsView: View {
             }
             .refreshable { await model.load(force: true) }
         }
-        .background(AmbientBackground())
-        .navigationTitle(L.platforms)
+        .glassPage(L.platforms)
         .onAppear {
             if !appliedInitial, let initialTab {
                 model.tab = initialTab

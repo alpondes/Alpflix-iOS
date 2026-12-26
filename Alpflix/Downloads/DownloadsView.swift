@@ -18,7 +18,7 @@ struct DownloadsView: View {
                         .font(Theme.mono(12))
                         .foregroundStyle(Theme.textSecondary)
                 }
-                .listRowBackground(Color.clear)
+                
                 VStack(alignment: .leading, spacing: 8) {
                     Text(L.downloadQuality).font(Theme.body(15)).foregroundStyle(Theme.text)
                     Picker(L.downloadQuality, selection: $quality) {
@@ -27,26 +27,24 @@ struct DownloadsView: View {
                     .pickerStyle(.segmented)
                     Text(L.downloadQualityHint).font(Theme.body(12)).foregroundStyle(Theme.textSecondary)
                 }
-                .listRowBackground(Color.clear)
+                
             }
             if downloads.items.isEmpty {
                 Text(L.downloadsEmpty)
                     .font(Theme.body(15))
                     .foregroundStyle(Theme.textSecondary)
-                    .listRowBackground(Color.clear)
+                    
             }
             ForEach(downloads.items) { item in
                 DownloadRow(item: item, wifi: downloads.wifi) { play(item) }
-                    .listRowBackground(Color.clear)
+                    
                     .swipeActions(edge: .trailing) {
                         Button(role: .destructive) { downloads.delete(item) } label: { Label(L.delete, systemImage: "trash") }
                     }
             }
         }
-        .listStyle(.plain)
-        .scrollContentBackground(.hidden)
-        .background(AmbientBackground())
-        .navigationTitle(L.downloads)
+        .listStyle(.insetGrouped)
+        .formPage(L.downloads)
         .fullScreenCover(item: $playing) { request in
             PlaybackScreen(request: request).environment(store)
         }
