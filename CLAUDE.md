@@ -246,6 +246,7 @@ cam düğmeler), `GlassTile` (turuncu tonlu `IconBadge` + ad + ok, en az 60 pt, 
 44 pt). Kütüphane ve Keşfet: gezinme çubuğu gizli, `PageHeader`; Kütüphane kısayolları `GlassTile`, durum hapları sayılı; Keşfet'te cam film/dizi
 seçici, Platformlar başlıkta. Kişi sayfası: en popüler yapımın görseli zemin (`BackdropBackground`), büyük fotoğraf, ad Fraunces, takip 44 pt,
 biyografi 4 satır cam kartta. Ayarlar ve Takvim `BadgeLabelStyle`, Ayarlar ve Arama büyük başlık, Arama boş durumu rozetli.
+3.34.1 (kullanıcı isteği): afiş ve kart adları kalın düz Geist (`Theme.titleSerif` artık Geist Bold); Fraunces kaldırıldı.
 Hesap ve sunucu yok; veri cihazda tek JSON (`LibraryStore`).
 
 ## Kurallar (Android ile aynı)

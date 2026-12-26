@@ -45,8 +45,8 @@ enum Theme {
     static func title(_ size: CGFloat) -> Font { .custom("Geist", size: size * scale).weight(.bold) }
     /// Gövde: Geist.
     static func body(_ size: CGFloat = 16) -> Font { .custom("Geist", size: size * scale) }
-    /// Afiş ve kart altındaki yapım adları (kullanıcı isteği, 3.33): Fraunces SemiBold (OFL, `Resources/Fonts`).
-    static func titleSerif(_ size: CGFloat = 15) -> Font { .custom("Fraunces-SemiBold", size: size * scale) }
+    /// Afiş ve kart altındaki yapım adları: kalın, düz Geist (kullanıcı isteği, 3.34.1; Fraunces beğenilmedi).
+    static func titleSerif(_ size: CGFloat = 15) -> Font { .custom("Geist", size: size * scale).weight(.bold) }
     /// Sayılar: Geist Mono (süreler, S01B05).
     static func mono(_ size: CGFloat = 13) -> Font { .custom("Geist Mono", size: size * scale) }
     /// Wrapped gibi iri sayılar ve başlıklar: Geist Black.
