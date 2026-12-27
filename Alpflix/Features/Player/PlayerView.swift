@@ -736,6 +736,7 @@ struct PlayerView: View {
     /// Denetimler 4 saniye sonra gizlenir (oynarken).
     private func scheduleHide() {
         hideTask?.cancel()
+        if AppNavigation.keepControls { return }
         hideTask = Task {
             try? await Task.sleep(nanoseconds: 4_000_000_000)
             if !Task.isCancelled && model.playing && !scrubbing && panel == nil { controls = false }

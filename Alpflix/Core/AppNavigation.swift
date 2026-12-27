@@ -56,6 +56,9 @@ final class AppNavigation {
         return PlayRequest(ref: ref, imdbId: "tt0903747", season: 1, episode: 1, episodeTitle: "Pilot", url: url, bingeGroup: nil, startMs: 0)
     }()
 
+    /// Simülatör denetimi: "-alpflixDenetimlerAcik" ile oynatıcı düğmeleri kendiliğinden gizlenmez.
+    static let keepControls = ProcessInfo.processInfo.arguments.contains("-alpflixDenetimlerAcik")
+
     /// Simülatör denetimi: "-alpflixWrapped" örnek izlemelerle Wrapped'i açar (taşma denetimi; 3.38.2).
     var debugWrapped: RecapPeriod? = ProcessInfo.processInfo.arguments.contains("-alpflixWrapped") ? RecapPeriod() : nil
 
