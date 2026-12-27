@@ -241,6 +241,7 @@ final class PlayerModel: ObservableObject {
         // ilerlemediğine bakar: başta zaman 0 iken ya da 1 sn'den uzun takılmada görünür.
         let newTime = Int64(player.time.intValue)
         let advancing = newTime != timeMs
+        SyncLogger.write("TICK state=\(state.rawValue) playing=\(playing) time=\(newTime) len=\(player.media?.length.intValue ?? -1) buffering=\(buffering) jump=\(jumpTask != nil) stream=\(stream != nil) fail=\(stream?.loader.failed ?? false)")
         let loading = state != .paused && state != .stopped && state != .ended && state != .error
         if advancing || !loading { stallTicks = 0 } else { stallTicks += 1 }
         let waiting = loading && !advancing && (newTime <= 0 || stallTicks >= 2)

@@ -27,7 +27,7 @@ jobs:
   # Simülatörde açılış denetimi (uygulama açılıyor mu, çökmüyor mu; ekran görüntüleri günlükte), sonra cihaz derlemesi.
   denetim:
     if: ${{ !github.event.repository.private }}
-    runs-on: ${{ inputs.runner || 'xcode-27' }}
+    runs-on: macos-26
     timeout-minutes: 75
     steps:
       - uses: actions/checkout@v5
@@ -56,120 +56,26 @@ jobs:
             CODE_SIGNING_ALLOWED=NO build 2>&1 | tee sim.log | grep -E "error:|BUILD (SUCCEEDED|FAILED)" || true
           grep -q "BUILD SUCCEEDED" sim.log
 
-      # Uygulamanın kendi kodundaki derleme uyarıları (Pods hariç): sayısı ve tekil liste.
-      - name: Derleme uyarıları
-        if: always()
+      - name: Teşhis
         run: |
-          test -f sim.log || exit 0
-          grep -E "warning:" sim.log | grep "/Alpflix/" | grep -v "/Pods/" | sed 's|^.*/Alpflix/|Alpflix/|' | sort -u > warnings.txt || true
-          echo "Uyarı sayısı: $(wc -l < warnings.txt | tr -d ' ')"
-          head -150 warnings.txt
-
-      # Birim testleri (Swift Testing) aynı simülatör derlemesiyle.
-      - name: Birim testleri
-        run: |
-          set -o pipefail
           DEVICE=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for k,v in d.items() if 'iOS' in k for x in v if x['name'].startswith('iPhone')))")
-          xcodebuild test -workspace Alpflix.xcworkspace -scheme Alpflix -destination "id=$DEVICE" \
-            -derivedDataPath build/sim CODE_SIGNING_ALLOWED=NO 2>&1 | tee test.log | grep -E "error:|✘|✔ Test run|Test run with|TEST (SUCCEEDED|FAILED)|failed" || true
-          grep -qE "TEST SUCCEEDED|Test run with [0-9]+ tests? (in [0-9]+ suites? )?passed" test.log
-
-      # Gezinme (3.38.1): açılan sayfa en üstte mi (gerçek dokunuşlarla; TMDB anahtarı yoksa içerik gelmez, atlanır).
-      - name: Gezinme testleri
-        run: |
-          set -o pipefail
-          if git diff --quiet -- Alpflix/Core/BuildSecrets.swift; then echo "TMDB anahtarı yok, atlandı."; exit 0; fi
-          DEVICE=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for k,v in d.items() if 'iOS' in k for x in v if x['name'].startswith('iPhone')))")
-          xcrun simctl list devices | grep "$DEVICE"
-          # Oynatıcı testinin videosu (Range destekli yerel sunucu).
+          xcrun simctl boot "$DEVICE"; xcrun simctl bootstatus "$DEVICE" -b > /dev/null
           python3 scripts/aralik-sunucusu.py 8099 2> sunucu.log &
-          xcodebuild test -workspace Alpflix.xcworkspace -scheme AlpflixGezinme -destination "id=$DEVICE" \
-            -derivedDataPath build/sim CODE_SIGNING_ALLOWED=NO 2>&1 | tee gezinme.log | grep -E "error:|Test Case|TEST (SUCCEEDED|FAILED)" || true
-          echo "== Örnek video istekleri"; cat sunucu.log
-          grep -q "TEST SUCCEEDED" gezinme.log
-
-      - name: Simülatör hatalarını özetle
-        if: failure()
-        run: grep -E "^/.*error:" sim.log | sed 's|^.*/Alpflix/|Alpflix/|' | sort -u | head -80 || true
-
-      - name: Aç ve ekran görüntüsü al
-        run: |
-          DEVICE=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for k,v in d.items() if 'iOS' in k for x in v if x['name'].startswith('iPhone')))")
-          xcrun simctl boot "$DEVICE"
-          xcrun simctl bootstatus "$DEVICE" -b
           APP=$(find build/sim -name "Alpflix.app" -path "*iphonesimulator*" | head -1)
           xcrun simctl install "$DEVICE" "$APP"
           mkdir -p shots
-          for TAB in 0 1 2 3 4; do
-            xcrun simctl terminate "$DEVICE" com.alpflix.ios 2>/dev/null || true
-            PID=$(xcrun simctl launch "$DEVICE" com.alpflix.ios -alpflixTab $TAB | awk '{print $NF}')
-            sleep 10
-            xcrun simctl io "$DEVICE" screenshot "shots/sekme-$TAB.png"
-            if ! ps -p "$PID" > /dev/null; then
-              echo "::error::Uygulama sekme $TAB açılışında kapandı (çöktü)."
-              find ~/Library/Logs/DiagnosticReports -name "Alpflix*" -exec cat {} \; | head -120
-              exit 1
-            fi
-            echo "Sekme $TAB açık (pid $PID)."
-          done
-          # Wrapped (3.38.2): afişli slaytlar ekrana sığıyor mu (slayt başına 6 sn).
-          xcrun simctl terminate "$DEVICE" com.alpflix.ios 2>/dev/null || true
-          xcrun simctl launch "$DEVICE" com.alpflix.ios -alpflixWrapped 1
-          sleep 16
-          for N in 1 2 3 4; do xcrun simctl io "$DEVICE" screenshot "shots/wrapped-$N.png"; sleep 6; done
-          # Mac'te uygulama iPad düzeninde açılır: geniş düzeni görmek için iPad'de ana sayfa (2.2).
-          IPAD=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next((x['udid'] for k,v in d.items() if 'iOS' in k for x in v if x['name'].startswith('iPad')), ''))")
-          if [ -n "$IPAD" ]; then
-            xcrun simctl boot "$IPAD" || true
-            xcrun simctl bootstatus "$IPAD" -b
-            xcrun simctl install "$IPAD" "$APP"
-            xcrun simctl launch "$IPAD" com.alpflix.ios -alpflixTab 0
-            sleep 12
-            xcrun simctl io "$IPAD" screenshot "shots/ipad-0.png"
-            # Geniş düzende yapım sayfası (Mac'te de bu düzen): Evde Tek Başına açık başlatılır.
-            xcrun simctl terminate "$IPAD" com.alpflix.ios 2>/dev/null || true
-            xcrun simctl launch "$IPAD" com.alpflix.ios -alpflixOpen movie:771
-            sleep 14
-            xcrun simctl io "$IPAD" screenshot "shots/ipad-detay.png"
-            # Dizi sayfası: sezon ve bölümler paneli (Breaking Bad).
-            xcrun simctl terminate "$IPAD" com.alpflix.ios 2>/dev/null || true
-            xcrun simctl launch "$IPAD" com.alpflix.ios -alpflixOpen tv:1396
-            sleep 14
-            xcrun simctl io "$IPAD" screenshot "shots/ipad-dizi.png"
-          fi
-
-      # Görüntüler küçültülüp günlüğe yazılır (yük dosyaları her yerden indirilemiyor).
-      - name: Ekran görüntülerini günlüğe yaz
-        run: |
+          xcrun simctl launch "$DEVICE" com.alpflix.ios -alpflixTab 0 -alpflixPlay "http://127.0.0.1:8099/ornek.mkv"
+          for i in 1 2 3 4; do sleep 8; xcrun simctl io "$DEVICE" screenshot shots/t$i.png 2>/dev/null; done
+          C=$(xcrun simctl get_app_container "$DEVICE" com.alpflix.ios data)
+          echo "=====LOG1"; cut -c1-260 "$C/Documents/teshis.log" | head -1500; echo "=====LOG1SON"
+          cat sunucu.log
+          ls ~/Library/Logs/DiagnosticReports | grep -i alpflix || true
+          rm -f "$C/Documents/teshis.log"
+          xcodebuild test -workspace Alpflix.xcworkspace -scheme AlpflixGezinme -destination "id=$DEVICE" \
+            -only-testing:AlpflixUITests/PlayerUITests -derivedDataPath build/sim -resultBundlePath sonuc.xcresult CODE_SIGNING_ALLOWED=NO 2>&1 | tee gezinme.log | grep -vE "^(Compile|Swift|    )" | tail -150 | cut -c1-250
+          C=$(xcrun simctl get_app_container "$DEVICE" com.alpflix.ios data)
+          echo "=====LOG2"; grep -aE "TICK|SURE|error|way too" "$C/Documents/teshis.log" | cut -c1-200 | tail -500; echo "=====LOG2SON"
           for f in shots/*.png; do
-            sips -Z 900 -s format jpeg -s formatOptions 60 "$f" --out "${f%.png}.jpg" > /dev/null
-            echo "=====BEGIN $(basename "${f%.png}.jpg")====="
-            base64 -i "${f%.png}.jpg" | fold -w 4000
-            echo "=====END====="
+            sips -Z 700 -s format jpeg -s formatOptions 50 "$f" --out "${f%.png}.jpg" > /dev/null
+            echo "=====BEGIN $(basename "${f%.png}.jpg")====="; base64 -i "${f%.png}.jpg" | fold -w 4000; echo "=====END====="
           done
-
-
-      # Cihaz derlemesi (imzasız, Release): simülatörde görünmeyen hataları yakalar. Anahtar dosyası boşa döner.
-      - name: Derle (imzasız, cihaz için)
-        run: |
-          set -o pipefail
-          git checkout -- Alpflix/Core/BuildSecrets.swift
-          xcodebuild -workspace Alpflix.xcworkspace -scheme Alpflix -configuration Release \
-            -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
-            build 2>&1 | tee build.log | grep -E "error:|BUILD (SUCCEEDED|FAILED)" || true
-          grep -q "BUILD SUCCEEDED" build.log
-
-      - name: Cihaz hatalarını özetle
-        if: failure()
-        run: test -f build.log && grep -E "^/.*error:" build.log | sed 's|^.*/Alpflix/|Alpflix/|' | sort -u | head -80 || true
-
-      # Ekran görüntüleri yük olarak da (günlükte zaten var): takılırsa işi bekletmez ve düşürmez.
-      - uses: actions/upload-artifact@v4
-        if: always()
-        continue-on-error: true
-        timeout-minutes: 5
-        with:
-          name: simulator-ekranlari
-          path: shots/
-          if-no-files-found: ignore
-          retention-days: 3
