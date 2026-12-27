@@ -285,6 +285,13 @@ taklit eden modül): hız değişiminde 18/18 kesintisiz, ±10 sn ~0,7 sn → ~0
 Gezinme testleri `AlpflixUITests` (şema `AlpflixGezinme`, yalnız simülatör denetiminde; `-alpflixSampleContinue` örnek devam kartı koyar).
 3.38.2 (kullanıcı geri bildirimi: Wrapped'te taşma): `WrappedBackdrop` afişi `overlay` içinde (yerleşimi genişletmez), slayt genişliği sabit.
 Ekranı dolduran `.fill` görseli ZStack'e doğrudan koyma. Denetim: `testWrappedEkrandanTasmaz`, `-alpflixWrapped` örnek verili Wrapped açar.
+3.39 (kullanıcı geri bildirimi: ±10 sn'de ve 2x'e geçerken hâlâ kısa kesilme): uzak MKV `Features/Player/HistoryStream.swift` ile oynar
+(testli): video 16 MB'lık aralıklarla belleğe iner, oynanan yerin gerisi de tutulur (iPhone/iPad 40+72 MB, Mac 64+128 MB); VLC'nin
+`prefetch` tamponu dolunca geçmişi attığı için 10 sn geri almak 4 yeni istek açıyordu (ölçüm: 3,0 sn → 0,37 sn ve 0,07 sn). `VLCMedia(stream:)`;
+VLC boyu bilmediği için yalnız MKV, aralık desteklemeyen sunucuda kendiliğinden adresle açılır (`directOnly`). `player.stop()` ya da
+medya değişiminden önce `stream.loader.cancel()` (yoksa VLC süren okumayı bekler). Peş peşe ±10 basışları tek sarmada birleşir. 2x geçişindeki
+ses payı (`AudioLead`: ağ payı + 100 ms) VLC'nin kayma uyarılarından (`SyncLogger`) öğrenilir, `local_audio_lead`'de saklanır; bu günlükçü iletileri
+saklamaz (adres içerebilir). Denetimde `PlayerUITests` örnek videoyu `scripts/aralik-sunucusu.py`'den oynatır.
 Hesap ve sunucu yok; veri cihazda tek JSON (`LibraryStore`).
 
 ## Kurallar (Android ile aynı)

@@ -13,6 +13,8 @@ enum SettingsKeys {
     static let videoLookArmed = "local_video_look_armed"
     /// Görüntü stüdyosu bu cihazda oynatıcıyı kapattı: ayar uygulanmaz (3.28.2).
     static let videoLookBroken = "local_video_look_broken"
+    /// Hız değişiminde öğrenilen ses payı (ms; `AudioLead`, cihaza özel).
+    static let audioLead = "local_audio_lead"
     /// Dizi başına ses/altyazı dili (8.2; `TrackChoiceMemory`, JSON).
     static let trackMemory = "track_memory"
     /// Görüntü ölçeği (8.3; `VideoScale`).

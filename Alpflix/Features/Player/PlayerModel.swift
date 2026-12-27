@@ -41,6 +41,17 @@ final class PlayerModel: ObservableObject {
     /// VLC'ye şu an uygulanmış hız (sarma sırasında kısa süre 1x; bkz. `restoreRate`).
     @ObservationIgnored private var appliedRate: Float = 1
     @ObservationIgnored private var rateTask: Task<Void, Never>?
+    /// Art arda ±10 sn basışlarının beklettiği sarma (ses bu sürede eski yerinden sürer; 3.39).
+    @ObservationIgnored private var jumpTask: Task<Void, Never>?
+    /// Uzak MKV'nin belleğe indirilen akışı; yoksa VLC adresi kendisi açar.
+    @ObservationIgnored private var stream: HistoryStream?
+    /// Bu adreste akış çalışmadı: VLC adresi doğrudan açar.
+    @ObservationIgnored private var directOnly = false
+    /// Çözülen sesin payı ve son hız değişimi (VLC'nin kayma bildirimiyle düzeltilir).
+    @ObservationIgnored private var lead = AudioLead()
+    /// Hızlıyken kullanılan pay: 1x'ten çıkarken alınır, dönene kadar değişmez.
+    @ObservationIgnored private var activeLead = AudioLead().ms
+    @ObservationIgnored private var lastRateChange: (from: Float, to: Float, used: Int, at: Date)?
     var lengthMs: Int64 = 0
     var audioTracks: [TrackChoice] = []
     var subtitleTracks: [TrackChoice] = []
@@ -119,6 +130,9 @@ final class PlayerModel: ObservableObject {
         // Çökme koruması (3.28.2): önceki açılış görüntü stüdyosu ayarıyla oynamadan bittiyse stüdyo kapanır.
         VideoLook.checkPreviousLaunch()
         lookBroken = VideoLook.isBroken()
+        if let extra = UserDefaults.standard.object(forKey: SettingsKeys.audioLead) as? Int { lead = AudioLead(extraMs: extra) }
+        SyncLogger.shared.handler = { [weak self] message in self?.handleSync(message) }
+        VLCLibrary.shared().loggers = [SyncLogger.shared]
         load(request)
         timer = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { [weak self] _ in
             Task { @MainActor in self?.tick() }
@@ -132,15 +146,21 @@ final class PlayerModel: ObservableObject {
         if lookArmed { disarmLook() }
         countdownTask?.cancel()
         rateTask?.cancel()
+        jumpTask?.cancel()
         saveProgress(force: true)
         timer?.invalidate()
         timer = nil
+        VLCLibrary.shared().loggers = nil
+        SyncLogger.shared.handler = nil
+        // Önce akış: VLC durmak için süren okumayı bekler.
+        stream?.loader.cancel()
         player.stop()
         NowPlayingCenter.shared.detach()
     }
 
     private func load(_ request: PlayRequest) {
         self.request = request
+        directOnly = false
         failed = false
         ended = false
         buffering = true
@@ -225,12 +245,19 @@ final class PlayerModel: ObservableObject {
         if advancing || !loading { stallTicks = 0 } else { stallTicks += 1 }
         let waiting = loading && !advancing && (newTime <= 0 || stallTicks >= 2)
         if waiting != buffering { buffering = waiting }
+        // Akış açılamadı (sunucu aralıklı indirmeyi desteklemiyor): aynı yerden adresle açılır.
+        if let stream, !directOnly, stream.loader.failed {
+            directOnly = true
+            reopen(atMs: max(timeMs, request.startMs))
+            return
+        }
         if state == .error { failed = true }
         if state == .ended && !ended {
             ended = true
             startCountdown()
         }
-        timeMs = newTime
+        // Bekleyen sarma varken arayüz hedefi gösterir.
+        if jumpTask == nil { timeMs = newTime }
         if playing, let current = player.audio?.volume, current >= 0, current != volume { player.audio?.volume = volume }
         // Görüntü stüdyosu: renk ayarı video oynayınca kurulur; birkaç saniye sorunsuz oynayınca koruma kalkar.
         if adjustPending && newTime > 0 {
@@ -371,29 +398,53 @@ final class PlayerModel: ObservableObject {
 
     func togglePlay() {
         noteInteraction()
-        if player.isPlaying { player.pause() } else { player.play() }
+        if player.isPlaying {
+            player.pause()
+        } else if stream != nil, player.state == .ended {
+            // Biten akış yeniden açılamaz: baştan yeni akışla oynar.
+            ended = false
+            reopen(atMs: 0)
+        } else {
+            player.play()
+        }
     }
 
     func seek(toMs ms: Int64) {
         noteInteraction()
+        jumpTask?.cancel()
+        jumpTask = nil
         let target = max(0, lengthMs > 0 ? min(ms, lengthMs) : ms)
         // Arayüz hemen yeni konumu gösterir (sarma çubuğu geri sıçramaz).
         timeMs = target
         // VLC hızlıyken sarınca sesi uzun süre keser: 1x'te sarılır, oynayınca hıza dönülür.
         let settle = wantedRate > 1 || rateTask != nil
         if wantedRate > 1 { applyRate(1) }
+        lastRateChange = nil
         player.time = VLCTime(int: Int32(clamping: target))
         if settle { restoreRate(afterMs: target, timeout: 4) }
     }
 
     /// ±N sn: art arda basışlar birikir (her basış bir önceki hedefin üstüne eklenir), oynatma durmaz (3.33).
+    /// İlk basış hemen sarar; peşinden gelenler tek sarmada birleşir, ses her basışta kesilmez (3.39).
     func jump(seconds: Int64) {
         let now = Date()
-        let base = (now.timeIntervalSince(lastJumpAt) < 1.2) ? jumpTarget : timeMs
+        let burst = now.timeIntervalSince(lastJumpAt) < 1.2
+        let base = burst ? jumpTarget : timeMs
         lastJumpAt = now
-        jumpTarget = base + seconds * 1000
-        seek(toMs: jumpTarget)
-        jumpTarget = timeMs
+        jumpTarget = max(0, base + seconds * 1000)
+        if lengthMs > 0 { jumpTarget = min(jumpTarget, lengthMs) }
+        guard burst else {
+            seek(toMs: jumpTarget)
+            return
+        }
+        noteInteraction()
+        timeMs = jumpTarget
+        jumpTask?.cancel()
+        jumpTask = Task { [weak self] in
+            try? await Task.sleep(for: .milliseconds(300))
+            guard !Task.isCancelled, let self else { return }
+            self.seek(toMs: self.jumpTarget)
+        }
     }
 
     func setRate(_ value: Float) {
@@ -411,11 +462,27 @@ final class PlayerModel: ObservableObject {
 
     /// Hızı ses kesilmeden değiştirir: ses saati aynı anda kaydırılır (`SmoothPlayback`).
     private func applyRate(_ target: Float) {
+        guard target != appliedRate else { return }
+        if appliedRate <= 1 { activeLead = lead.ms }
+        lastRateChange = (appliedRate, target, activeLead, Date())
         for value in SmoothPlayback.rates(from: appliedRate, to: target) {
             player.rate = value
-            player.currentAudioPlaybackDelay = SmoothPlayback.audioDelayMs(user: audioDelayMs, rate: value) * 1000
+            player.currentAudioPlaybackDelay = SmoothPlayback.audioDelayMs(user: audioDelayMs, rate: value, lead: activeLead) * 1000
         }
         appliedRate = target
+    }
+
+    /// VLC hız değişince sesin kaydığını bildirdiyse pay düzeltilir; sonraki geçişler kesilmez.
+    private func handleSync(_ message: SyncMessage) {
+        switch message {
+        case .delay(let ms):
+            lead.delayMs = ms
+        case .drift(let ms):
+            guard let change = lastRateChange, Date().timeIntervalSince(change.at) < 1.5 else { return }
+            lastRateChange = nil
+            lead.learn(driftMs: ms, from: change.from, to: change.to, used: change.used)
+            UserDefaults.standard.set(lead.extraMs, forKey: SettingsKeys.audioLead)
+        }
     }
 
     /// Yeni medya 1x'te başlar, oynayınca seçili hıza geçer.
@@ -423,6 +490,8 @@ final class PlayerModel: ObservableObject {
         rateTask?.cancel()
         rateTask = nil
         appliedRate = 1
+        lastRateChange = nil
+        lead.delayMs = SmoothPlayback.cachingMs
         player.rate = 1
         player.play()
         player.currentAudioPlaybackDelay = audioDelayMs * 1000
@@ -467,13 +536,20 @@ final class PlayerModel: ObservableObject {
     /// Ses gecikmesi (±3 sn, 50 ms adım); VLC mikrosaniye ister.
     func setAudioDelay(_ ms: Int) {
         audioDelayMs = max(-3_000, min(3_000, ms))
-        player.currentAudioPlaybackDelay = SmoothPlayback.audioDelayMs(user: audioDelayMs, rate: appliedRate) * 1000
+        player.currentAudioPlaybackDelay = SmoothPlayback.audioDelayMs(user: audioDelayMs, rate: appliedRate, lead: activeLead) * 1000
     }
 
     /// Oynayan adres için VLC medyası: önbellek, gece modu sıkıştırıcısı, görüntü stüdyosu filtreleri.
     private func makeMedia(startMs: Int64) -> VLCMedia {
-        let media = VLCMedia(url: request.url)
-        for option in SmoothPlayback.mediaOptions(mac: Platform.isMac) { media.addOption(option) }
+        // Eski akış önce bırakılır: VLC medya değişirken süren okumayı bekler.
+        stream?.loader.cancel()
+        stream = nil
+        if !directOnly, HistoryStream.supports(url: request.url, filename: request.filename) {
+            let size = SmoothPlayback.history(mac: Platform.isMac)
+            stream = HistoryStream(loader: HistoryLoader(url: request.url, back: size.back, ahead: size.ahead))
+        }
+        let media = stream.map { VLCMedia(stream: $0) } ?? VLCMedia(url: request.url)
+        for option in SmoothPlayback.mediaOptions(mac: Platform.isMac, history: stream != nil) { media.addOption(option) }
         // Gece modu: VLC'nin sıkıştırıcısı (modül yoksa VLC filtreyi atlayıp oynatmaya devam eder).
         if nightMode {
             media.addOption(":audio-filter=compressor")
@@ -540,9 +616,13 @@ final class PlayerModel: ObservableObject {
     /// seçimi, eklenen altyazı dosyaları ve gecikmeler korunur.
     func applyLookNow() {
         guard lookNeedsReload else { return }
-        let position = max(0, timeMs - 1_000)
+        reopen(atMs: max(0, timeMs - 1_000))
+    }
+
+    /// Aynı videoyu verilen konumdan yeniden açar; seçimler korunur.
+    private func reopen(atMs position: Int64) {
         let slaves = slaveFiles
-        pendingTracks = (currentAudio, currentSubtitle)
+        if !audioTracks.isEmpty { pendingTracks = (currentAudio, currentSubtitle) }
         buffering = true
         stallTicks = 0
         player.media = makeMedia(startMs: position)
