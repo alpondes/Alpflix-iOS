@@ -62,6 +62,7 @@ final class NavigationUITests: XCTestCase {
         // Adlar ve afişler TMDB'den gelsin; sonra baştan başla.
         sleep(12)
         let screen = app.windows.firstMatch.frame
+        XCTAssertGreaterThan(element("wrapped").staticTexts.count, 0, "Wrapped yazıları bulunamadı")
         let period = element("wrapped.period")
         let left = app.coordinate(withNormalizedOffset: CGVector(dx: 0.1, dy: 0.6))
         for _ in 0..<4 { left.tap(); usleep(200_000) }
@@ -70,7 +71,8 @@ final class NavigationUITests: XCTestCase {
             shot("wrapped-\(slide)")
             XCTAssertGreaterThanOrEqual(period.frame.minX, 0, "Slayt \(slide): dönem adı solda kesik")
             XCTAssertLessThanOrEqual(close.frame.maxX, screen.maxX, "Slayt \(slide): kapat düğmesi ekran dışında")
-            for text in app.staticTexts.allElementsBoundByIndex where text.exists {
+            // Yalnız Wrapped'in yazıları: altta duran ana sayfanın yana kayan satırları ekran dışına çıkabilir.
+            for text in element("wrapped").staticTexts.allElementsBoundByIndex where text.exists {
                 let f = text.frame
                 XCTAssertTrue(f.minX >= -1 && f.maxX <= screen.maxX + 1, "Slayt \(slide): \(text.label) taşıyor (\(f))")
             }
