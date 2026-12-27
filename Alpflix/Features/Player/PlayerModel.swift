@@ -131,8 +131,7 @@ final class PlayerModel: ObservableObject {
         VideoLook.checkPreviousLaunch()
         lookBroken = VideoLook.isBroken()
         if let extra = UserDefaults.standard.object(forKey: SettingsKeys.audioLead) as? Int { lead = AudioLead(extraMs: extra) }
-        SyncLogger.shared.handler = { [weak self] message in self?.handleSync(message) }
-        VLCLibrary.shared().loggers = [SyncLogger.shared]
+        SyncLogger.listen { [weak self] message in self?.handleSync(message) }
         load(request)
         timer = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { [weak self] _ in
             Task { @MainActor in self?.tick() }
@@ -150,8 +149,6 @@ final class PlayerModel: ObservableObject {
         saveProgress(force: true)
         timer?.invalidate()
         timer = nil
-        VLCLibrary.shared().loggers = nil
-        SyncLogger.shared.handler = nil
         // Önce akış: VLC durmak için süren okumayı bekler.
         stream?.loader.cancel()
         player.stop()
