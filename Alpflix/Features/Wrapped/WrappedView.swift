@@ -112,6 +112,8 @@ struct WrappedView: View {
                 ProgressView().tint(WrappedStyle.white)
             }
         }
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("wrapped")
         .task { await model.load(store: store, period: period) }
         .statusBarHidden()
         .onKeyPress(.escape) { dismiss(); return .handled }
