@@ -23,9 +23,9 @@ struct StreamBufferTests {
     @Test func oynananKisimGeriAlincaDurur() {
         var buffer = StreamBuffer(back: 20 * mb, ahead: 40 * mb)
         buffer.total = 500 * mb
-        // Oynatma 100 MB ilerler; ileri pay hep dolu.
+        // Oynatma 100 MB ilerler; ileri pay hep dolu (istekler bu payı aşmaz).
         for at in stride(from: 0, to: 140 * mb, by: mb) {
-            buffer.position = max(0, at - 40 * mb)
+            buffer.position = max(0, at - 39 * mb)
             buffer.append(Data(count: mb), at: at)
         }
         #expect(buffer.storedBytes <= 60 * mb)
