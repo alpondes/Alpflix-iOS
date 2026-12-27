@@ -138,8 +138,10 @@ struct WrappedView: View {
         let current = list[min(index, list.count - 1)]
         let last = index >= list.count - 1
         return GeometryReader { geo in
+            let width = min(geo.size.width, geo.size.height * 9 / 16 + 120)
             ZStack(alignment: .top) {
                 WrappedSlideView(slide: current, recap: recap, period: period, model: model)
+                    .frame(width: width, height: geo.size.height)
                     .id(current)
                     .transition(.opacity)
                     .contentShape(Rectangle())
@@ -181,7 +183,7 @@ struct WrappedView: View {
                     }
                 }
             }
-            .frame(maxWidth: min(geo.size.width, geo.size.height * 9 / 16 + 120))
+            .frame(width: width, height: geo.size.height)
             .frame(maxWidth: .infinity)
         }
         .task(id: index) {
@@ -212,6 +214,7 @@ struct WrappedView: View {
             }
             HStack {
                 Text(WrappedText.periodLabel(period)).font(Theme.body(12).weight(.semibold)).foregroundStyle(WrappedStyle.white.opacity(0.8))
+                    .accessibilityIdentifier("wrapped.period")
                 Spacer()
                 if !last {
                     Button { paused.toggle() } label: {
@@ -223,6 +226,7 @@ struct WrappedView: View {
                     Image(systemName: "xmark").font(.system(size: Theme.s(17), weight: .semibold)).frame(width: 36, height: 36)
                 }
                 .accessibilityLabel(L.playerClose)
+                .accessibilityIdentifier("wrapped.close")
             }
             .foregroundStyle(WrappedStyle.white)
         }

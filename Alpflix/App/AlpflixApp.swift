@@ -165,6 +165,7 @@ struct RootView: View {
         // Wi-Fi eşitlemesi yalnız uygulama ön plandayken çalışır.
         .onAppear {
             LanSyncEngine.shared.configure(store: store, profiles: profiles)
+            if nav.debugWrapped != nil { AppNavigation.addSampleEvents(to: store) }
             // Simülatör denetimi: İzlemeye devam et'te örnek bir bölüm (gezinme testleri).
             if ProcessInfo.processInfo.arguments.contains("-alpflixSampleContinue") {
                 let sample = MediaRef(tmdbId: 1396, type: .tv, title: "Breaking Bad", posterPath: nil, backdropPath: nil, year: 2008)
@@ -194,6 +195,10 @@ struct RootView: View {
             set: { if $0 == nil { finishWatcher.dismiss() } }
         )) { card in
             SeriesFinishView(tmdbId: card.id).environment(store)
+        }
+        // Simülatör denetimi: örnek izlemelerle Wrapped (yalnız "-alpflixWrapped" ile).
+        .fullScreenCover(item: Binding(get: { nav.debugWrapped }, set: { nav.debugWrapped = $0 })) { period in
+            WrappedView(period: period).environment(store)
         }
         // Simülatör denetimi: örnek videoyla oynatıcı (yalnız "-alpflixPlay" ile).
         .fullScreenCover(item: Binding(get: { nav.debugPlay }, set: { nav.debugPlay = $0 })) { request in

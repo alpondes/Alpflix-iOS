@@ -283,6 +283,8 @@ taklit eden modül): hız değişiminde 18/18 kesintisiz, ±10 sn ~0,7 sn → ~0
 `AppDestinations`, ya da `AppNavigation` yoluna ekleme). Yollu `NavigationStack`'te `NavigationLink { Görünüm }` ve
 `navigationDestination(item:)` KULLANMA. "Tümü ›" `RowGridRoute`, Profiller `LibraryRoute.profiles`, devam kartında Detaylar `homePath.append`.
 Gezinme testleri `AlpflixUITests` (şema `AlpflixGezinme`, yalnız simülatör denetiminde; `-alpflixSampleContinue` örnek devam kartı koyar).
+3.38.2 (kullanıcı geri bildirimi: Wrapped'te taşma): `WrappedBackdrop` afişi `overlay` içinde (yerleşimi genişletmez), slayt genişliği sabit.
+Ekranı dolduran `.fill` görseli ZStack'e doğrudan koyma. Denetim: `testWrappedEkrandanTasmaz`, `-alpflixWrapped` örnek verili Wrapped açar.
 Hesap ve sunucu yok; veri cihazda tek JSON (`LibraryStore`).
 
 ## Kurallar (Android ile aynı)

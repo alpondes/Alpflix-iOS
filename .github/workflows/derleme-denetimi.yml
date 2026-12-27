@@ -109,6 +109,11 @@ jobs:
             fi
             echo "Sekme $TAB açık (pid $PID)."
           done
+          # Wrapped (3.38.2): afişli slaytlar ekrana sığıyor mu (slayt başına 6 sn).
+          xcrun simctl terminate "$DEVICE" com.alpflix.ios 2>/dev/null || true
+          xcrun simctl launch "$DEVICE" com.alpflix.ios -alpflixWrapped 1
+          sleep 16
+          for N in 1 2 3 4; do xcrun simctl io "$DEVICE" screenshot "shots/wrapped-$N.png"; sleep 6; done
           # Mac'te uygulama iPad düzeninde açılır: geniş düzeni görmek için iPad'de ana sayfa (2.2).
           IPAD=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next((x['udid'] for k,v in d.items() if 'iOS' in k for x in v if x['name'].startswith('iPad')), ''))")
           if [ -n "$IPAD" ]; then

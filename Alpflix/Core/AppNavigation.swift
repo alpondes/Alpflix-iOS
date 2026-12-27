@@ -56,6 +56,24 @@ final class AppNavigation {
         return PlayRequest(ref: ref, imdbId: "tt0903747", season: 1, episode: 1, episodeTitle: "Pilot", url: url, bingeGroup: nil, startMs: 0)
     }()
 
+    /// Simülatör denetimi: "-alpflixWrapped" örnek izlemelerle Wrapped'i açar (taşma denetimi; 3.38.2).
+    var debugWrapped: RecapPeriod? = ProcessInfo.processInfo.arguments.contains("-alpflixWrapped") ? RecapPeriod() : nil
+
+    /// Wrapped denetimi için örnek izlemeler (adlar ve afişler TMDB'den gelir).
+    static func addSampleEvents(to store: LibraryStore) {
+        func ref(_ id: Int, _ type: MediaType) -> MediaRef {
+            MediaRef(tmdbId: id, type: type, title: "", posterPath: nil, backdropPath: nil, year: nil)
+        }
+        let now = Date()
+        for (i, id) in [1396, 1399, 66732].enumerated() {
+            let episodes = (1...(6 - i)).map { EpisodeRef(season: 1, episode: $0) }
+            store.markEpisodes(ref(id, .tv), episodes, imdbId: nil, at: now.addingTimeInterval(-Double(i) * 86_400))
+        }
+        for (i, id) in [671, 603, 27205, 157336].enumerated() {
+            store.setWatched(ref(id, .movie), watched: true, at: now.addingTimeInterval(-Double(i) * 86_400))
+        }
+    }
+
     /// Kestirmeden sıradaki bölüm (9.2): yapım sayfası ve üstünde kaynaklar (kurallara uyan kendiliğinden oynar).
     func open(_ route: SourcesRoute) {
         selection = 0

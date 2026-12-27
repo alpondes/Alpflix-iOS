@@ -84,7 +84,7 @@ struct WrappedSlideView: View {
                         .foregroundStyle(white)
                         .minimumScaleFactor(0.5)
                         .lineLimit(1)
-                    Text(big.unit).font(Theme.title(30)).foregroundStyle(WrappedStyle.gradient)
+                    Text(big.unit).font(Theme.title(30)).foregroundStyle(WrappedStyle.gradient).lineLimit(1).fixedSize()
                 }
                 .padding(.top, 16)
                 Text(WrappedText.comparison(recap.minutes)).font(Theme.body(20)).foregroundStyle(white.opacity(0.85))
@@ -174,7 +174,7 @@ struct WrappedSlideView: View {
                 WrappedBackdrop(from: 0x05203A, to: 0x1A053A)
                 VStack(alignment: .leading, spacing: 0) {
                     Kicker(text: L.wrappedRhythmKicker).rise()
-                    Text(WrappedText.weekdayName(busiest)).font(Theme.display(48)).foregroundStyle(WrappedStyle.gradient).padding(.top, 12).rise(0.15)
+                    Text(WrappedText.weekdayName(busiest)).font(Theme.display(48)).lineLimit(1).minimumScaleFactor(0.6).foregroundStyle(WrappedStyle.gradient).padding(.top, 12).rise(0.15)
                     Text(L.wrappedRhythmBody).font(Theme.body(16)).foregroundStyle(white.opacity(0.7)).rise(0.25)
                     HStack(alignment: .bottom, spacing: 8) {
                         ForEach(0..<7, id: \.self) { i in
@@ -202,7 +202,7 @@ struct WrappedSlideView: View {
                 WrappedBackdrop(from: 0x2A0B3A, to: 0x0B2A3A)
                 VStack(alignment: .leading, spacing: 0) {
                     Kicker(text: L.wrappedGenreKicker).rise()
-                    Text(first.name).font(Theme.display(48)).foregroundStyle(WrappedStyle.gradient).padding(.top, 12).rise(0.15)
+                    Text(first.name).font(Theme.display(48)).lineLimit(2).minimumScaleFactor(0.6).foregroundStyle(WrappedStyle.gradient).padding(.top, 12).rise(0.15)
                     Text(L.wrappedGenreBody).font(Theme.body(16)).foregroundStyle(white.opacity(0.7)).padding(.top, 8).rise(0.25)
                     VStack(spacing: 16) {
                         ForEach(Array(recap.topGenres.prefix(4).enumerated()), id: \.offset) { i, g in
@@ -309,7 +309,17 @@ struct WrappedBackdrop: View {
     let to: UInt32
     var poster: String?
 
+    /// Görsel `overlay` içinde: dikey ekranı dolduran afiş ekrandan geniştir, yerleşime girerse bütün slaydı (ve
+    /// üstteki düğmeleri) ekran dışına taşırır (3.38.2).
     var body: some View {
+        Color.clear
+            .overlay { layers }
+            .clipped()
+            .ignoresSafeArea()
+            .allowsHitTesting(false)
+    }
+
+    private var layers: some View {
         ZStack {
             LinearGradient(colors: [WrappedStyle.hex(from), WrappedStyle.hex(to)], startPoint: .topLeading, endPoint: .bottomTrailing)
             if let url = TMDBImage.poster(poster, size: "w500") {
@@ -325,8 +335,6 @@ struct WrappedBackdrop: View {
             }
             LinearGradient(stops: [.init(color: .black.opacity(0.2), location: 0), .init(color: .clear, location: 0.5), .init(color: .black.opacity(0.7), location: 1)], startPoint: .top, endPoint: .bottom)
         }
-        .clipped()
-        .ignoresSafeArea()
     }
 }
 
