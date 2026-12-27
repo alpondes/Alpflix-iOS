@@ -176,6 +176,7 @@ final class LanSyncEngine {
                 try? await Task.sleep(nanoseconds: 4_000_000_000)
                 guard !Task.isCancelled else { return }
                 self?.localChanged()
+                CloudSyncEngine.shared.localChanged()
             }
         }
     }

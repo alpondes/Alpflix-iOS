@@ -538,7 +538,19 @@ enum L {
     static let traktErrorNetwork = "Trakt'a bağlanılamadı."
 
     // Wi-Fi eşitleme
-    static let syncTitle = "Wi-Fi eşitleme"
+    static let syncTitle = "Eşitleme"
+    // iCloud eşitlemesi (3.40)
+    static let cloudSyncTitle = "iCloud eşitlemesi"
+    static let cloudSyncToggle = "iCloud ile eşitle"
+    static let cloudSyncIntro = "Aynı Apple hesabındaki iPhone, iPad ve Mac, Wi-Fi'ye gerek kalmadan sürekli eşitlenir: kaldığın yerler, izleme geçmişi, durumlar, İzlemeye devam et ve eklentiler. Veri senin iCloud hesabında durur; sunucu ya da giriş yok. Android tablet bu eşitlemeye girmez, onunla Wi-Fi eşitlemesi sürer."
+    static let cloudSyncNoAccount = "Bu cihazda iCloud'a giriş yapılmamış. Ayarlar > Apple Hesabı'ndan giriş yapınca eşitleme başlar."
+    static let cloudSyncTooLarge = "Kütüphane iCloud'un sınırına sığmadı; en eski izlemeler bile çıkarıldığında aşıyor."
+    static let cloudSyncLocked = "Profil kilitli; kilit açılınca eşitlenir."
+    static let cloudSyncNever = "Henüz eşitlenmedi"
+    static func cloudSyncDevices(_ names: [String]) -> String { "Öbür cihazlar: " + names.joined(separator: ", ") }
+    static func cloudSyncSize(_ text: String) -> String { "iCloud'da kullanılan alan: \(text)" }
+    static let cloudSyncNow = "Şimdi eşitle"
+    static let lanSyncTitle = "Wi-Fi eşitleme"
     static let syncIntro = "Aynı Wi-Fi ağındaki cihazlarda Alpflix açıkken kaldığın yerler, izleme geçmişi, durumlar, İzlemeye devam et ve eklentiler (debrid anahtarlarıyla) kendiliğinden eşitlenir. Android telefon ve tabletle de çalışır. Bulut ya da hesap yok; veri yalnız cihazlar arasında, şifreli gider."
     static let syncCreateCode = "Kod oluştur"
     static let syncEnterCode = "Kodu gir"

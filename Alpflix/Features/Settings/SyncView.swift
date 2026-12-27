@@ -3,6 +3,7 @@ import SwiftUI
 /// Ayarlar > Wi-Fi eşitleme: eşleştirme kodu, bulunan cihazlar, son eşitleme (Android ile aynı).
 struct SyncView: View {
     var engine = LanSyncEngine.shared
+    @Bindable var cloud = CloudSyncEngine.shared
     @State private var shownCode: String?
     @State private var entering = false
     @State private var input = ""
@@ -11,8 +12,36 @@ struct SyncView: View {
 
     var body: some View {
         Form {
+            // iCloud (3.40): iPhone, iPad ve Mac arasında sürekli.
+            Section {
+                Toggle(isOn: $cloud.enabled) { Label(L.cloudSyncToggle, systemImage: "icloud") }
+                    .tint(Theme.accent)
+                if cloud.enabled {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(cloud.lastSync.map { L.syncLast(relative($0)) } ?? L.cloudSyncNever)
+                            .font(Theme.body(14)).foregroundStyle(Theme.text)
+                        if !cloud.devices.isEmpty {
+                            Text(L.cloudSyncDevices(cloud.devices)).font(Theme.body(12)).foregroundStyle(Theme.textSecondary)
+                        }
+                        if cloud.storedBytes > 0 {
+                            Text(L.cloudSyncSize(ByteCountFormatter.string(fromByteCount: Int64(cloud.storedBytes), countStyle: .file)))
+                                .font(Theme.body(12)).foregroundStyle(Theme.textSecondary)
+                        }
+                        if let problem = cloud.problem {
+                            Text(cloudProblem(problem)).font(Theme.body(12)).foregroundStyle(Theme.accent)
+                        }
+                    }
+                    Button(L.cloudSyncNow) { cloud.refresh() }
+                }
+            } header: {
+                Text(L.cloudSyncTitle)
+            } footer: {
+                Text(L.cloudSyncIntro)
+            }
             Section {
                 Text(L.syncIntro).font(Theme.body(14)).foregroundStyle(Theme.text)
+            } header: {
+                Text(L.lanSyncTitle)
             }
             if !engine.paired {
                 Section {
@@ -97,6 +126,14 @@ struct SyncView: View {
         case .profileMismatch: return L.syncProblemProfile
         case .locked: return L.syncProblemLocked
         case .connection: return L.syncProblemConnection
+        }
+    }
+
+    private func cloudProblem(_ problem: CloudSyncEngine.Problem) -> String {
+        switch problem {
+        case .noAccount: return L.cloudSyncNoAccount
+        case .tooLarge: return L.cloudSyncTooLarge
+        case .locked: return L.cloudSyncLocked
         }
     }
 

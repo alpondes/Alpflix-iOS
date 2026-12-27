@@ -292,6 +292,13 @@ VLC boyu bilmediği için yalnız MKV, aralık desteklemeyen sunucuda kendiliği
 medya değişiminden önce `stream.loader.cancel()` (yoksa VLC süren okumayı bekler). Peş peşe ±10 basışları tek sarmada birleşir. 2x geçişindeki
 ses payı (`AudioLead`: ağ payı + 100 ms) VLC'nin kayma uyarılarından (`SyncLogger`) öğrenilir, `local_audio_lead`'de saklanır; bu günlükçü iletileri
 saklamaz (adres içerebilir). Denetimde `PlayerUITests` örnek videoyu `scripts/aralik-sunucusu.py`'den oynatır.
+3.40 (kullanıcı isteği: Wi-Fi'siz sürekli iPhone–Mac eşitlemesi): iCloud anahtar-değer deposu (`Sync/CloudSync.swift`: `CloudSyncEngine`,
+`CloudSyncCodec` testli). Her cihaz kendi anahtarına (`sync1|<profil>|<cihaz>`) Wi-Fi eşitlemesiyle aynı `SyncDoc`'u (sıralı JSON + zlib) yazar,
+öbürlerininkini `SyncMerge`/`SyncAddons` ile uygular; yalnız `syncFingerprint` değişince yazar (döngü yok). Sınır 1 MB: cihaz başına pay
+`900 KB / max(2, cihaz)`, aşarsa en eski izlemeler ve ilerlemeler belgeden kırpılır (yerelde silinmez). Açılışta, öne gelince, iCloud değişiklik
+bildiriminde ve yerel değişiklikten 4 sn sonra (`LanSyncEngine.configure`'daki bekleme). Ayarlar > Eşitleme'de üstte iCloud bölümü (aç/kapa,
+son eşitleme, öbür cihazlar, kullanılan alan). Yetki `com.apple.developer.ubiquity-kvstore-identifier` (`Config/Alpflix.entitlements`); App ID'de
+iCloud yeteneği açık olmalı (Apple Developer > Identifiers > com.alpflix.ios > iCloud), yoksa TestFlight imzalaması düşer. Android girmez.
 Hesap ve sunucu yok; veri cihazda tek JSON (`LibraryStore`).
 
 ## Kurallar (Android ile aynı)

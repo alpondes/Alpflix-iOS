@@ -41,6 +41,10 @@ enum SettingsKeys {
     static let syncDevice = "local_sync_device"
     static let syncLast = "sync_last"
     static let syncPeerPrefix = "sync_peer_"
+    /// iCloud eşitlemesi (3.40): açık mı, son eşitleme, profil başına son yüklenen parmak izi.
+    static let cloudSync = "local_cloud_sync"
+    static let cloudSyncLast = "local_cloud_sync_last"
+    static let cloudSyncUploaded = "local_cloud_sync_fp_"
     static let episodeAlertsRefreshed = "episode_alerts_refreshed"
     static let sourceRules = "source_rules"
     static let sourceAutoPick = "source_auto_pick"
