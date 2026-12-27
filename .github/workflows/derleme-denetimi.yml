@@ -64,18 +64,28 @@ jobs:
           APP=$(find build/sim -name "Alpflix.app" -path "*iphonesimulator*" | head -1)
           xcrun simctl install "$DEVICE" "$APP"
           mkdir -p shots
-          xcrun simctl launch "$DEVICE" com.alpflix.ios -alpflixTab 0 -alpflixPlay "http://127.0.0.1:8099/ornek.mkv"
-          for i in 1 2 3 4; do sleep 8; xcrun simctl io "$DEVICE" screenshot shots/t$i.png 2>/dev/null; done
-          C=$(xcrun simctl get_app_container "$DEVICE" com.alpflix.ios data)
-          echo "=====LOG1"; cut -c1-260 "$C/Documents/teshis.log" | head -1500; echo "=====LOG1SON"
-          cat sunucu.log
-          ls ~/Library/Logs/DiagnosticReports | grep -i alpflix || true
-          rm -f "$C/Documents/teshis.log"
+          LOG="$(xcrun simctl get_app_container "$DEVICE" com.alpflix.ios data)/Documents/teshis.log"
+          for i in $(seq 1 24); do
+            Q=""; [ $((i % 4)) = 0 ] && Q="?duz"
+            rm -f "$LOG"
+            xcrun simctl launch --terminate-running-process "$DEVICE" com.alpflix.ios -alpflixTab 0 -alpflixPlay "http://127.0.0.1:8099/ornek.mkv$Q" > /dev/null
+            sleep 11
+            LAST=$(grep -a TICK "$LOG" | tail -1 | cut -d' ' -f3-)
+            echo "ACILIS $i $Q | $LAST"
+            case "$LAST" in *time=0*|"") xcrun simctl io "$DEVICE" screenshot shots/a$i.png 2>/dev/null
+              echo "=====TAKILDI $i"; grep -av "picture" "$LOG" | tail -60 | cut -c1-200; sleep 8; echo "sonra: $(grep -a TICK "$LOG" | tail -1)"
+              PID=$(pgrep -f "Alpflix.app/Alpflix" | head -1); [ -n "$PID" ] && sample "$PID" 1 2>/dev/null | head -400 | grep -E "Alpflix|Thread|libvlc|vlc_|imem|History" | cut -c1-170 | head -120 ;;
+            esac
+          done
+          cat sunucu.log | grep -c GET
+          (while true; do sleep 6; xcrun simctl io "$DEVICE" screenshot "shots/u$(date +%H%M%S).png" 2>/dev/null; done) & CEK=$!
+          rm -f "$LOG"
           xcodebuild test -workspace Alpflix.xcworkspace -scheme AlpflixGezinme -destination "id=$DEVICE" \
-            -only-testing:AlpflixUITests/PlayerUITests -derivedDataPath build/sim -resultBundlePath sonuc.xcresult CODE_SIGNING_ALLOWED=NO 2>&1 | tee gezinme.log | grep -vE "^(Compile|Swift|    )" | tail -150 | cut -c1-250
-          C=$(xcrun simctl get_app_container "$DEVICE" com.alpflix.ios data)
-          echo "=====LOG2"; grep -aE "TICK|SURE|error|way too" "$C/Documents/teshis.log" | cut -c1-200 | tail -500; echo "=====LOG2SON"
+            -only-testing:AlpflixUITests/PlayerUITests/testOynarVeSarar -test-iterations 4 -derivedDataPath build/sim CODE_SIGNING_ALLOWED=NO 2>&1 | tee gezinme.log | grep -E "Test Case|error:|t = +[0-9.]+s +(Tap|Waiting|Check|Find)" | tail -250 | cut -c1-160
+          kill $CEK
+          LOG="$(xcrun simctl get_app_container "$DEVICE" com.alpflix.ios data)/Documents/teshis.log"
+          echo "=====LOG2"; grep -aE "TICK" "$LOG" | cut -c1-170 | awk 'NR%2==1' | tail -500; echo "=====LOG2SON"
           for f in shots/*.png; do
-            sips -Z 700 -s format jpeg -s formatOptions 50 "$f" --out "${f%.png}.jpg" > /dev/null
+            sips -Z 420 -s format jpeg -s formatOptions 40 "$f" --out "${f%.png}.jpg" > /dev/null
             echo "=====BEGIN $(basename "${f%.png}.jpg")====="; base64 -i "${f%.png}.jpg" | fold -w 4000; echo "=====END====="
           done
